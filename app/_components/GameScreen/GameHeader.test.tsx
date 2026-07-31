@@ -62,4 +62,25 @@ describe("GameHeader", () => {
       expect(screen.getByText("1/10")).toBeInTheDocument();
     });
   });
+
+  describe("survival mode", () => {
+    it("shows the current round number without a total", () => {
+      render(<GameHeader {...baseProps} totalRounds={undefined} survivalLives={1} currentIndex={4} />);
+      expect(screen.getByText("Round 5")).toBeInTheDocument();
+      expect(screen.queryByText(/\/5/)).not.toBeInTheDocument();
+    });
+
+    it("shows the pit stop count", () => {
+      render(<GameHeader {...baseProps} totalRounds={undefined} survivalLives={2} />);
+      expect(screen.getByText("⛽ 2")).toBeInTheDocument();
+    });
+
+    it("does not render round dots", () => {
+      const { container } = render(
+        <GameHeader {...baseProps} totalRounds={undefined} survivalLives={1} />,
+      );
+      const dots = container.querySelectorAll(".w-2.h-2.rounded-full");
+      expect(dots.length).toBe(0);
+    });
+  });
 });

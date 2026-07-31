@@ -72,5 +72,36 @@ describe("ScoreSidebar", () => {
       // Should not throw; description paragraph renders empty
       expect(screen.getByText("Score Gauge")).toBeInTheDocument();
     });
+
+    it("shows the survival mode description", () => {
+      render(<ScoreSidebar {...baseProps} mode="survival" />);
+      expect(screen.getByText(/pit stops/i)).toBeInTheDocument();
+    });
+  });
+
+  describe("survival mode stats", () => {
+    const survivalProps = { ...baseProps, mode: "survival", totalRounds: undefined };
+
+    it("shows the current round without a total", () => {
+      render(<ScoreSidebar {...survivalProps} currentIndex={4} />);
+      // "5" appears as the round number
+      expect(screen.getByText("5")).toBeInTheDocument();
+      expect(screen.queryByText(/\/5/)).not.toBeInTheDocument();
+    });
+
+    it("shows the multiplier when survivalMultiplier is provided", () => {
+      render(<ScoreSidebar {...survivalProps} survivalMultiplier={1.3} />);
+      expect(screen.getByText("1.3×")).toBeInTheDocument();
+    });
+
+    it("shows the pit stop count when survivalLives is provided", () => {
+      render(<ScoreSidebar {...survivalProps} survivalLives={3} />);
+      expect(screen.getByText("3")).toBeInTheDocument();
+    });
+
+    it("does not show MAX POSSIBLE", () => {
+      render(<ScoreSidebar {...survivalProps} />);
+      expect(screen.queryByText("MAX POSSIBLE")).not.toBeInTheDocument();
+    });
   });
 });

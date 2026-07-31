@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import GameScreen from "../_components/GameScreen";
 import DailyChallengeScreen from "../_components/DailyChallengeScreen";
+import SurvivalScreen from "../_components/SurvivalScreen";
 
 export const metadata: Metadata = { title: "Autoguessr — Play" };
 
@@ -18,6 +19,15 @@ export default async function Page({ searchParams }: Props) {
       <DailyChallengeScreen
         username={params.username ?? ""}
         date={params.date}
+      />
+    );
+  }
+
+  if (params.mode === "survival") {
+    return (
+      <SurvivalScreen
+        username={params.username ?? ""}
+        cfToken={params.cf_token}
       />
     );
   }
