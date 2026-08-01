@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { GameMode } from "@/app/lib/constants";
 
-const VALID_MODES = [GameMode.Easy, GameMode.Custom, GameMode.Standard, GameMode.Hardcore, GameMode.TimeAttack] as const;
+const VALID_MODES = [GameMode.Easy, GameMode.Custom, GameMode.Standard, GameMode.Hardcore, GameMode.TimeAttack, GameMode.Survival] as const;
 const VALID_PERIODS = ["day", "week", "alltime"] as const;
 type Period = (typeof VALID_PERIODS)[number];
 
@@ -48,6 +48,7 @@ export async function GET(request: NextRequest) {
       finalScore: true,
       mode: true,
       startedAt: true,
+      survivalStreak: true,
     },
   });
 
@@ -57,6 +58,7 @@ export async function GET(request: NextRequest) {
     score: s.finalScore as number,
     mode: s.mode,
     date: s.startedAt.toISOString(),
+    ...(s.mode === GameMode.Survival && s.survivalStreak != null ? { survivalStreak: s.survivalStreak } : {}),
   }));
 
   return Response.json(entries);

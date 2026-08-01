@@ -29,6 +29,7 @@ interface LeaderboardEntry {
   score: number;
   mode: string;
   date: string;
+  survivalStreak?: number;
 }
 
 interface Props {
@@ -181,6 +182,11 @@ export default function LeaderboardScreen({ initialMode }: Props) {
                     <p className="text-sm font-bold text-white tabular-nums">
                       {entry.score.toLocaleString()}
                     </p>
+                    {entry.survivalStreak !== undefined && (
+                      <p className="text-xs text-muted-foreground">
+                        Round {entry.survivalStreak}
+                      </p>
+                    )}
                   </div>
                 </div>
               );
