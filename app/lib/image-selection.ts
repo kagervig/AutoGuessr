@@ -418,12 +418,16 @@ async function fetchRandom(
 
 // Filters a scored pool for survival round selection.
 // Excludes vehicles already seen this session and, for the first 5 rounds, hardcore-eligible images.
+// After round 10, rounds where sequenceNumber % 10 ∈ {3, 6, 9} require hardcore-eligible images only.
 export function filterSurvivalPool(
   pool: ScoredImage[],
   sequenceNumber: number,
   excludeVehicleIds: string[],
 ): ScoredImage[] {
   const excluded = new Set(excludeVehicleIds);
+  if (sequenceNumber > 10 && [3, 6, 9].includes(sequenceNumber % 10)) {
+    return pool.filter((img) => !excluded.has(img.vehicleId) && img.isHardcoreEligible);
+  }
   return pool.filter(
     (img) => !excluded.has(img.vehicleId) && (sequenceNumber > 5 || !img.isHardcoreEligible)
   );

@@ -48,13 +48,15 @@ export default function SurvivalScreen({ username, cfToken }: Props) {
   const [reveal, setReveal] = useState<RevealInfo | null>(null);
 
   const [loading, setLoading] = useState(true);
+  const [isLoadingNext, setIsLoadingNext] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [imageRating, setImageRating] = useState<"up" | "down" | null>(null);
   const [imageReported, setImageReported] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(TIME_LIMITS[GameMode.Survival] / 1000);
 
   const hasSubmittedRef = useRef(false);
-  const roundStartRef = useRef(Date.now());
+  const roundStartRef = useRef(0);
   const autoSubmitRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Resolved value is the next round data, or null if prefetch failed.
@@ -67,9 +69,16 @@ export default function SurvivalScreen({ username, cfToken }: Props) {
 
   // Fetch the initial two rounds from /api/game.
   useEffect(() => {
+    const seenVehicleIds: string[] = JSON.parse(
+      typeof window !== "undefined"
+        ? (localStorage.getItem("survival_seen_vehicles") ?? "[]")
+        : "[]"
+    );
+
     const params = new URLSearchParams({ mode: GameMode.Survival });
     if (username) params.set("username", username);
     if (cfToken) params.set("cf_token", cfToken);
+    if (seenVehicleIds.length > 0) params.set("excludeVehicleIds", seenVehicleIds.join(","));
 
     fetch(`/api/game?${params.toString()}`)
       .then((r) => r.json())
@@ -92,8 +101,8 @@ export default function SurvivalScreen({ username, cfToken }: Props) {
       });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Prefetch the next round from the server as soon as each round is displayed.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // Prefetch the next round from the server as soon as each round is displayed,
+  // and prime the browser cache so the image is ready when the user advances.
   useEffect(() => {
     if (!gameId) return;
     prefetchRef.current = fetch(`/api/survival/next?gameId=${gameId}`)
@@ -106,12 +115,14 @@ export default function SurvivalScreen({ username, cfToken }: Props) {
           imageId: data.imageId,
           imageUrl: data.imageUrl,
         };
+        const preloadImg = new window.Image();
+        preloadImg.src = data.imageUrl;
         return { round, choices: data.easyChoices as Record<string, Choice[]> };
       })
       .catch(() => null);
   }, [gameId, currentIndex]);
 
-  // Set up the per-round countdown timer.
+  // Set up the per-round countdown timer and auto-submit.
   useEffect(() => {
     if (loading || !rounds[currentIndex]) return;
     hasSubmittedRef.current = false;
@@ -125,6 +136,17 @@ export default function SurvivalScreen({ username, cfToken }: Props) {
       if (autoSubmitRef.current !== null) clearTimeout(autoSubmitRef.current);
     };
   }, [currentIndex, loading, rounds]);
+
+  // Drive the visible countdown bar by computing elapsed time inside the interval callback.
+  useEffect(() => {
+    if (loading || roundState !== "answering") return;
+    const startTime = Date.now();
+    const interval = setInterval(() => {
+      const elapsed = (Date.now() - startTime) / 1000;
+      setTimeLeft(Math.max(0, TIME_LIMITS[GameMode.Survival] / 1000 - elapsed));
+    }, 100);
+    return () => clearInterval(interval);
+  }, [currentIndex, loading, roundState]);
 
   const round = rounds[currentIndex] ?? null;
   const choices = round ? (easyChoices[round.roundId] ?? []) : [];
@@ -215,7 +237,9 @@ export default function SurvivalScreen({ username, cfToken }: Props) {
   }
 
   // Keep the timeout ref current so the timer closure always calls the latest version.
-  handleTimeoutRef.current = handleTimeout;
+  useEffect(() => {
+    handleTimeoutRef.current = handleTimeout;
+  });
 
   const handleNext = useCallback(async () => {
     if (isGameOver) {
@@ -225,11 +249,13 @@ export default function SurvivalScreen({ username, cfToken }: Props) {
       return;
     }
 
+    setIsLoadingNext(true);
     const prefetched = await prefetchRef.current;
     if (prefetched) {
       setRounds((prev) => [...prev, prefetched.round]);
       setEasyChoices((prev) => ({ ...prev, ...prefetched.choices }));
     }
+    setIsLoadingNext(false);
 
     setCurrentIndex((i) => i + 1);
     setRoundState("answering");
@@ -256,6 +282,10 @@ export default function SurvivalScreen({ username, cfToken }: Props) {
     setImageReported(true);
     await fetch(`/api/image/${round.imageId}/report`, { method: "POST" });
   }
+
+  const maxTime = TIME_LIMITS[GameMode.Survival] / 1000;
+  const timerPct = roundState === "answering" ? (timeLeft / maxTime) * 100 : 0;
+  const timerColor = timerPct > 60 ? "bg-green-500" : timerPct > 30 ? "bg-yellow-500" : "bg-red-500";
 
   // For the tachometer: use an asymptotic ceiling so the needle always moves upward.
   const tachoMax = score + 3000;
@@ -294,7 +324,12 @@ export default function SurvivalScreen({ username, cfToken }: Props) {
         survivalLives={lives}
       />
 
-      <div className="flex-1 max-w-7xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
+      <div className="flex-1 max-w-7xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start relative">
+        {isLoadingNext && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/70 rounded-3xl">
+            <div className="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+          </div>
+        )}
         <div className="space-y-4">
           <RoundImage
             imageUrl={round.imageUrl}
@@ -303,6 +338,14 @@ export default function SurvivalScreen({ username, cfToken }: Props) {
             roundState={roundState}
             visiblePanels={Array(9).fill(false)}
           />
+
+          {/* Countdown bar */}
+          <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-100 ease-linear ${timerColor}`}
+              style={{ width: `${timerPct}%` }}
+            />
+          </div>
 
           <AnswerSection
             mode={GameMode.Survival}

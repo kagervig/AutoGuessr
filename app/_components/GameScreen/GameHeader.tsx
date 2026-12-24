@@ -32,7 +32,7 @@ export function GameHeader({ modeLabel, username, currentIndex, totalRounds, onB
                 Round {currentIndex + 1}
               </span>
               <span className="text-xs font-mono text-muted-foreground">
-                ⛽ {survivalLives}
+                ♥ {survivalLives}
               </span>
             </>
           ) : (

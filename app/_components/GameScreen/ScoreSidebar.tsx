@@ -10,7 +10,7 @@ const MODE_DESCRIPTIONS: Record<string, string> = {
   hardcore: "Same as Standard. Panels are removed every 5 seconds to reveal the car.",
   time_attack: "Race the clock — faster answers earn bonus points.",
   practice: "No leaderboard pressure. Drill your knowledge.",
-  survival: "Drive until your pit stops run out. Each 10 correct answers earns you another.",
+  survival: "Drive until your lives run out. Each 10 correct answers earns you another.",
 };
 
 interface Props {
@@ -60,7 +60,7 @@ export function ScoreSidebar({ mode, modeLabel, score, maxTotalScore, currentInd
           )}
           {isSurvival && survivalLives !== undefined && (
             <div className="flex justify-between text-xs font-mono text-muted-foreground">
-              <span>PIT STOPS</span>
+              <span>LIVES</span>
               <span className="text-white font-bold">{survivalLives}</span>
             </div>
           )}

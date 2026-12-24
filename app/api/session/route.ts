@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { imageUrl } from "@/app/lib/game";
+import { GameMode } from "@/app/lib/constants";
 
 // Session end is handled by /api/session/end
 
@@ -48,6 +49,32 @@ export async function GET(request: NextRequest) {
     imageUrl: imageUrl(r.image.filename, r.image.vehicleId),
   }));
 
-  return Response.json({ ...session, rounds, personalBest: null });
+  let survivalStreak: number | null = null;
+  let survivalRank: { rank: number; total: number } | null = null;
+
+  if (session.mode === GameMode.Survival && session.finalScore != null && session.finalScore > 0) {
+    survivalStreak = session.survivalStreak ?? null;
+
+    const [higherCount, total] = await Promise.all([
+      prisma.gameSession.count({
+        where: {
+          mode: GameMode.Survival,
+          finalScore: { gt: session.finalScore },
+          endedAt: { not: null },
+        },
+      }),
+      prisma.gameSession.count({
+        where: {
+          mode: GameMode.Survival,
+          endedAt: { not: null },
+          finalScore: { not: null, gt: 0 },
+        },
+      }),
+    ]);
+
+    survivalRank = { rank: higherCount + 1, total };
+  }
+
+  return Response.json({ ...session, rounds, personalBest: null, survivalStreak, survivalRank });
 }
 

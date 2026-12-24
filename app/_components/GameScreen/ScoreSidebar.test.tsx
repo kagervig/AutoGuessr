@@ -75,7 +75,7 @@ describe("ScoreSidebar", () => {
 
     it("shows the survival mode description", () => {
       render(<ScoreSidebar {...baseProps} mode="survival" />);
-      expect(screen.getByText(/pit stops/i)).toBeInTheDocument();
+      expect(screen.getByText(/lives/i)).toBeInTheDocument();
     });
   });
 
@@ -94,7 +94,7 @@ describe("ScoreSidebar", () => {
       expect(screen.getByText("1.3×")).toBeInTheDocument();
     });
 
-    it("shows the pit stop count when survivalLives is provided", () => {
+    it("shows the life count when survivalLives is provided", () => {
       render(<ScoreSidebar {...survivalProps} survivalLives={3} />);
       expect(screen.getByText("3")).toBeInTheDocument();
     });

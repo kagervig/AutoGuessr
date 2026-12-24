@@ -35,4 +35,6 @@ export interface SessionData {
   finalScore: number | null;
   rounds: RoundData[];
   personalBest: number | null;
+  survivalStreak?: number | null;
+  survivalRank?: { rank: number; total: number } | null;
 }

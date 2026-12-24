@@ -201,9 +201,12 @@ export async function GET(request: NextRequest) {
     if (!enabled) {
       return Response.json({ error: "Survival mode is not available" }, { status: 403 });
     }
-    // Sequential: round 2 must exclude round 1's vehicleId
-    const img1 = await selectSurvivalImage(1, []);
-    const img2 = await selectSurvivalImage(2, [img1.vehicleId]);
+    const crossSessionExclude = (searchParams.get("excludeVehicleIds") ?? "")
+      .split(",")
+      .filter(Boolean);
+    // Sequential: round 2 must exclude round 1's vehicleId (and cross-session seen vehicles)
+    const img1 = await selectSurvivalImage(1, crossSessionExclude);
+    const img2 = await selectSurvivalImage(2, [...crossSessionExclude, img1.vehicleId]);
     selected = [img1, img2];
   } else {
     // custom, practice, time_attack: existing shuffle-and-slice path

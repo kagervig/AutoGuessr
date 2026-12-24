@@ -9,6 +9,7 @@ import { ScoringNudge } from "@/app/components/ui/ScoringNudge";
 import { calcGrade } from "@/app/lib/grade";
 import { InitialsEntry } from "./results/InitialsEntry";
 import { ScorePanel } from "./results/ScorePanel";
+import { SurvivalScorePanel } from "./results/SurvivalScorePanel";
 import { RoundBreakdown } from "./results/RoundBreakdown";
 import { DailyRank } from "./results/DailyRank";
 import type { SessionData } from "./results/types";
@@ -36,9 +37,18 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, maxSco
   useEffect(() => {
     fetch(`/api/session?gameId=${gameId}`)
       .then((r) => r.json())
-      .then((data) => {
-        if (data.error) setError(data.error);
-        else setSession(data);
+      .then((data: SessionData & { error?: string }) => {
+        if (data.error) {
+          setError(data.error);
+          return;
+        }
+        setSession(data);
+        if (data.mode === GameMode.Survival) {
+          const vehicleIds = data.rounds.map((r) => r.image.vehicleId);
+          const existing: string[] = JSON.parse(localStorage.getItem("survival_seen_vehicles") ?? "[]");
+          const merged = [...new Set([...existing, ...vehicleIds])];
+          localStorage.setItem("survival_seen_vehicles", JSON.stringify(merged.slice(-500)));
+        }
       })
       .catch(() => setError("Failed to load results."));
   }, [gameId]);
@@ -73,6 +83,7 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, maxSco
   const { grade, color: gradeColor } = calcGrade(approxMax > 0 ? score / approxMax : 0);
   const modeLabel = MODE_LABELS[mode] || mode;
   const isDaily = mode === GameMode.Daily;
+  const isSurvival = mode === GameMode.Survival;
   const showLeaderboard = mode !== GameMode.Practice && mode !== GameMode.Daily && score > 0;
 
   async function handleShare() {
@@ -108,13 +119,22 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, maxSco
             </div>
           </div>
 
-          <ScorePanel
-            score={score}
-            grade={grade}
-            gradeColor={gradeColor}
-            approxMax={approxMax}
-            personalBest={session.personalBest}
-          />
+          {isSurvival ? (
+            <SurvivalScorePanel
+              score={score}
+              survivalStreak={session.survivalStreak ?? null}
+              survivalRank={session.survivalRank ?? null}
+              personalBest={session.personalBest}
+            />
+          ) : (
+            <ScorePanel
+              score={score}
+              grade={grade}
+              gradeColor={gradeColor}
+              approxMax={approxMax}
+              personalBest={session.personalBest}
+            />
+          )}
 
           {isDaily && <DailyRank gameId={gameId} />}
 

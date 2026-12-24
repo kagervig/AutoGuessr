@@ -70,9 +70,9 @@ describe("GameHeader", () => {
       expect(screen.queryByText(/\/5/)).not.toBeInTheDocument();
     });
 
-    it("shows the pit stop count", () => {
+    it("shows the life count", () => {
       render(<GameHeader {...baseProps} totalRounds={undefined} survivalLives={2} />);
-      expect(screen.getByText("⛽ 2")).toBeInTheDocument();
+      expect(screen.getByText("♥ 2")).toBeInTheDocument();
     });
 
     it("does not render round dots", () => {

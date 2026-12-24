@@ -356,6 +356,64 @@ describe("filterSurvivalPool", () => {
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe("img-3");
   });
+
+  it("returns only hardcore-eligible images at sequenceNumber 13 (13 % 10 === 3)", () => {
+    const pool = [
+      makeScored(1, { isHardcoreEligible: true }),
+      makeScored(2, { isHardcoreEligible: false }),
+    ];
+    const result = filterSurvivalPool(pool, 13, []);
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe("img-1");
+  });
+
+  it("returns only hardcore-eligible images at sequenceNumber 16 (16 % 10 === 6)", () => {
+    const pool = [
+      makeScored(1, { isHardcoreEligible: true }),
+      makeScored(2, { isHardcoreEligible: false }),
+    ];
+    const result = filterSurvivalPool(pool, 16, []);
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe("img-1");
+  });
+
+  it("returns only hardcore-eligible images at sequenceNumber 19 (19 % 10 === 9)", () => {
+    const pool = [
+      makeScored(1, { isHardcoreEligible: true }),
+      makeScored(2, { isHardcoreEligible: false }),
+    ];
+    const result = filterSurvivalPool(pool, 19, []);
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe("img-1");
+  });
+
+  it("returns all images at sequenceNumber 12 (12 % 10 === 2, not a hardcore slot)", () => {
+    const pool = [
+      makeScored(1, { isHardcoreEligible: true }),
+      makeScored(2, { isHardcoreEligible: false }),
+    ];
+    const result = filterSurvivalPool(pool, 12, []);
+    expect(result).toHaveLength(2);
+  });
+
+  it("still applies vehicleId exclusion during hardcore-only slots", () => {
+    const pool = [
+      makeScored(1, { isHardcoreEligible: true }),
+      makeScored(2, { isHardcoreEligible: true }),
+    ];
+    const result = filterSurvivalPool(pool, 13, ["veh-1"]);
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe("img-2");
+  });
+
+  it("does not apply hardcore-only filter at sequenceNumber 10 (boundary: not > 10)", () => {
+    const pool = [
+      makeScored(1, { isHardcoreEligible: true }),
+      makeScored(2, { isHardcoreEligible: false }),
+    ];
+    const result = filterSurvivalPool(pool, 10, []);
+    expect(result).toHaveLength(2);
+  });
 });
 
 // ---------------------------------------------------------------------------
