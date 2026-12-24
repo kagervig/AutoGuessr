@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import HomeScreen from "./_components/HomeScreen";
 import { CarOfTheDayCardServer } from "./_components/CarOfTheDayCardServer";
-import { getFeatureFlagMap } from "@/app/lib/feature-flags-server";
-import { FEATURE_FLAG_KEY, GAME_MODE_FLAG } from "@/app/lib/feature-flags";
-import { MODES } from "@/app/lib/constants";
-import type { ModeId } from "@/app/lib/constants";
+import { getEnabledModes, isFeatureEnabled } from "@/app/lib/feature-flags-server";
+import { FEATURE_FLAG_KEY } from "@/app/lib/feature-flags";
 
 export const metadata: Metadata = {
   title: "Autoguessr",
@@ -17,17 +15,17 @@ interface Props {
 
 export default async function Page({ searchParams }: Props) {
   const { filterError, mode, filter } = await searchParams;
-  const flags = await getFeatureFlagMap();
-  const enabledModes: ModeId[] = MODES
-    .map((m) => m.id)
-    .filter((id) => flags[GAME_MODE_FLAG[id]]);
+  const [enabledModes, hasCarOfTheDay] = await Promise.all([
+    getEnabledModes(),
+    isFeatureEnabled(FEATURE_FLAG_KEY.CarOfTheDay),
+  ]);
   return (
     <HomeScreen
       initialFilterError={filterError}
       initialMode={mode}
       initialFilter={filter}
       enabledModes={enabledModes}
-      cotdSlot={flags[FEATURE_FLAG_KEY.CarOfTheDay] ? <CarOfTheDayCardServer /> : null}
+      cotdSlot={hasCarOfTheDay ? <CarOfTheDayCardServer /> : null}
     />
   );
 }

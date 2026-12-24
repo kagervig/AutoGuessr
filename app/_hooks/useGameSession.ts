@@ -119,7 +119,8 @@ export function useGameSession({
   const round = gameData?.rounds[currentIndex] ?? null;
   const choices = round ? (gameData?.easyChoices?.[round.roundId] ?? []) : [];
   const { imageRating, imageReported, handleRateImage, handleReportImage } = useImageFeedback(round?.imageId ?? null);
-  const isLastRound = gameData ? currentIndex === gameData.rounds.length - 1 : false;
+  const isStreakOver = mode === GameMode.HigherLower && reveal?.isCorrect === false;
+  const isLastRound = gameData ? isStreakOver || currentIndex === gameData.rounds.length - 1 : false;
   const maxTotalScore = gameData ? maxGameScore(mode as GameMode, gameData.rounds.length) : 0;
 
   function resolveAndReveal({
@@ -129,6 +130,7 @@ export function useGameSession({
     guessLabel,
     pointsEarned,
     vehicle,
+    comparisonVehicle,
     breakdown,
   }: {
     imageUrl: string;
@@ -137,6 +139,7 @@ export function useGameSession({
     guessLabel: string;
     pointsEarned: number;
     vehicle?: VehicleInfo;
+    comparisonVehicle?: VehicleInfo;
     breakdown?: PointsBreakdown;
   }) {
     if (autoSubmitRef.current !== null) {
@@ -151,9 +154,11 @@ export function useGameSession({
     const make = vehicle?.make ?? "";
     const model = vehicle?.model ?? "";
     const year = vehicle?.year ?? 0;
-    const correctLabel = needsYear(mode)
-      ? `${year} ${make} ${model}`.trim()
-      : `${make} ${model}`.trim();
+    const labelWithYear = `${year} ${make} ${model}`.trim();
+    let correctLabel = needsYear(mode) ? labelWithYear : `${make} ${model}`.trim();
+    if (comparisonVehicle) {
+      correctLabel = `${labelWithYear} is older than ${comparisonVehicle.year} ${comparisonVehicle.make} ${comparisonVehicle.model}`;
+    }
 
     setIsSubmitting(false);
     setScore((s) => s + pointsEarned);
@@ -203,6 +208,7 @@ export function useGameSession({
       guessLabel,
       pointsEarned: data.pointsEarned,
       vehicle: data.vehicle,
+      comparisonVehicle: data.comparisonVehicle,
       breakdown: {
         makePoints: data.makePoints,
         modelPoints: data.modelPoints,

@@ -1,7 +1,7 @@
 import type { Vehicle, CropMethod } from "../generated/prisma/client";
 import { GameMode, DAILY_DISCOVERY_BONUS } from "./constants";
 import { getRevealMultiplier } from "./hardcore-reveal";
-import { DEFAULT_TIME_LIMIT_MS, MODE_CONFIG, needsYear } from "./mode-config";
+import { DEFAULT_TIME_LIMIT_MS, HIGHER_LOWER, MODE_CONFIG, needsYear } from "./mode-config";
 
 /**
  * Calculates the Levenshtein distance between two strings using dynamic programming.
@@ -292,9 +292,30 @@ export function scoreRound({
 }
 
 /**
+ * Scores a Higher or Lower pick. Later picks are worth more, because a game ends at the first miss.
+ *
+ * @param streak - How many picks in a row this one would make.
+ */
+export function scoreStreakRound(isCorrect: boolean, streak: number): ReturnType<typeof scoreRound> {
+  return {
+    makePoints: 0,
+    modelPoints: 0,
+    yearBonus: null,
+    timeBonus: 0,
+    modeMultiplier: MODE_CONFIG[GameMode.HigherLower].multiplier,
+    dailyDiscoveryBonus: 0,
+    pointsEarned: isCorrect ? HIGHER_LOWER.pointsPerStreak * streak : 0,
+  };
+}
+
+/**
  * Returns the score of a perfect game: every answer exact and immediate, before bonuses.
  */
 export function maxGameScore(mode: GameMode, rounds: number): number {
+  if (mode === GameMode.HigherLower) {
+    const { pointsPerStreak, topGradeStreak } = HIGHER_LOWER;
+    return (pointsPerStreak * topGradeStreak * (topGradeStreak + 1)) / 2;
+  }
   const perfectRound = scoreRound({
     makeCorrect: true,
     modelCorrect: true,

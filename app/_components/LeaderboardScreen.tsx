@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowLeft, Trophy } from "lucide-react";
-import { MODES } from "@/app/lib/constants";
+import { MODES, type ModeId } from "@/app/lib/constants";
 import { LEADERBOARD_MODES } from "@/app/lib/modes";
 import { cn } from "@/app/lib/utils";
 
@@ -33,9 +33,10 @@ interface LeaderboardEntry {
 
 interface Props {
   initialMode?: string;
+  enabledModes: ModeId[];
 }
 
-export default function LeaderboardScreen({ initialMode }: Props) {
+export default function LeaderboardScreen({ initialMode, enabledModes }: Props) {
   const router = useRouter();
   const [period, setPeriod] = useState<PeriodId>("alltime");
   const [mode, setMode] = useState<string>(MODE_OPTIONS.find((m) => m.id === initialMode)?.id ?? "");
@@ -120,7 +121,7 @@ export default function LeaderboardScreen({ initialMode }: Props) {
           >
             All modes
           </button>
-          {MODE_OPTIONS.map((m) => (
+          {MODE_OPTIONS.filter((m) => enabledModes.includes(m.id)).map((m) => (
             <button
               key={m.id}
               onClick={() => setMode(m.id)}

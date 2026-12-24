@@ -18,6 +18,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { GameMode } from "@/app/lib/constants";
+import { HIGHER_LOWER } from "@/app/lib/mode-config";
 import { getModeLabel, getMultiplierLabel, getTimeLimitSeconds } from "@/app/lib/modes";
 import { cn } from "@/app/lib/utils";
 import { Dialog } from "./Dialog";
@@ -38,6 +39,14 @@ interface ModeIntroConfig {
 }
 
 const ROW_ICON_CLASS = "w-5 h-5 shrink-0 text-white/50";
+
+const STANDARD_ROWS: ScoreRow[] = [
+  { icon: <CheckCircle2 className={ROW_ICON_CLASS} />, label: "Correct make",        value: "+300 pts" },
+  { icon: <Target       className={ROW_ICON_CLASS} />, label: "Correct model",       value: "+400 pts" },
+  { icon: <Calendar     className={ROW_ICON_CLASS} />, label: "Year bonus",          value: "up to +200 pts" },
+  { icon: <Clock        className={ROW_ICON_CLASS} />, label: "Speed bonus",         value: "up to +100 pts" },
+  { icon: <Star         className={ROW_ICON_CLASS} />, label: "Difficulty multiplier", value: getMultiplierLabel(GameMode.Standard) },
+];
 
 const MODE_INTROS: Record<string, ModeIntroConfig> = {
   [GameMode.Daily]: {
@@ -84,13 +93,7 @@ const MODE_INTROS: Record<string, ModeIntroConfig> = {
     description: "Type make, model, and year. Autocomplete helps.",
     difficulty: 3,
     difficultyLabel: "Advanced",
-    rows: [
-      { icon: <CheckCircle2 className={ROW_ICON_CLASS} />, label: "Correct make",        value: "+300 pts" },
-      { icon: <Target       className={ROW_ICON_CLASS} />, label: "Correct model",       value: "+400 pts" },
-      { icon: <Calendar     className={ROW_ICON_CLASS} />, label: "Year bonus",          value: "up to +200 pts" },
-      { icon: <Clock        className={ROW_ICON_CLASS} />, label: "Speed bonus",         value: "up to +100 pts" },
-      { icon: <Star         className={ROW_ICON_CLASS} />, label: "Difficulty multiplier", value: getMultiplierLabel(GameMode.Standard) },
-    ],
+    rows: STANDARD_ROWS,
     tip: "Commit to a year. Being within 2 still earns +120.",
   },
   [GameMode.TimeAttack]: {
@@ -120,6 +123,25 @@ const MODE_INTROS: Record<string, ModeIntroConfig> = {
       { icon: <Star         className={ROW_ICON_CLASS} />, label: "Difficulty multiplier", value: getMultiplierLabel(GameMode.Hardcore) },
     ],
     tip: "Guess before the image first changes for the full ×4.0 multiplier.",
+  },
+  [GameMode.Decade]: {
+    icon: <Calendar className="w-8 h-8 text-yellow-400" />,
+    description: "Type make, model, and year. Every car is from the decade you picked.",
+    difficulty: 3,
+    difficultyLabel: "Advanced",
+    rows: STANDARD_ROWS,
+    tip: "Commit to a year. Being within 2 still earns +120.",
+  },
+  [GameMode.HigherLower]: {
+    icon: <Flame className="w-8 h-8 text-orange-400" />,
+    description: "Two cars. Pick the older one. One miss ends the game.",
+    difficulty: 2,
+    difficultyLabel: "Intermediate",
+    rows: [
+      { icon: <CheckCircle2 className={ROW_ICON_CLASS} />, label: "Each correct pick", value: `${HIGHER_LOWER.pointsPerStreak} × streak` },
+      { icon: <Clock        className={ROW_ICON_CLASS} />, label: "Time per pair",     value: `${getTimeLimitSeconds(GameMode.HigherLower)} seconds` },
+    ],
+    tip: `The two cars are always at least ${HIGHER_LOWER.minYearGap} years apart.`,
   },
   [GameMode.Practice]: {
     icon: <Dumbbell className="w-8 h-8 text-muted-foreground" />,

@@ -5,7 +5,7 @@ import { POST } from "@/app/api/guess/route";
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     round: { findUnique: vi.fn() },
-    guess: { create: vi.fn() },
+    guess: { create: vi.fn(), count: vi.fn() },
   },
 }));
 
@@ -162,5 +162,39 @@ describe("POST /api/guess", () => {
     vi.mocked(prisma.guess.create).mockResolvedValue({ id: "guess-1" } as never);
     await POST(makeRequest({ roundId: ROUND_ID, guessedVehicleId: "vehicle-1" }, `st_${GAME_ID}=${TOKEN}`));
     expect(recordImageResult).toHaveBeenCalledWith("img-1", true);
+  });
+
+  describe("Higher or Lower", () => {
+    async function pick(guessedVehicleId: string, correctSoFar = 2) {
+      mockRound({
+        sequenceNumber: 3,
+        session: { mode: "higher_lower", sessionToken: TOKEN },
+        comparisonImage: { vehicle: { make: "Mazda", model: "RX-8", year: 2004 } },
+      });
+      vi.mocked(prisma.guess.count).mockResolvedValue(correctSoFar);
+      vi.mocked(prisma.guess.create).mockResolvedValue({ id: "guess-1" } as never);
+      return POST(makeRequest({ roundId: ROUND_ID, guessedVehicleId }, `st_${GAME_ID}=${TOKEN}`));
+    }
+
+    it("should pay by streak for the older car", async () => {
+      expect((await (await pick("vehicle-1")).json()).pointsEarned).toBe(300);
+    });
+
+    it("should pay nothing for the newer car", async () => {
+      expect((await (await pick("vehicle-2")).json()).pointsEarned).toBe(0);
+    });
+
+    it("should reveal the other car's year", async () => {
+      expect((await (await pick("vehicle-1")).json()).comparisonVehicle.year).toBe(2004);
+    });
+
+    it("should refuse picks after a miss", async () => {
+      expect((await pick("vehicle-1", 1)).status).toBe(400);
+    });
+
+    it("should not affect the image's difficulty", async () => {
+      await pick("vehicle-1");
+      expect(recordImageResult).not.toHaveBeenCalled();
+    });
   });
 });

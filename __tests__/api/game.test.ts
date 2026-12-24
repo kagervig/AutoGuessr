@@ -129,4 +129,33 @@ describe("GET /api/game", () => {
     expect(setCookie).toContain("HttpOnly");
     expect(setCookie).toContain("SameSite=Strict");
   });
+
+  it("should ask for a decade in Decade mode", async () => {
+    const res = await GET(makeRequest({ mode: "decade" }));
+    expect(res.status).toBe(400);
+  });
+
+  describe("Higher or Lower", () => {
+    async function startGame() {
+      vi.mocked(prisma.image.findMany).mockResolvedValue([
+        { id: "img-old", filename: "old.jpg", vehicleId: "v-old", vehicle: { year: 1965 } },
+        { id: "img-new", filename: "new.jpg", vehicleId: "v-new", vehicle: { year: 1995 } },
+      ] as never);
+      return (await GET(makeRequest({ mode: "higher_lower" }))).json();
+    }
+
+    it("should show both cars", async () => {
+      const { rounds } = await startGame();
+      expect(rounds[0].pair.map((car: { vehicleId: string }) => car.vehicleId).sort()).toEqual(["v-new", "v-old"]);
+    });
+
+    it("should not send the years", async () => {
+      expect(JSON.stringify(await startGame())).not.toMatch(/1965|1995/);
+    });
+
+    it("should save the older car as the answer", async () => {
+      await startGame();
+      expect(vi.mocked(prisma.round.create).mock.calls[0][0].data).toMatchObject({ imageId: "img-old", comparisonImageId: "img-new" });
+    });
+  });
 });

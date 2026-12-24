@@ -21,6 +21,8 @@ export const GameMode = {
   TimeAttack: "time_attack",
   Custom: "custom",
   Practice: "practice",
+  HigherLower: "higher_lower",
+  Decade: "decade",
 } as const;
 export type GameMode = (typeof GameMode)[keyof typeof GameMode];
 export const MODES = [
@@ -48,6 +50,16 @@ export const MODES = [
     id: GameMode.TimeAttack,
     label: "Time Attack",
     description: "Standard rules, but only 15 seconds per car.",
+  },
+  {
+    id: GameMode.Decade,
+    label: "Decade",
+    description: "Standard rules, using only cars from the decade you pick.",
+  },
+  {
+    id: GameMode.HigherLower,
+    label: "Higher or Lower",
+    description: "Two cars. Pick the older one, and keep your streak alive.",
   },
   {
     id: GameMode.Custom,

@@ -387,4 +387,36 @@ describe("useGameSession", () => {
       expect(refs.handleTimeoutRef.current).toBe(result.current.handleTimeout);
     });
   });
+
+  describe("Higher or Lower", () => {
+    const PAIR_RESPONSE = {
+      vehicle: { make: "Ford", model: "Mustang", year: 1965 },
+      comparisonVehicle: { make: "Mazda", model: "RX-8", year: 2004 },
+      pointsEarned: 0,
+    };
+
+    async function pick(isCorrect: boolean) {
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({ ...PAIR_RESPONSE, makeMatch: isCorrect, modelMatch: isCorrect }),
+      } as Response);
+      const { result } = renderHook(() =>
+        useGameSession({ mode: "higher_lower", username: "", filter: "", gameData: GAME_DATA_TWO_ROUNDS, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...makeRefs() }),
+      );
+      await act(() => result.current.handleEasyAnswer("v1"));
+      return result.current;
+    }
+
+    it("ends the game at the first miss", async () => {
+      expect((await pick(false)).isLastRound).toBe(true);
+    });
+
+    it("carries on after a right answer", async () => {
+      expect((await pick(true)).isLastRound).toBe(false);
+    });
+
+    it("shows both years", async () => {
+      expect((await pick(true)).reveal?.correctLabel).toBe("1965 Ford Mustang is older than 2004 Mazda RX-8");
+    });
+  });
 });

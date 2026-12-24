@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GameMode } from "@/app/lib/constants";
+import type { PairCar } from "@/app/_components/GameScreen/PairPicker";
 import { cancelImageLoad, preloadRoundImage } from "@/app/lib/round-image";
 
 interface RoundData {
@@ -10,6 +11,8 @@ interface RoundData {
   sequenceNumber: number;
   imageId: string;
   imageUrl: string;
+  /** Higher or Lower only: the two cars to compare, in display order. */
+  pair?: PairCar[];
 }
 
 interface Choice {
@@ -93,6 +96,9 @@ export function useGameLoader({ mode, username, filter, cfToken, playerId }: Par
             setGameData(game);
             setMediumYearGuessing(flags?.medium_year_guessing === true);
             setLoading(false);
+
+            // PairPicker loads its own images, one pair ahead
+            if (mode === GameMode.HigherLower) return;
 
             // Kick off background preloads for rounds 2–N so images are cached by the time the player advances.
             for (const round of game.rounds.slice(1)) {

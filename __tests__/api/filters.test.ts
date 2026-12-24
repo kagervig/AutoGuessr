@@ -74,4 +74,18 @@ describe("GET /api/filters", () => {
     const data = await res.json();
     expect(data.countries).toEqual([]);
   });
+
+  it("should list only decades with enough vehicles", async () => {
+    vi.mocked(prisma.category.findMany).mockResolvedValue([] as never);
+    vi.mocked(prisma.region.findMany).mockResolvedValue([] as never);
+    vi.mocked(prisma.vehicle.groupBy).mockResolvedValue([
+      { year: 1995, _count: { id: 12 } },
+      { year: 1991, _count: { id: 9 } },
+      { year: 1984, _count: { id: 25 } },
+      { year: 1935, _count: { id: 4 } }, // below threshold
+    ] as never);
+
+    const data = await (await GET()).json();
+    expect(data.decades).toEqual([1980, 1990]);
+  });
 });

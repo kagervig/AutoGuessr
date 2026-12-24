@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
+import { GameMode } from "@/app/lib/constants";
 import { imageUrl, maxGameScore } from "@/app/lib/game";
 
 // Session end is handled by /api/session/end
@@ -26,6 +27,7 @@ export async function GET(request: NextRequest) {
               },
             },
           },
+          comparisonImage: { select: { vehicle: { select: { make: true, model: true, year: true } } } },
           guess: {
             include: {
               guessedVehicle: {
@@ -42,8 +44,11 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Session not found" }, { status: 404 });
   }
 
+  // A Higher or Lower game ends at the first miss, so the pairs after that were never shown
+  const playedRounds = session.mode === GameMode.HigherLower ? session.rounds.filter((r) => r.guess) : session.rounds;
+
   // Enrich rounds with imageUrl
-  const rounds = session.rounds.map((r) => ({
+  const rounds = playedRounds.map((r) => ({
     ...r,
     imageUrl: imageUrl(r.image.filename, r.image.vehicleId),
   }));

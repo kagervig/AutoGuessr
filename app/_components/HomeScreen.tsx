@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  ArrowDownUp,
   CalendarDays,
+  CalendarRange,
   ShieldCheck,
   Settings2,
   Keyboard,
@@ -19,8 +21,10 @@ import type { ModeId } from "@/app/lib/constants";
 import { Navbar } from "@/app/components/layout/Navbar";
 import { ModeCard } from "@/app/components/ui/ModeCard";
 import { FilterGroup } from "@/app/components/ui/FilterGroup";
-import { hasFilters, parseFilterConfig, serializeFilterConfig } from "@/app/lib/filter-config";
+import { FALLBACK_DECADES } from "@/app/lib/decades";
+import { hasFilters, parseFilterConfig, serializeFilterConfig, type FilterConfig } from "@/app/lib/filter-config";
 import { cn } from "@/app/lib/utils";
+import { DecadePicker } from "./DecadePicker";
 import { useDailyHistory } from "../_hooks/useDailyHistory";
 
 const MODE_ICONS: Record<GameMode, React.ReactNode> = {
@@ -31,6 +35,8 @@ const MODE_ICONS: Record<GameMode, React.ReactNode> = {
   [GameMode.Hardcore]: <EyeOff className="w-6 h-6" />,
   [GameMode.TimeAttack]: <Timer className="w-6 h-6" />,
   [GameMode.Practice]: <Wrench className="w-6 h-6" />,
+  [GameMode.HigherLower]: <ArrowDownUp className="w-6 h-6" />,
+  [GameMode.Decade]: <CalendarRange className="w-6 h-6" />,
 };
 
 interface FilterOption {
@@ -61,6 +67,8 @@ export default function HomeScreen({ initialFilterError, initialMode, initialFil
   const [selectedRegions, setSelectedRegions] = useState(initialSelection.regionSlugs);
   const [selectedCountries, setSelectedCountries] = useState(initialSelection.countries);
   const [selectedMakes, setSelectedMakes] = useState(initialSelection.makes);
+  const [selectedDecade, setSelectedDecade] = useState(initialSelection.decade ?? null);
+  const [decades, setDecades] = useState(FALLBACK_DECADES);
   const [categories, setCategories] = useState<FilterOption[]>(FALLBACK_CATEGORIES);
   const [regions, setRegions] = useState<FilterOption[]>(FALLBACK_REGIONS);
   const [countries, setCountries] = useState<{ code: string; label: string }[]>([...COUNTRIES]);
@@ -75,6 +83,7 @@ export default function HomeScreen({ initialFilterError, initialMode, initialFil
         if (data.regions?.length) setRegions(data.regions);
         if (data.countries?.length) setCountries(data.countries);
         if (data.makes?.length) setMakes(data.makes);
+        if (data.decades) setDecades(data.decades);
       })
       .catch(() => {
         // Fallback data already set as initial state
@@ -84,19 +93,22 @@ export default function HomeScreen({ initialFilterError, initialMode, initialFil
   const filterRef = useRef<HTMLDivElement>(null);
 
   const isCustomMode = selectedMode === GameMode.Custom || selectedMode === GameMode.Practice;
-  const filterConfig = {
+  const isDecadeMode = selectedMode === GameMode.Decade;
+  const vehicleFilters = {
     categorySlugs: selectedCategories,
     regionSlugs: selectedRegions,
     countries: selectedCountries,
     makes: selectedMakes,
   };
-  const canStart = selectedMode !== null && (!isCustomMode || hasFilters(filterConfig));
+  const filterConfig: FilterConfig = isDecadeMode ? { decade: selectedDecade ?? undefined } : vehicleFilters;
+  const needsFilters = isCustomMode || isDecadeMode;
+  const canStart = selectedMode !== null && (!needsFilters || hasFilters(filterConfig));
 
   useEffect(() => {
-    if (isCustomMode) {
+    if (needsFilters) {
       filterRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [isCustomMode]);
+  }, [needsFilters]);
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const isDailyFinished = selectedMode === GameMode.Daily && getGameIdForDate(todayStr) !== null;
@@ -191,6 +203,25 @@ export default function HomeScreen({ initialFilterError, initialMode, initialFil
             </div>
           </div>
         </motion.div>
+
+        {isDecadeMode && (
+          <motion.div
+            ref={filterRef}
+            role="region"
+            aria-labelledby="decade-title"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+          >
+            <div className="flex items-center gap-4 mb-8">
+              <h2 id="decade-title" className="text-2xl font-display font-black tracking-widest text-white uppercase">
+                Pick a Decade
+              </h2>
+              <div className="flex-1 h-px bg-gradient-to-r from-white/20 to-transparent" />
+            </div>
+            <DecadePicker decades={decades} selected={selectedDecade} onSelect={setSelectedDecade} />
+          </motion.div>
+        )}
 
         {/* Filters */}
         {isCustomMode && (

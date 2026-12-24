@@ -68,4 +68,9 @@ describe("GameHeader", () => {
     render(<GameHeader {...baseProps} />);
     expect(screen.getByText(`${(1250).toLocaleString()} pts`)).toBeInTheDocument();
   });
+
+  it("shows the streak instead of the round count when there is one", () => {
+    render(<GameHeader {...baseProps} totalRounds={50} streak={4} />);
+    expect(screen.getByText("Streak 4")).toBeInTheDocument();
+  });
 });

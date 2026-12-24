@@ -1,13 +1,19 @@
-// The vehicle filters a player picks for Custom and Garage games, and how they travel in URLs.
+// The vehicle filters a player picks for Custom, Garage and Decade games, and how they travel in URLs.
+import { toDecade } from "./decades";
+
 export interface FilterConfig {
   categorySlugs?: string[];
   regionSlugs?: string[];
   countries?: string[];
   makes?: string[];
+  /** First year of the decade, such as 1980. */
+  decade?: number;
 }
 
+type ParsedFilterConfig = Required<Omit<FilterConfig, "decade">> & Pick<FilterConfig, "decade">;
+
 export function hasFilters(config: FilterConfig): boolean {
-  return [config.categorySlugs, config.regionSlugs, config.countries, config.makes].some((values) => !!values?.length);
+  return config.decade !== undefined || [config.categorySlugs, config.regionSlugs, config.countries, config.makes].some((values) => !!values?.length);
 }
 
 export function serializeFilterConfig(config: FilterConfig): string {
@@ -18,8 +24,12 @@ function toStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v) => typeof v === "string") : [];
 }
 
+function isDecade(value: unknown): value is number {
+  return Number.isInteger(value) && value === toDecade(value as number);
+}
+
 /** Reads filters from a URL or the database. Anything unreadable counts as no filters. */
-export function parseFilterConfig(raw: unknown): Required<FilterConfig> {
+export function parseFilterConfig(raw: unknown): ParsedFilterConfig {
   let config: unknown = raw;
   if (typeof raw === "string") {
     try {
@@ -29,11 +39,12 @@ export function parseFilterConfig(raw: unknown): Required<FilterConfig> {
       config = {};
     }
   }
-  const { categorySlugs, regionSlugs, countries, makes } = (config ?? {}) as Record<string, unknown>;
+  const { categorySlugs, regionSlugs, countries, makes, decade } = (config ?? {}) as Record<string, unknown>;
   return {
     categorySlugs: toStringArray(categorySlugs),
     regionSlugs: toStringArray(regionSlugs),
     countries: toStringArray(countries),
     makes: toStringArray(makes),
+    ...(isDecade(decade) ? { decade } : {}),
   };
 }

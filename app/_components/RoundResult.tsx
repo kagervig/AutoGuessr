@@ -104,32 +104,33 @@ function BreakdownLines({ breakdown }: { breakdown: PointsBreakdown }) {
 
 export function RoundResult({
   reveal,
-  round,
-  totalRounds,
+  isLast,
   totalScore,
   imageRating,
   imageReported,
   onRate,
   onReport,
   onNext,
+  hasImageFeedback,
 }: {
   reveal: RevealInfo;
-  round: number;
-  totalRounds: number;
+  isLast: boolean;
   totalScore: number;
   onNext: () => void;
+  hasImageFeedback?: boolean;
 } & ImageFeedbackProps) {
   return (
     <RoundOverlay
       isCorrect={reveal.isCorrect}
       correctLabel={reveal.correctLabel}
       guessLabel={reveal.guessLabel}
-      isLast={round >= totalRounds}
+      isLast={isLast}
       imageRating={imageRating}
       imageReported={imageReported}
       onRate={onRate}
       onReport={onReport}
       onNext={onNext}
+      hasImageFeedback={hasImageFeedback}
     >
       {reveal.pointsEarned > 0 && !reveal.breakdown ? (
         <motion.div

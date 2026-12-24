@@ -11,6 +11,8 @@ const MODE_DESCRIPTIONS: Record<string, string> = {
   hardcore: `Same as Standard, but the image gets clearer every ${HARDCORE_REVEAL.stepMs / 1000} seconds.`,
   time_attack: "Race the clock — faster answers earn bonus points.",
   daily: "Pick the right car from 4 choices. One attempt per day.",
+  higher_lower: "Pick the older car. One miss ends the game.",
+  decade: "Type make, model, and year. Every car is from your decade.",
   practice: "No leaderboard pressure. Drill your knowledge.",
 };
 
@@ -21,9 +23,11 @@ interface Props {
   maxTotalScore: number;
   currentIndex: number;
   totalRounds: number;
+  /** Set in games that run until a miss, in place of the round count and maximum. */
+  streak?: number;
 }
 
-export function ScoreSidebar({ mode, modeLabel, score, maxTotalScore, currentIndex, totalRounds }: Props) {
+export function ScoreSidebar({ mode, modeLabel, score, maxTotalScore, currentIndex, totalRounds, streak }: Props) {
   return (
     <div className="flex flex-col items-center gap-5 lg:sticky lg:top-20">
       {/* Tachometer */}
@@ -34,19 +38,21 @@ export function ScoreSidebar({ mode, modeLabel, score, maxTotalScore, currentInd
         <Tachometer score={score} maxScore={maxTotalScore} size={300} />
         <div className="mt-4 w-full space-y-2">
           <div className="flex justify-between text-xs font-mono text-muted-foreground">
-            <span>ROUND</span>
+            <span>{streak === undefined ? "ROUND" : "STREAK"}</span>
             <span className="text-white font-bold">
-              {currentIndex + 1} / {totalRounds}
+              {streak ?? `${currentIndex + 1} / ${totalRounds}`}
             </span>
           </div>
           <div className="flex justify-between text-xs font-mono text-muted-foreground">
             <span>TOTAL SCORE</span>
             <span className="text-white font-bold">{score.toLocaleString()}</span>
           </div>
-          <div className="flex justify-between text-xs font-mono text-muted-foreground">
-            <span>MAX POSSIBLE</span>
-            <span className="text-white/60">{maxTotalScore.toLocaleString()}</span>
-          </div>
+          {streak === undefined && (
+            <div className="flex justify-between text-xs font-mono text-muted-foreground">
+              <span>MAX POSSIBLE</span>
+              <span className="text-white/60">{maxTotalScore.toLocaleString()}</span>
+            </div>
+          )}
         </div>
       </div>
 

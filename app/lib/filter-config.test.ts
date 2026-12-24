@@ -18,6 +18,14 @@ describe("parseFilterConfig", () => {
     expect(parseFilterConfig({ countries: ["JP"] })).toEqual(JAPAN);
   });
 
+  it("reads a decade", () => {
+    expect(parseFilterConfig({ decade: 1980 })).toEqual({ ...EMPTY, decade: 1980 });
+  });
+
+  it("ignores a year that does not start a decade", () => {
+    expect(parseFilterConfig({ decade: 1985 })).toEqual(EMPTY);
+  });
+
   it.each([["broken JSON", "{oops"], ["nothing", undefined], ["null", null], ["values of the wrong type", { countries: "JP" }]])(
     "treats %s as no filters",
     (_name, raw) => {
@@ -33,5 +41,9 @@ describe("hasFilters", () => {
 
   it("is true when any list has a value", () => {
     expect(hasFilters(JAPAN)).toBe(true);
+  });
+
+  it("is true when a decade is chosen", () => {
+    expect(hasFilters({ decade: 1980 })).toBe(true);
   });
 });

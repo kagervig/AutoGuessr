@@ -81,4 +81,13 @@ describe("GET /api/session", () => {
     const res = await GET(makeRequest({ gameId: GAME_ID }));
     expect(await res.json()).not.toHaveProperty(field);
   });
+
+  it("should leave out Higher or Lower pairs that were never shown", async () => {
+    const image = { filename: "a.jpg", vehicleId: "v-1" };
+    vi.mocked(prisma.gameSession.findUnique).mockResolvedValue({
+      id: GAME_ID, mode: "higher_lower", rounds: [{ id: "r-1", image, guess: { id: "g-1" } }, { id: "r-2", image, guess: null }],
+    } as never);
+    const res = await GET(makeRequest({ gameId: GAME_ID }));
+    expect((await res.json()).rounds).toHaveLength(1);
+  });
 });

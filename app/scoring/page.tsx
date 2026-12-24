@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/app/lib/utils";
 import { GameMode, MODES } from "@/app/lib/constants";
+import { getEnabledModes } from "@/app/lib/feature-flags-server";
 import { getMultiplierLabel, getTimeLimitSeconds } from "@/app/lib/modes";
 
 export const metadata: Metadata = { title: "Autoguessr — How Scoring Works" };
@@ -16,7 +17,7 @@ const YEAR_ROWS = [
   { accuracy: "5+ off", points: "+0" },
 ];
 
-const MODE_ROWS = MODES.map(({ id, label }) => {
+function toModeRow({ id, label }: (typeof MODES)[number]) {
   const limitSeconds = getTimeLimitSeconds(id);
   return {
     id,
@@ -24,7 +25,7 @@ const MODE_ROWS = MODES.map(({ id, label }) => {
     multiplier: getMultiplierLabel(id),
     limit: limitSeconds === null ? "None" : `${limitSeconds}s`,
   };
-});
+}
 
 interface SearchParams {
   mode?: string;
@@ -36,6 +37,8 @@ export default async function ScoringPage({
   searchParams: Promise<SearchParams>;
 }) {
   const { mode } = await searchParams;
+  const enabledModes = await getEnabledModes();
+  const modeRows = MODES.filter(({ id }) => enabledModes.includes(id)).map(toModeRow);
 
   return (
     <main className="min-h-screen bg-background text-foreground px-4 py-10">
@@ -79,7 +82,7 @@ export default async function ScoringPage({
                 Year Bonus
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                In Standard, Hardcore, and Time Attack, guessing the year within 5 years earns bonus
+                Whenever a mode asks for the year, guessing the year within 5 years earns bonus
                 points. Exact year nets you +200; being off by one still gets you +160. Five or more
                 off? Nothing. Commit to a year.
               </p>
@@ -115,7 +118,7 @@ export default async function ScoringPage({
             <p className="text-sm text-muted-foreground leading-relaxed">
               Get the make right and answer fast. Up to{" "}
               <span className="text-white font-bold">+100</span> is on the table in every mode
-              except Garage — the quicker you lock in, the more you keep.
+              where you name the car, except Garage — the quicker you lock in, the more you keep.
             </p>
           </div>
 
@@ -153,7 +156,7 @@ export default async function ScoringPage({
               </tr>
             </thead>
             <tbody>
-              {MODE_ROWS.map((row) => {
+              {modeRows.map((row) => {
                 const isActive = mode === row.id;
                 return (
                   <tr

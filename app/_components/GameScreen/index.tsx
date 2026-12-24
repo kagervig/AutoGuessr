@@ -19,6 +19,7 @@ import { GameHeader } from "./GameHeader";
 import { RoundImage } from "./RoundImage";
 import { AnswerSection } from "./AnswerSection";
 import { LeaveGameDialog } from "./LeaveGameDialog";
+import { PairPicker } from "./PairPicker";
 import { ScoreSidebar } from "./ScoreSidebar";
 import { PracticeCompleteScreen } from "./PracticeCompleteScreen";
 import { useGameLoader } from "@/app/_hooks/useGameLoader";
@@ -92,6 +93,7 @@ function Game({ mode, username, filter, revealVariant = "mosaic", cfToken, onRep
     maxTotalScore,
     round,
     choices,
+    isLastRound,
     handleTimeout,
     handleRetry,
     handleEasyAnswer,
@@ -145,6 +147,7 @@ function Game({ mode, username, filter, revealVariant = "mosaic", cfToken, onRep
   if (!gameData || !round) return null;
 
   const modeLabel = getModeLabel(mode);
+  const streak = round.pair ? completedRounds.filter((r) => r.isCorrect).length : undefined;
 
   // Practice complete screen (shown only after a game in practice mode is completed)
   if (practiceComplete) {
@@ -172,6 +175,7 @@ function Game({ mode, username, filter, revealVariant = "mosaic", cfToken, onRep
         currentIndex={currentIndex}
         totalRounds={gameData.rounds.length}
         score={score}
+        streak={streak}
         onBack={() => setIsLeaving(true)}
       />
 
@@ -179,13 +183,24 @@ function Game({ mode, username, filter, revealVariant = "mosaic", cfToken, onRep
       <div className="flex-1 max-w-7xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
         {/* Left column */}
         <div className="space-y-4">
-          {/* Car image */}
-          <RoundImage
-            imageUrl={round.imageUrl}
-            currentIndex={currentIndex}
-            roundState={roundState}
-            reveal={mode === GameMode.Hardcore ? { variant: revealVariant, step: revealStep } : undefined}
-          />
+          {round.pair ? (
+            <PairPicker
+              pair={round.pair}
+              nextPair={gameData.rounds[currentIndex + 1]?.pair}
+              selectedId={selectedEasyId}
+              isDisabled={roundState === "revealed" || isSubmitting || hasSubmitError}
+              hasSubmitError={hasSubmitError}
+              onPick={handleEasyAnswer}
+              onRetry={handleRetry}
+            />
+          ) : (
+            <RoundImage
+              imageUrl={round.imageUrl}
+              currentIndex={currentIndex}
+              roundState={roundState}
+              reveal={mode === GameMode.Hardcore ? { variant: revealVariant, step: revealStep } : undefined}
+            />
+          )}
 
           {timeLimitMs !== null && (
             <CountdownBar
@@ -197,23 +212,24 @@ function Game({ mode, username, filter, revealVariant = "mosaic", cfToken, onRep
             />
           )}
 
-          {/* Answer area */}
-          <AnswerSection
-            mode={mode}
-            currentIndex={currentIndex}
-            roundState={roundState}
-            choices={choices}
-            selectedEasyId={selectedEasyId}
-            isSubmitting={isSubmitting}
-            hasSubmitError={hasSubmitError}
-            makes={gameData.makes ?? []}
-            mediumYearGuessing={mediumYearGuessing}
-            onEasyAnswer={handleEasyAnswer}
-            onMediumSubmit={handleMediumSubmit}
-            onHardSubmit={handleHardSubmit}
-            onGiveUp={handleTimeout}
-            onRetry={handleRetry}
-          />
+          {!round.pair && (
+            <AnswerSection
+              mode={mode}
+              currentIndex={currentIndex}
+              roundState={roundState}
+              choices={choices}
+              selectedEasyId={selectedEasyId}
+              isSubmitting={isSubmitting}
+              hasSubmitError={hasSubmitError}
+              makes={gameData.makes ?? []}
+              mediumYearGuessing={mediumYearGuessing}
+              onEasyAnswer={handleEasyAnswer}
+              onMediumSubmit={handleMediumSubmit}
+              onHardSubmit={handleHardSubmit}
+              onGiveUp={handleTimeout}
+              onRetry={handleRetry}
+            />
+          )}
         </div>
 
         {/* Right column */}
@@ -224,6 +240,7 @@ function Game({ mode, username, filter, revealVariant = "mosaic", cfToken, onRep
           maxTotalScore={maxTotalScore}
           currentIndex={currentIndex}
           totalRounds={gameData.rounds.length}
+          streak={streak}
         />
       </div>
 
@@ -231,8 +248,8 @@ function Game({ mode, username, filter, revealVariant = "mosaic", cfToken, onRep
         {roundState === "revealed" && reveal && !isLeaving && (
           <RoundResult
             reveal={reveal}
-            round={currentIndex + 1}
-            totalRounds={gameData.rounds.length}
+            isLast={isLastRound}
+            hasImageFeedback={!round.pair}
             totalScore={score}
             imageRating={imageRating}
             imageReported={imageReported}

@@ -1,7 +1,7 @@
 // The settings for each game mode, gathered here so they can be tuned in one place.
 import { GameMode } from "./constants";
 
-type AnswerType = "choice" | "typed" | "typed_with_year";
+type AnswerType = "choice" | "typed" | "typed_with_year" | "pair";
 
 interface ModeConfig {
   /** Per round. Null means no limit. */
@@ -64,7 +64,31 @@ export const MODE_CONFIG = {
     hasSpeedPoints: false,
     hasLeaderboard: false,
   },
+  [GameMode.HigherLower]: {
+    timeLimitMs: 15_000,
+    multiplier: 1.0,
+    answerType: "pair",
+    hasSpeedPoints: false,
+    hasLeaderboard: true,
+  },
+  [GameMode.Decade]: {
+    timeLimitMs: 30_000,
+    multiplier: 1.7,
+    answerType: "typed_with_year",
+    hasSpeedPoints: true,
+    hasLeaderboard: true,
+  },
 } satisfies Record<GameMode, ModeConfig>;
+
+export const HIGHER_LOWER = {
+  /** A right answer earns this times the current streak. */
+  pointsPerStreak: 100,
+  minYearGap: 3,
+  /** The longest possible game. */
+  maxPairs: 50,
+  /** The streak that counts as a perfect score for grades and the score gauge. */
+  topGradeStreak: 10,
+};
 
 /** Used to score a round whose mode has no limit of its own. */
 export const DEFAULT_TIME_LIMIT_MS = 30_000;

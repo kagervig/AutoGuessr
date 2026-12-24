@@ -28,6 +28,8 @@ export interface RoundData {
       countryOfOrigin: string;
     };
   };
+  /** Higher or Lower only: the newer car of the pair. */
+  comparisonImage?: { vehicle: { make: string; model: string; year: number } } | null;
   guess: GuessData | null;
 }
 

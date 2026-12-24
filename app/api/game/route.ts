@@ -6,8 +6,10 @@ import { shuffle, selectDistractors, vehicleLabel, imageUrl, proLevelBonus, type
 import { ROUNDS_PER_GAME, GameMode } from "@/app/lib/constants";
 import { selectTieredImages } from "@/app/lib/image-selection";
 import { getOrCreateTodaysFeatured } from "@/app/lib/car-of-the-day";
+import { YEARS_PER_DECADE, getPlausibleYears } from "@/app/lib/decades";
 import { parseFilterConfig } from "@/app/lib/filter-config";
-import { MODE_CONFIG } from "@/app/lib/mode-config";
+import { HIGHER_LOWER, MODE_CONFIG } from "@/app/lib/mode-config";
+import { selectPairs, type CarPair } from "@/app/lib/pair-selection";
 
 type Mode = Exclude<GameMode, typeof GameMode.Daily>;
 
@@ -15,8 +17,8 @@ type Mode = Exclude<GameMode, typeof GameMode.Daily>;
 const VALID_MODES = Object.values(GameMode).filter((mode): mode is Mode => mode !== GameMode.Daily);
 
 const TIMED_SESSION_SECONDS = 20 * 60;
-// Without a round limit, a game can outlast any short session.
-const UNTIMED_SESSION_SECONDS = 24 * 60 * 60;
+// Garage has no round limit and Higher or Lower can run for many rounds, so both can outlast a short session.
+const LONG_SESSION_SECONDS = 24 * 60 * 60;
 
 /**
  * Verifies a Cloudflare Turnstile token.
@@ -96,6 +98,11 @@ export async function GET(request: NextRequest) {
   if (filterConfig.makes?.length) {
     vehicleFilters.push({ make: { in: filterConfig.makes } });
   }
+  if (filterConfig.decade !== undefined) {
+    vehicleFilters.push({ year: { gte: filterConfig.decade, lt: filterConfig.decade + YEARS_PER_DECADE } });
+  } else if (mode === GameMode.Decade) {
+    return Response.json({ error: "Pick a decade first" }, { status: 400 });
+  }
 
   // Minimal image shape shared by both the tiered and non-tiered selection paths
   type SelectableImage = {
@@ -108,15 +115,33 @@ export async function GET(request: NextRequest) {
 
   let selected: SelectableImage[];
   let makes: string[] | undefined;
+  let pairs: CarPair<SelectableImage>[] | undefined;
 
   // --- 3. Image Selection ---
-  if (mode === GameMode.Easy || mode === GameMode.Standard || mode === GameMode.Hardcore) {
+  // Decade is Standard with a year filter
+  const tieredMode = mode === GameMode.Decade ? GameMode.Standard : mode;
+  if (mode === GameMode.HigherLower) {
+    const candidates = await prisma.image.findMany({
+      where: { isActive: true, vehicle: { year: getPlausibleYears() } },
+      select: {
+        id: true,
+        filename: true,
+        vehicleId: true,
+        vehicle: { select: { id: true, make: true, model: true, year: true, era: true } },
+      },
+    });
+    pairs = selectPairs(shuffle(candidates), HIGHER_LOWER.maxPairs, HIGHER_LOWER.minYearGap);
+    if (pairs.length === 0) {
+      return Response.json({ error: "Not enough cars to make a pair." }, { status: 400 });
+    }
+    selected = pairs.map((pair) => pair.older);
+  } else if (tieredMode === GameMode.Easy || tieredMode === GameMode.Standard || tieredMode === GameMode.Hardcore) {
     try {
-      if (mode === GameMode.Easy) {
-        selected = await selectTieredImages(mode, vehicleFilters);
+      if (tieredMode === GameMode.Easy) {
+        selected = await selectTieredImages(tieredMode, vehicleFilters);
       } else {
         [selected, makes] = await Promise.all([
-          selectTieredImages(mode, vehicleFilters),
+          selectTieredImages(tieredMode, vehicleFilters),
           prisma.vehicle
             .findMany({ select: { make: true }, distinct: ["make"], orderBy: { make: "asc" } })
             .then((rows) => rows.map((v) => v.make)),
@@ -228,11 +253,12 @@ export async function GET(request: NextRequest) {
   const rounds = await prisma.$transaction(
     selected.map((image, i) => {
       const stats = imageStatsMap.get(image.id);
-      const roundProBonus = stats ? proLevelBonus(stats.correctGuesses, stats.incorrectGuesses) : 0;
+      const roundProBonus = stats && !pairs ? proLevelBonus(stats.correctGuesses, stats.incorrectGuesses) : 0;
       return prisma.round.create({
         data: {
           gameId: session.id,
           imageId: image.id,
+          comparisonImageId: pairs?.[i].newer.id,
           sequenceNumber: i + 1,
           easyChoices: precomputedChoices ? precomputedChoices[i].map((c) => c.vehicleId) : [],
           timeLimitMs,
@@ -244,13 +270,19 @@ export async function GET(request: NextRequest) {
 
   // --- 5. Response Building ---
   // Build response rounds — vehicle identity is intentionally omitted to prevent client-side cheating
-  const roundData = selected.map((image, i) => ({
-    roundId: rounds[i].id,
-    sequenceNumber: i + 1,
-    imageId: image.id,
-    imageUrl: imageUrl(image.filename, image.vehicleId),
-    ...(image.pointsBonus ? { pointsBonus: true } : {}),
-  }));
+  const roundData = selected.map((image, i) => {
+    // In a pair everything follows the shuffled order, so nothing gives away which car is older
+    const shown = pairs ? shuffle([pairs[i].older, pairs[i].newer]) : [image];
+    const cars = shown.map(({ filename, vehicleId }) => ({ vehicleId, imageUrl: imageUrl(filename, vehicleId) }));
+    return {
+      roundId: rounds[i].id,
+      sequenceNumber: i + 1,
+      imageId: shown[0].id,
+      imageUrl: cars[0].imageUrl,
+      ...(pairs ? { pair: cars } : {}),
+      ...(image.pointsBonus ? { pointsBonus: true } : {}),
+    };
+  });
 
   // Easy mode: build easyChoices response from pre-computed choices
   let easyChoices: Record<string, { vehicleId: string; label: string }[]> | undefined;
@@ -295,7 +327,7 @@ export async function GET(request: NextRequest) {
   }
 
   const isProduction = process.env.NODE_ENV === "production";
-  const sessionMaxAge = timeLimitMs === null ? UNTIMED_SESSION_SECONDS : TIMED_SESSION_SECONDS;
+  const sessionMaxAge = timeLimitMs === null || mode === GameMode.HigherLower ? LONG_SESSION_SECONDS : TIMED_SESSION_SECONDS;
   const response = Response.json({
     gameId: session.id,
     rounds: roundData,

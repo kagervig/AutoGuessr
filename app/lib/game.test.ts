@@ -9,6 +9,7 @@ import {
   scoreRound,
   proLevelBonus,
   maxGameScore,
+  scoreStreakRound,
   type VehicleForDistractor,
 } from "./game";
 
@@ -669,11 +670,30 @@ describe("maxGameScore", () => {
     [GameMode.TimeAttack, 2000],
     [GameMode.Hardcore, 4000],
     [GameMode.Practice, 0],
+    [GameMode.Decade, 1700],
   ])("should give %s a perfect round of %i", (mode, expected) => {
     expect(maxGameScore(mode, 1)).toBe(expected);
   });
 
   it("should grow with the number of rounds", () => {
     expect(maxGameScore(GameMode.Easy, 10)).toBe(8000);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// scoreStreakRound
+// ---------------------------------------------------------------------------
+
+describe("scoreStreakRound", () => {
+  it("should pay more as the streak grows", () => {
+    expect(scoreStreakRound(true, 4).pointsEarned).toBe(400);
+  });
+
+  it("should pay nothing for a miss", () => {
+    expect(scoreStreakRound(false, 4).pointsEarned).toBe(0);
+  });
+
+  it("should treat a streak of ten as a perfect game", () => {
+    expect(maxGameScore(GameMode.HigherLower, 50)).toBe(5500);
   });
 });

@@ -1,11 +1,12 @@
 import { prisma } from "@/app/lib/prisma";
 import { COUNTRIES, FALLBACK_CATEGORIES, FALLBACK_REGIONS } from "@/app/lib/constants";
+import { getPlausibleYears, toDecade } from "@/app/lib/decades";
 
 const MIN_VEHICLES = 20;
 const MIN_ACTIVE_VEHICLES_FOR_MAKE = 6;
 
 export async function GET() {
-  const [allCategories, allRegions, vehicleCountsByCountry, vehicleCountsByMake] = await Promise.all([
+  const [allCategories, allRegions, vehicleCountsByCountry, vehicleCountsByMake, vehicleCountsByYear] = await Promise.all([
     prisma.category.findMany({
       orderBy: { label: "asc" },
       include: {
@@ -38,6 +39,11 @@ export async function GET() {
       where: { images: { some: { isActive: true } } },
       _count: { id: true },
     }),
+    prisma.vehicle.groupBy({
+      by: ["year"],
+      where: { images: { some: { isActive: true } }, year: getPlausibleYears() },
+      _count: { id: true },
+    }),
   ]);
 
   const categories =
@@ -66,5 +72,15 @@ export async function GET() {
     .map((row) => row.make)
     .sort();
 
-  return Response.json({ categories, regions, countries, makes });
+  const vehiclesPerDecade = new Map<number, number>();
+  for (const { year, _count } of vehicleCountsByYear) {
+    const decade = toDecade(year);
+    vehiclesPerDecade.set(decade, (vehiclesPerDecade.get(decade) ?? 0) + _count.id);
+  }
+  const decades = [...vehiclesPerDecade]
+    .filter(([, count]) => count >= MIN_VEHICLES)
+    .map(([decade]) => decade)
+    .sort((a, b) => a - b);
+
+  return Response.json({ categories, regions, countries, makes, decades });
 }

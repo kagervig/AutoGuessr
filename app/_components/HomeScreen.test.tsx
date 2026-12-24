@@ -83,4 +83,30 @@ describe("HomeScreen", () => {
       expect(within(screen.getByRole("region", { name: "Vehicle Filters" })).getByRole("alert")).toHaveTextContent("Not enough cars");
     });
   });
+
+  describe("Decade mode", () => {
+    async function chooseDecadeMode() {
+      render(<HomeScreen enabledModes={ALL_MODES} />);
+      await userEvent.click(screen.getByRole("button", { name: /^Decade/ }));
+    }
+
+    it("waits for a decade before starting", async () => {
+      await chooseDecadeMode();
+      expect(screen.getByRole("button", { name: "Start Engine" })).toBeDisabled();
+    });
+
+    it("starts with the chosen decade", async () => {
+      await chooseDecadeMode();
+      await userEvent.click(screen.getByRole("button", { name: "80s" }));
+      await userEvent.click(screen.getByRole("button", { name: "Start Engine" }));
+      const url = new URL(mockPush.mock.calls[0][0], "http://localhost");
+      expect(url.searchParams.get("filter")).toBe('{"decade":1980}');
+    });
+
+    it("offers only decades that have enough cars", async () => {
+      global.fetch = vi.fn().mockResolvedValue({ json: () => Promise.resolve({ decades: [1990] }) } as Response);
+      await chooseDecadeMode();
+      expect(screen.queryByRole("button", { name: "80s" })).not.toBeInTheDocument();
+    });
+  });
 });

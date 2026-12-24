@@ -19,6 +19,8 @@ interface OverlayProps extends ImageFeedbackProps {
   guessLabel: string;
   isLast: boolean;
   onNext: () => void;
+  /** False when the round shows more than one image, so a rating would be unclear. */
+  hasImageFeedback?: boolean;
   children: React.ReactNode;
 }
 
@@ -36,6 +38,7 @@ export function RoundOverlay({
   onRate,
   onReport,
   onNext,
+  hasImageFeedback = true,
   children,
 }: OverlayProps) {
   const titleId = useId();
@@ -84,47 +87,49 @@ export function RoundOverlay({
 
       {children}
 
-      <div className="flex items-center justify-center gap-3 mb-8">
-        <span className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
-          Rate Image
-        </span>
-        <div className="flex gap-2">
-          <button
-            onClick={() => onRate("up")}
-            aria-label="Thumbs up"
-            aria-pressed={imageRating === "up"}
-            className={cn(
-              FEEDBACK_BUTTON_CLASS,
-              imageRating === "up" ? "bg-green-500/20 border-green-500/40 text-green-400" : FEEDBACK_IDLE_CLASS,
-            )}
-          >
-            <ThumbsUp className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => onRate("down")}
-            aria-label="Thumbs down"
-            aria-pressed={imageRating === "down"}
-            className={cn(
-              FEEDBACK_BUTTON_CLASS,
-              imageRating === "down" ? "bg-red-500/20 border-red-500/40 text-red-400" : FEEDBACK_IDLE_CLASS,
-            )}
-          >
-            <ThumbsDown className="w-4 h-4" />
-          </button>
-          <button
-            onClick={onReport}
-            aria-label="Report image"
-            aria-pressed={imageReported}
-            disabled={imageReported}
-            className={cn(
-              FEEDBACK_BUTTON_CLASS,
-              imageReported ? "bg-orange-500/20 border-orange-500/40 text-orange-400" : FEEDBACK_IDLE_CLASS,
-            )}
-          >
-            <Flag className="w-4 h-4" />
-          </button>
+      {hasImageFeedback && (
+        <div className="flex items-center justify-center gap-3 mb-8">
+          <span className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
+            Rate Image
+          </span>
+          <div className="flex gap-2">
+            <button
+              onClick={() => onRate("up")}
+              aria-label="Thumbs up"
+              aria-pressed={imageRating === "up"}
+              className={cn(
+                FEEDBACK_BUTTON_CLASS,
+                imageRating === "up" ? "bg-green-500/20 border-green-500/40 text-green-400" : FEEDBACK_IDLE_CLASS,
+              )}
+            >
+              <ThumbsUp className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => onRate("down")}
+              aria-label="Thumbs down"
+              aria-pressed={imageRating === "down"}
+              className={cn(
+                FEEDBACK_BUTTON_CLASS,
+                imageRating === "down" ? "bg-red-500/20 border-red-500/40 text-red-400" : FEEDBACK_IDLE_CLASS,
+              )}
+            >
+              <ThumbsDown className="w-4 h-4" />
+            </button>
+            <button
+              onClick={onReport}
+              aria-label="Report image"
+              aria-pressed={imageReported}
+              disabled={imageReported}
+              className={cn(
+                FEEDBACK_BUTTON_CLASS,
+                imageReported ? "bg-orange-500/20 border-orange-500/40 text-orange-400" : FEEDBACK_IDLE_CLASS,
+              )}
+            >
+              <Flag className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <button
         onClick={onNext}

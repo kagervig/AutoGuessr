@@ -1,7 +1,7 @@
 import { after } from "next/server";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
-import { fuzzyMatch, scoreRound } from "@/app/lib/game";
+import { fuzzyMatch, scoreRound, scoreStreakRound } from "@/app/lib/game";
 import { recordImageResult } from "@/app/lib/image-stats";
 import { GameMode } from "@/app/lib/constants";
 import { DEFAULT_TIME_LIMIT_MS, MODE_CONFIG } from "@/app/lib/mode-config";
@@ -56,6 +56,7 @@ export async function POST(request: NextRequest) {
           },
         },
       },
+      comparisonImage: { select: { vehicle: { select: { make: true, model: true, year: true } } } },
     },
   });
 
@@ -69,6 +70,7 @@ export async function POST(request: NextRequest) {
   }
 
   const vehicle = round.image.vehicle;
+  const comparisonVehicle = round.comparisonImage?.vehicle;
 
   // A repeated guess gets the saved result, so a client can safely resend one whose response was lost.
   if (round.guess) {
@@ -80,6 +82,7 @@ export async function POST(request: NextRequest) {
       partialCredit: saved.partialCredit,
       yearDelta: saved.yearDelta,
       vehicle: { make: vehicle.make, model: vehicle.model, year: vehicle.year },
+      comparisonVehicle,
       makePoints: saved.makePoints,
       modelPoints: saved.modelPoints,
       yearBonus: saved.yearBonus,
@@ -93,6 +96,17 @@ export async function POST(request: NextRequest) {
   }
 
   const mode = round.session.mode as unknown as GameMode;
+
+  const isStreakGame = mode === GameMode.HigherLower;
+
+  if (isStreakGame) {
+    const correctSoFar = await prisma.guess.count({
+      where: { isCorrect: true, round: { gameId: round.gameId, sequenceNumber: { lt: round.sequenceNumber } } },
+    });
+    if (correctSoFar !== round.sequenceNumber - 1) {
+      return Response.json({ error: "This game is already over" }, { status: 400 });
+    }
+  }
 
   let makeMatch: boolean;
   let modelMatch: boolean;
@@ -132,11 +146,12 @@ export async function POST(request: NextRequest) {
 
   const isCorrect = makeMatch && modelMatch;
   const isDailyDiscovery =
+    !isStreakGame &&
     isCorrect &&
     !!round.session.featuredVehicleIdAtStart &&
     round.image.vehicleId === round.session.featuredVehicleIdAtStart;
 
-  const scoring = scoreRound({
+  const scoring = isStreakGame ? scoreStreakRound(isCorrect, round.sequenceNumber) : scoreRound({
     makeCorrect: makeMatch,
     modelCorrect: modelMatch,
     yearDelta,
@@ -172,7 +187,8 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  after(() => recordImageResult(imageId, isCorrect));
+  // Picking the older car says nothing about how hard either image is to identify.
+  if (!isStreakGame) after(() => recordImageResult(imageId, isCorrect));
 
   const response = Response.json({
     guessId: guess.id,
@@ -181,6 +197,7 @@ export async function POST(request: NextRequest) {
     partialCredit,
     yearDelta,
     vehicle: { make: vehicle.make, model: vehicle.model, year: vehicle.year },
+    comparisonVehicle,
     ...scoring,
     proBonus,
     pointsEarned: totalPointsEarned,
