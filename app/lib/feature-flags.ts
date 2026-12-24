@@ -10,6 +10,7 @@ export const FEATURE_FLAG_KEY = {
   ModeCustom: "mode_custom",
   ModePractice: "mode_practice",
   DailyChallenge: "daily_challenge",
+  HardcoreMosaic: "hardcore_mosaic",
   CarOfTheDay: "car_of_the_day",
   ImageReporting: "image_reporting",
 } as const;
@@ -29,6 +30,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   { key: FEATURE_FLAG_KEY.ModeTimeAttack, label: "Time Attack",  description: "Standard rules with a shorter clock.",         group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.ModeCustom,     label: "Custom",       description: "User-filtered car collections.",               group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.ModePractice,   label: "Garage",       description: "Practice mode with no leaderboard.",           group: "Game Modes" },
+  { key: FEATURE_FLAG_KEY.HardcoreMosaic, label: "Hardcore Mosaic", description: "On: the image sharpens from blocks. Off: it opens tile by tile.", group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.DailyChallenge, label: "Daily Challenge", description: "One challenge every day.",                  group: "Daily Features" },
   { key: FEATURE_FLAG_KEY.CarOfTheDay,    label: "Car of the Day",  description: "Identify the featured car for a bonus.",     group: "Daily Features" },
   { key: FEATURE_FLAG_KEY.ImageReporting, label: "Image Reporting", description: "Enable users to report image problems.",     group: "Admin Tools" },

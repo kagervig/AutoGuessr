@@ -109,7 +109,7 @@ const MODE_INTROS: Record<string, ModeIntroConfig> = {
   },
   [GameMode.Hardcore]: {
     icon: <Flame className="w-8 h-8 text-red-400" />,
-    description: "Panels slowly reveal the car. Guess early for a bigger multiplier.",
+    description: "The image starts hidden and slowly clears. Guess early for a bigger multiplier.",
     difficulty: 5,
     difficultyLabel: "Extreme",
     rows: [
@@ -119,7 +119,7 @@ const MODE_INTROS: Record<string, ModeIntroConfig> = {
       { icon: <Clock        className={ROW_ICON_CLASS} />, label: "Speed bonus",         value: "up to +100 pts" },
       { icon: <Star         className={ROW_ICON_CLASS} />, label: "Difficulty multiplier", value: getMultiplierLabel(GameMode.Hardcore) },
     ],
-    tip: "Guess after the first panel for the maximum ×4.0 multiplier.",
+    tip: "Guess before the image first changes for the full ×4.0 multiplier.",
   },
   [GameMode.Practice]: {
     icon: <Dumbbell className="w-8 h-8 text-muted-foreground" />,

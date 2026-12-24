@@ -307,7 +307,7 @@ describe("scoreRound", () => {
     });
 
     it("should apply year bonus in hardcore mode", () => {
-      const { yearBonus } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, yearDelta: 0, panelsRevealed: 5 });
+      const { yearBonus } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, yearDelta: 0, revealStep: 5 });
       expect(yearBonus).toBe(200);
     });
   });
@@ -355,19 +355,19 @@ describe("scoreRound", () => {
       expect(modeMultiplier).toBe(0);
     });
 
-    it("should use 4.0 for hardcore with 1 panel revealed", () => {
-      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, panelsRevealed: 1 });
+    it("should use 4.0 for hardcore at the first reveal step", () => {
+      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, revealStep: 1 });
       expect(modeMultiplier).toBe(4.0);
     });
 
     it("should use 1.0 for hardcore with 9 panels revealed", () => {
-      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, panelsRevealed: 9 });
+      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, revealStep: 9 });
       expect(modeMultiplier).toBe(1.0);
     });
 
-    it("should clamp hardcore multiplier for out-of-range panel counts", () => {
-      const { modeMultiplier: low } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, panelsRevealed: 0 });
-      const { modeMultiplier: high } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, panelsRevealed: 99 });
+    it("should clamp hardcore multiplier for out-of-range reveal steps", () => {
+      const { modeMultiplier: low } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, revealStep: 0 });
+      const { modeMultiplier: high } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, revealStep: 99 });
       expect(low).toBe(4.0);
       expect(high).toBe(1.0);
     });

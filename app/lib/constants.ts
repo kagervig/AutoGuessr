@@ -42,7 +42,7 @@ export const MODES = [
   {
     id: GameMode.Hardcore,
     label: "Hardcore",
-    description: "Standard rules, but the image starts covered and is revealed piece by piece.",
+    description: "Standard rules, but the image starts hidden and slowly clears.",
   },
   {
     id: GameMode.TimeAttack,

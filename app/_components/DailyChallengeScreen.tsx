@@ -91,9 +91,7 @@ function DailyChallengeGame({ data, username }: { data: DailyChallengeData; user
           <RoundImage
             imageUrl={round.imageUrl}
             currentIndex={currentIndex}
-            isHardcore={false}
             roundState={roundState === "revealed" ? "revealed" : "answering"}
-            visiblePanels={[]}
           />
 
           <CountdownBar

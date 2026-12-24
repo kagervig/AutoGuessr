@@ -2,6 +2,7 @@
 // Fetches game data and feature flags for a game session.
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { GameMode } from "@/app/lib/constants";
 import { cancelImageLoad, preloadRoundImage } from "@/app/lib/round-image";
 
 interface RoundData {
@@ -83,6 +84,7 @@ export function useGameLoader({ mode, username, filter, cfToken, playerId }: Par
             setLoading(false);
           }
         } else {
+          const crossOrigin = mode === GameMode.Hardcore ? "anonymous" : undefined;
           const firstUrl = game.rounds[0]?.imageUrl;
 
           const reveal = () => {
@@ -95,7 +97,7 @@ export function useGameLoader({ mode, username, filter, cfToken, playerId }: Par
             // Kick off background preloads for rounds 2–N so images are cached by the time the player advances.
             for (const round of game.rounds.slice(1)) {
               if (cancelled) break;
-              preloadRefs.current.push(preloadRoundImage(round.imageUrl));
+              preloadRefs.current.push(preloadRoundImage(round.imageUrl, undefined, crossOrigin));
             }
           };
 
@@ -104,7 +106,7 @@ export function useGameLoader({ mode, username, filter, cfToken, playerId }: Par
             return;
           }
 
-          preloadRefs.current.push(preloadRoundImage(firstUrl, reveal));
+          preloadRefs.current.push(preloadRoundImage(firstUrl, reveal, crossOrigin));
         }
       })
       .catch((err) => {

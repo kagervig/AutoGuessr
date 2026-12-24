@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { GameMode } from "./constants";
+import { HARDCORE_REVEAL } from "./mode-config";
 import {
   levenshtein,
   normalise,
@@ -433,50 +434,50 @@ describe("scoreRound", () => {
   });
 
   describe("hardcore mode", () => {
-    it("should give maximum multiplier (4.0) when only 1 panel revealed", () => {
+    it("should give maximum multiplier (4.0) at the first reveal step", () => {
       const result = scoreRound({
         ...BASE_PARAMS,
         makeCorrect: true,
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        panelsRevealed: 1,
+        revealStep: 1,
       });
       expect(result.modeMultiplier).toBeCloseTo(4.0, 5);
     });
 
-    it("should give minimum multiplier (1.0) when all 9 panels revealed", () => {
+    it("should give minimum multiplier (1.0) at the last reveal step", () => {
       const result = scoreRound({
         ...BASE_PARAMS,
         makeCorrect: true,
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        panelsRevealed: 9,
+        revealStep: HARDCORE_REVEAL.stepCount,
       });
       expect(result.modeMultiplier).toBeCloseTo(1.0, 5);
     });
 
-    it("should clamp panelsRevealed below 1 to 1", () => {
+    it("should clamp revealStep below 1 to 1", () => {
       const result = scoreRound({
         ...BASE_PARAMS,
         makeCorrect: true,
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        panelsRevealed: 0,
+        revealStep: 0,
       });
       expect(result.modeMultiplier).toBeCloseTo(4.0, 5);
     });
 
-    it("should clamp panelsRevealed above 9 to 9", () => {
+    it("should clamp revealStep above the last step", () => {
       const result = scoreRound({
         ...BASE_PARAMS,
         makeCorrect: true,
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        panelsRevealed: 12,
+        revealStep: 12,
       });
       expect(result.modeMultiplier).toBeCloseTo(1.0, 5);
     });

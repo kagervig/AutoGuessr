@@ -139,7 +139,7 @@ export default async function ScoringPage({
           </h2>
           <p className="text-muted-foreground leading-relaxed text-sm">
             Time Attack gives you the highest fixed multiplier — but {getTimeLimitSeconds(GameMode.TimeAttack)} seconds goes fast.
-            Hardcore&apos;s multiplier scales with difficulty: the fewer panels you reveal before
+            Hardcore&apos;s multiplier scales with difficulty: the less of the image you see before
             guessing, the higher the ceiling (up to ×4.0). Garage doesn&apos;t count for score.
             Use it to sharpen your eye, not pad your stats.
           </p>

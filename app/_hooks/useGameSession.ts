@@ -56,8 +56,8 @@ interface Params {
   currentRoundIdRef: { current: string };
   currentRoundImageUrlRef: { current: string };
   autoSubmitRef: { current: ReturnType<typeof setTimeout> | null };
-  panelIndexRef: { current: number };
-  panelIntervalRef: { current: ReturnType<typeof setInterval> | null };
+  revealStepRef: { current: number };
+  revealIntervalRef: { current: ReturnType<typeof setInterval> | null };
 }
 
 interface Result {
@@ -100,8 +100,8 @@ export function useGameSession({
   currentRoundIdRef,
   currentRoundImageUrlRef,
   autoSubmitRef,
-  panelIndexRef,
-  panelIntervalRef,
+  revealStepRef,
+  revealIntervalRef,
 }: Params): Result {
   const router = useRouter();
 
@@ -143,9 +143,9 @@ export function useGameSession({
       clearTimeout(autoSubmitRef.current);
       autoSubmitRef.current = null;
     }
-    if (panelIntervalRef.current !== null) {
-      clearInterval(panelIntervalRef.current);
-      panelIntervalRef.current = null;
+    if (revealIntervalRef.current !== null) {
+      clearInterval(revealIntervalRef.current);
+      revealIntervalRef.current = null;
     }
 
     const make = vehicle?.make ?? "";
@@ -291,7 +291,7 @@ export function useGameSession({
         guessedModel: model,
         guessedYear: parseInt(year) || undefined,
         timeTakenMs: elapsedMs,
-        panelsRevealed: mode === GameMode.Hardcore ? panelIndexRef.current : undefined,
+        revealStep: mode === GameMode.Hardcore ? revealStepRef.current : undefined,
       },
       guessLabel,
       round.imageUrl,

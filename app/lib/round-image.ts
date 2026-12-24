@@ -15,8 +15,8 @@ export function roundImageLoader({ src, width }: ImageLoaderProps): string {
   return src.replace(/w_\d+/, `w_${Math.min(width, MAX_WIDTH)}`);
 }
 
-/** Starts loading the same file that RoundImage will show for this URL. */
-export function preloadRoundImage(url: string, onSettled?: () => void): HTMLImageElement {
+/** Starts loading the same file that RoundImage will show for this URL. The browser reuses it only if crossOrigin matches too. */
+export function preloadRoundImage(url: string, onSettled?: () => void, crossOrigin?: "anonymous"): HTMLImageElement {
   const { props } = getImageProps({
     loader: roundImageLoader,
     src: url,
@@ -25,6 +25,7 @@ export function preloadRoundImage(url: string, onSettled?: () => void): HTMLImag
     sizes: ROUND_IMAGE_SIZES,
   });
   const img = new Image();
+  if (crossOrigin) img.crossOrigin = crossOrigin;
   if (onSettled) {
     img.onload = onSettled;
     img.onerror = onSettled;

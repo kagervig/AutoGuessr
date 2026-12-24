@@ -76,3 +76,30 @@ export function getAnswerType(mode: string): AnswerType | null {
 export function needsYear(mode: string): boolean {
   return getAnswerType(mode) === "typed_with_year";
 }
+
+export type RevealVariant = "mosaic" | "tiles";
+
+/** Hardcore's image clears in equal steps. Both variants share them, so their scores compare fairly. */
+export const HARDCORE_REVEAL = {
+  stepCount: 7,
+  stepMs: 6_000,
+  /** Multiplier for guessing during the first step; it falls evenly to the minimum at the last. */
+  maxMultiplier: 4.0,
+  minMultiplier: 1.0,
+};
+
+/** Blocks across the image at each step. The last step shows the untouched image. */
+export const MOSAIC_COLUMNS = [12, 16, 22, 32, 48, 80, null];
+
+export const TILE_REVEAL = {
+  columns: 4,
+  rows: 3,
+  /** Tiles showing at each step. The last step shows them all. */
+  openTiles: [3, 4, 5, 6, 8, 10, 12],
+  /** Tiles whose brightness varies less than this (0-127) are plain floor, wall or sky. */
+  minDetail: 12,
+  /** Tiles darker than this on average (0-255) are mostly black. */
+  minBrightness: 28,
+  /** How much a corner tile's score drops compared with the centre, from 0 to 1. */
+  centreBias: 0.7,
+};

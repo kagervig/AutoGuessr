@@ -1,5 +1,6 @@
 import type { Vehicle, CropMethod } from "../generated/prisma/client";
 import { GameMode, DAILY_DISCOVERY_BONUS } from "./constants";
+import { getRevealMultiplier } from "./hardcore-reveal";
 import { DEFAULT_TIME_LIMIT_MS, MODE_CONFIG, needsYear } from "./mode-config";
 
 /**
@@ -226,8 +227,6 @@ export function imageUrl(
   return `https://picsum.photos/seed/${vehicleId}/800/600`;
 }
 
-export const HARDCORE_MAX_MULTIPLIER = 4.0;
-
 /**
  * Calculates the score for a single round based on accuracy, time, and game mode.
  * 
@@ -241,7 +240,7 @@ export function scoreRound({
   elapsedMs,
   timeLimitMs,
   mode,
-  panelsRevealed,
+  revealStep,
   isDailyDiscovery = false,
 }: {
   makeCorrect: boolean;
@@ -250,7 +249,7 @@ export function scoreRound({
   elapsedMs: number;
   timeLimitMs: number;
   mode: GameMode;
-  panelsRevealed?: number;
+  revealStep?: number;
   isDailyDiscovery?: boolean;
 }): {
   makePoints: number;
@@ -278,14 +277,10 @@ export function scoreRound({
       ? Math.max(0, Math.round(100 * (1 - elapsedMs / timeLimitMs)))
       : 0;
 
-  let modeMultiplier: number;
-  if (mode === GameMode.Hardcore && panelsRevealed !== undefined) {
-    // Scale from 4.0 (1 panel revealed) down to 1.0 (all 9 panels revealed)
-    const clamped = Math.max(1, Math.min(9, panelsRevealed));
-    modeMultiplier = 1.0 + (HARDCORE_MAX_MULTIPLIER - 1.0) * (9 - clamped) / 8;
-  } else {
-    modeMultiplier = MODE_CONFIG[mode].multiplier;
-  }
+  const modeMultiplier =
+    mode === GameMode.Hardcore && revealStep !== undefined
+      ? getRevealMultiplier(revealStep)
+      : MODE_CONFIG[mode].multiplier;
 
   const base = makePoints + modelPoints + (yearBonus ?? 0) + timeBonus;
   const isCorrect = makeCorrect && modelCorrect;
@@ -307,7 +302,7 @@ export function maxGameScore(mode: GameMode, rounds: number): number {
     elapsedMs: 0,
     timeLimitMs: MODE_CONFIG[mode].timeLimitMs ?? DEFAULT_TIME_LIMIT_MS,
     mode,
-    panelsRevealed: 1,
+    revealStep: 1,
   });
   return perfectRound.pointsEarned * rounds;
 }

@@ -33,21 +33,6 @@ describe("useRoundTimer", () => {
     vi.useRealTimers();
   });
 
-  it("returns all-visible panels initially", () => {
-    const onTimeout = { current: vi.fn() };
-    const { result } = renderHook(() =>
-      useRoundTimer({
-        mode: "easy",
-        gameData: null,
-        currentIndex: 0,
-        introVisible: false,
-        onTimeout,
-      }),
-    );
-    expect(result.current.visiblePanels).toHaveLength(9);
-    expect(result.current.visiblePanels.every(Boolean)).toBe(true);
-  });
-
   it("resets hasSubmittedRef to false when currentIndex changes", () => {
     const onTimeout = { current: vi.fn() };
     const { result, rerender } = renderHook(
@@ -106,20 +91,29 @@ describe("useRoundTimer", () => {
     expect(onTimeout.current).not.toHaveBeenCalled();
   });
 
-  it("hides the first hardcore panel immediately when the round starts", () => {
-    const onTimeout = { current: vi.fn() };
-    const { result } = renderHook(() =>
-      useRoundTimer({
-        mode: "hardcore",
-        gameData: GAME_DATA,
-        currentIndex: 0,
-        introVisible: false,
-        onTimeout,
-      }),
-    );
+  describe("Hardcore reveal", () => {
+    function renderHardcore() {
+      const props = { mode: "hardcore", gameData: { ...GAME_DATA, timeLimitMs: 45_000 }, introVisible: false, onTimeout: { current: vi.fn() } };
+      return renderHook(({ currentIndex }) => useRoundTimer({ ...props, currentIndex }), { initialProps: { currentIndex: 0 } });
+    }
 
-    const hiddenCount = result.current.visiblePanels.filter((v) => !v).length;
-    expect(hiddenCount).toBe(1);
+    it.each([
+      [0, 1],
+      [6_000, 2],
+      [36_000, 7],
+      [44_000, 7],
+    ])("after %i ms is at step %i", (elapsedMs, step) => {
+      const { result } = renderHardcore();
+      act(() => { vi.advanceTimersByTime(elapsedMs); });
+      expect(result.current.revealStep).toBe(step);
+    });
+
+    it("starts over for the next car", () => {
+      const { result, rerender } = renderHardcore();
+      act(() => { vi.advanceTimersByTime(12_000); });
+      rerender({ currentIndex: 1 });
+      expect(result.current.revealStep).toBe(1);
+    });
   });
 
   it("populates currentRoundIdRef and currentRoundImageUrlRef for the active round", () => {

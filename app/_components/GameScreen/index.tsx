@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import { GameMode } from "@/app/lib/constants";
+import type { RevealVariant } from "@/app/lib/mode-config";
 import { getModeLabel } from "@/app/lib/modes";
 import {
   ScoringIntro,
@@ -29,6 +30,7 @@ interface Props {
   mode: string;
   username: string;
   filter: string;
+  revealVariant?: RevealVariant;
 }
 
 interface GameProps extends Props {
@@ -48,7 +50,7 @@ export default function GameScreen(props: Props) {
 
 // ─── Main Game component ───────────────────────────────────────────────────
 
-function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
+function Game({ mode, username, filter, revealVariant = "mosaic", cfToken, onReplay }: GameProps) {
   const router = useRouter();
   const playerId = usePlayerId();
 
@@ -64,15 +66,15 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
   const handleTimeoutRef = useRef<() => void>(() => {});
 
   const {
-    visiblePanels,
+    revealStep,
     timeLimitMs,
     hasSubmittedRef,
     roundStartRef,
     currentRoundIdRef,
     currentRoundImageUrlRef,
     autoSubmitRef,
-    panelIndexRef,
-    panelIntervalRef,
+    revealStepRef,
+    revealIntervalRef,
   } = useRoundTimer({ mode, gameData, currentIndex, introVisible, onTimeout: handleTimeoutRef });
 
   const {
@@ -112,8 +114,8 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
     currentRoundIdRef,
     currentRoundImageUrlRef,
     autoSubmitRef,
-    panelIndexRef,
-    panelIntervalRef,
+    revealStepRef,
+    revealIntervalRef,
   });
 
   if (loading) {
@@ -142,7 +144,6 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
 
   if (!gameData || !round) return null;
 
-  const isHardcore = mode === GameMode.Hardcore;
   const modeLabel = getModeLabel(mode);
 
   // Practice complete screen (shown only after a game in practice mode is completed)
@@ -182,9 +183,8 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
           <RoundImage
             imageUrl={round.imageUrl}
             currentIndex={currentIndex}
-            isHardcore={isHardcore}
             roundState={roundState}
-            visiblePanels={visiblePanels}
+            reveal={mode === GameMode.Hardcore ? { variant: revealVariant, step: revealStep } : undefined}
           />
 
           {timeLimitMs !== null && (

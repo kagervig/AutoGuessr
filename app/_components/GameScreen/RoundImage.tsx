@@ -1,26 +1,33 @@
 "use client";
-// Animated car image card with hardcore panel grid overlay and round label.
+// Animated car image card with the Hardcore reveal and round label.
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import Image from "next/image";
+import type { RevealVariant } from "@/app/lib/mode-config";
 import { ROUND_IMAGE_SIZES, roundImageLoader } from "@/app/lib/round-image";
+import { MosaicReveal } from "./MosaicReveal";
+import { TileReveal } from "./TileReveal";
 
 interface Props {
   imageUrl: string;
   currentIndex: number;
-  isHardcore: boolean;
   roundState: "answering" | "revealed";
-  visiblePanels: boolean[];
+  /** Set in Hardcore, where the image starts covered. */
+  reveal?: { variant: RevealVariant; step: number };
 }
 
-export function RoundImage({ imageUrl, currentIndex, isHardcore, roundState, visiblePanels }: Props) {
+export function RoundImage({ imageUrl, currentIndex, roundState, reveal }: Props) {
   const [prevImageUrl, setPrevImageUrl] = useState(imageUrl);
   const [hasError, setHasError] = useState(false);
+  const [loadedImage, setLoadedImage] = useState<HTMLImageElement | null>(null);
 
   if (imageUrl !== prevImageUrl) {
     setPrevImageUrl(imageUrl);
     setHasError(false);
+    setLoadedImage(null);
   }
+
+  const Reveal = reveal?.variant === "mosaic" ? MosaicReveal : TileReveal;
 
   return (
     <AnimatePresence mode="wait">
@@ -40,6 +47,8 @@ export function RoundImage({ imageUrl, currentIndex, isHardcore, roundState, vis
           sizes={ROUND_IMAGE_SIZES}
           className="absolute inset-0 w-full h-full object-cover"
           draggable={false}
+          crossOrigin={reveal && "anonymous"}
+          onLoad={(e) => setLoadedImage(e.currentTarget)}
           onError={() => setHasError(true)}
         />
 
@@ -48,22 +57,15 @@ export function RoundImage({ imageUrl, currentIndex, isHardcore, roundState, vis
           {hasError && <span className="text-sm text-muted-foreground">Image unavailable</span>}
         </div>
 
-        {/* Hardcore grid overlay — panels are removed every 5 seconds */}
-        {isHardcore && roundState === "answering" && (
-          <div className="absolute -inset-px grid grid-cols-3 grid-rows-3 pointer-events-none">
-            {visiblePanels.map((visible, i) => (
-              <div
-                key={i}
-                className="bg-black transition-opacity duration-500"
-                style={{ opacity: visible ? 1 : 0 }}
-              />
-            ))}
-          </div>
+        {reveal && roundState === "answering" && !hasError && (
+          loadedImage
+            ? <Reveal image={loadedImage} step={reveal.step} />
+            : <div data-testid="reveal-pending" className="absolute inset-0 bg-black" />
         )}
 
         {/* Round label */}
         <div className="absolute top-4 left-4 glass-panel px-3 py-1 rounded-full text-xs font-bold tracking-widest text-white/70 uppercase">
-          {isHardcore ? "Hardcore" : `Round ${currentIndex + 1}`}
+          {reveal ? "Hardcore" : `Round ${currentIndex + 1}`}
         </div>
       </motion.div>
     </AnimatePresence>

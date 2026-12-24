@@ -53,8 +53,8 @@ function makeRefs(roundId = ROUND_1_ID, imageUrl = "https://example.com/car1.jpg
     currentRoundIdRef: { current: roundId },
     currentRoundImageUrlRef: { current: imageUrl },
     autoSubmitRef: { current: null as ReturnType<typeof setTimeout> | null },
-    panelIndexRef: { current: 0 },
-    panelIntervalRef: { current: null as ReturnType<typeof setInterval> | null },
+    revealStepRef: { current: 0 },
+    revealIntervalRef: { current: null as ReturnType<typeof setInterval> | null },
     handleTimeoutRef: { current: vi.fn() as () => void },
   };
 }
@@ -280,10 +280,10 @@ describe("useGameSession", () => {
       expect(body.guessedYear).toBe(1994);
     });
 
-    it("includes panelsRevealed in the request body for hardcore mode", async () => {
+    it("includes revealStep in the request body for hardcore mode", async () => {
       mockFetchGuessSuccess();
       const refs = makeRefs();
-      refs.panelIndexRef.current = 3;
+      refs.revealStepRef.current = 3;
       const { result } = renderHook(() =>
         useGameSession({ mode: "hardcore", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
       );
@@ -293,10 +293,10 @@ describe("useGameSession", () => {
       });
 
       const body = JSON.parse((vi.mocked(global.fetch).mock.calls[0][1]!.body) as string);
-      expect(body.panelsRevealed).toBe(3);
+      expect(body.revealStep).toBe(3);
     });
 
-    it("omits panelsRevealed from the request body for non-hardcore modes", async () => {
+    it("omits revealStep from the request body for non-hardcore modes", async () => {
       mockFetchGuessSuccess();
       const refs = makeRefs();
       const { result } = renderHook(() =>
@@ -308,7 +308,7 @@ describe("useGameSession", () => {
       });
 
       const body = JSON.parse((vi.mocked(global.fetch).mock.calls[0][1]!.body) as string);
-      expect(body.panelsRevealed).toBeUndefined();
+      expect(body.revealStep).toBeUndefined();
     });
   });
 
