@@ -49,7 +49,7 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string
     <div className="bg-white/5 rounded-xl p-3 border border-white/10">
       <div className="flex items-center gap-1.5 mb-1">
         <span className="text-orange-400">{icon}</span>
-        <span className="text-[10px] font-bold tracking-widest text-white/40 uppercase">{label}</span>
+        <span className="text-[10px] font-bold tracking-widest text-white/60 uppercase">{label}</span>
       </div>
       <p className="text-sm text-white font-mono">{value ?? "—"}</p>
     </div>
@@ -97,9 +97,9 @@ export function CarOfTheDayCard({ data, isFound }: Props) {
           <div className="flex items-center gap-1.5 mb-1">
             <Sparkles className="w-3.5 h-3.5 text-orange-400 shrink-0" />
             <span className="text-xs font-bold tracking-widest text-orange-400 uppercase">Car of the Day</span>
-            <span className="text-xs text-white/30 tracking-widest uppercase">· {dateLabel}</span>
+            <span className="text-xs text-white/60 tracking-widest uppercase">· {dateLabel}</span>
           </div>
-          <p className="text-xs font-bold tracking-widest text-white/40 uppercase">{data.vehicle.make}</p>
+          <p className="text-xs font-bold tracking-widest text-white/60 uppercase">{data.vehicle.make}</p>
           <p className="text-2xl font-display font-black italic text-white truncate leading-tight">{displayModel}</p>
         </div>
 
@@ -110,7 +110,7 @@ export function CarOfTheDayCard({ data, isFound }: Props) {
           ) : (
             <span className="text-2xl font-black text-orange-400">+{DAILY_DISCOVERY_BONUS.toLocaleString()}</span>
           )}
-          <span className="flex items-center gap-1 text-xs text-white/40 uppercase tracking-wider">
+          <span className="flex items-center gap-1 text-xs text-white/60 uppercase tracking-wider">
             STATS <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", expanded && "rotate-180")} />
           </span>
         </div>
@@ -173,7 +173,7 @@ export function CarOfTheDayCard({ data, isFound }: Props) {
                     <div>
                       <div className="flex items-center gap-2 mb-3">
                         <Zap className="w-3 h-3 text-orange-400" />
-                        <span className="text-[10px] font-bold tracking-widest text-white/40 uppercase">Trivia</span>
+                        <span className="text-[10px] font-bold tracking-widest text-white/60 uppercase">Trivia</span>
                         <div className="flex-1 h-px bg-white/10" />
                       </div>
                       <ul className="space-y-2">

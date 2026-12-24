@@ -4,34 +4,32 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Flag, RotateCcw, ArrowLeft, Trophy, CheckCircle, Share2 } from "lucide-react";
-import { MODES, GameMode } from "@/app/lib/constants";
+import { ErrorScreen } from "@/app/components/ui/ErrorScreen";
+import { LoadingScreen } from "@/app/components/ui/LoadingScreen";
 import { ScoringNudge } from "@/app/components/ui/ScoringNudge";
+import { hasFilters, serializeFilterConfig } from "@/app/lib/filter-config";
 import { calcGrade } from "@/app/lib/grade";
+import { LEADERBOARD_MODES, getModeLabel } from "@/app/lib/modes";
 import { InitialsEntry } from "./results/InitialsEntry";
 import { ScorePanel } from "./results/ScorePanel";
 import { RoundBreakdown } from "./results/RoundBreakdown";
-import { DailyRank } from "./results/DailyRank";
 import type { SessionData } from "./results/types";
-
-const MODE_LABELS: Record<string, string> = Object.fromEntries(
-  MODES.map((m) => [m.id, m.label])
-);
 
 interface Props {
   gameId: string;
   hasToken: boolean;
   mode: string;
   username: string;
-  maxScore?: number;
   showReportFlag?: boolean;
 }
 
-export default function ResultsScreen({ gameId, hasToken, mode, username, maxScore, showReportFlag = false }: Props) {
+export default function ResultsScreen({ gameId, hasToken, mode, username, showReportFlag = false }: Props) {
   const router = useRouter();
   const [session, setSession] = useState<SessionData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [initialsSubmitted, setInitialsSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch(`/api/session?gameId=${gameId}`)
@@ -43,47 +41,37 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, maxSco
       .catch(() => setError("Failed to load results."));
   }, [gameId]);
 
-  if (error) {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-4">
-        <p className="text-center text-red-400">{error}</p>
-        <button
-          onClick={() => router.push("/")}
-          className="flex items-center gap-2 glass-panel rounded-xl px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Garage
-        </button>
-      </main>
-    );
-  }
-
-  if (!session) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-background">
-        <div className="text-center space-y-4">
-          <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto" />
-          <p className="text-muted-foreground font-mono tracking-widest text-sm uppercase">Loading results</p>
-        </div>
-      </main>
-    );
-  }
+  if (error) return <ErrorScreen message={error} />;
+  if (!session) return <LoadingScreen label="Loading results" />;
 
   const score = session.finalScore ?? 0;
-  const approxMax = maxScore ?? 0;
+  const approxMax = session.maxScore;
   const { grade, color: gradeColor } = calcGrade(approxMax > 0 ? score / approxMax : 0);
-  const modeLabel = MODE_LABELS[mode] || mode;
-  const isDaily = mode === GameMode.Daily;
-  const showLeaderboard = mode !== GameMode.Practice && mode !== GameMode.Daily && score > 0;
+  const modeLabel = getModeLabel(mode);
+  const showLeaderboard = LEADERBOARD_MODES.some((m) => m === mode) && score > 0;
+
+  function handleReplay() {
+    const params = new URLSearchParams({ mode, ...(username ? { username } : {}) });
+    const filterConfig = session?.filterConfig;
+    if (filterConfig && hasFilters(filterConfig)) params.set("filter", serializeFilterConfig(filterConfig));
+    router.push(`/game?${params.toString()}`);
+  }
 
   async function handleShare() {
     const url = window.location.href;
     const text = `I scored ${score.toLocaleString()} pts (Grade ${grade}) on Autoguessr — can you beat it?`;
-    if (navigator.share) {
-      await navigator.share({ title: "Autoguessr", text, url });
-    } else {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+    setShareError(null);
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Autoguessr", text, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    } catch (err) {
+      const isCancelled = err instanceof DOMException && err.name === "AbortError";
+      if (!isCancelled) setShareError("Couldn't share. Copy the link from your address bar instead.");
     }
   }
 
@@ -113,10 +101,7 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, maxSco
             grade={grade}
             gradeColor={gradeColor}
             approxMax={approxMax}
-            personalBest={session.personalBest}
           />
-
-          {isDaily && <DailyRank gameId={gameId} />}
 
           {/* Initials entry or confirmation */}
           {showLeaderboard && hasToken && !initialsSubmitted && (
@@ -148,11 +133,8 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, maxSco
           {/* Action buttons */}
           <div className="flex gap-1.5 px-3 sm:px-6 py-5 border-t border-white/10">
             <button
-              onClick={() => {
-                const params = new URLSearchParams({ mode, ...(username ? { username } : {}) });
-                router.push(`/game?${params.toString()}`);
-              }}
-              className="flex-1 inline-flex items-center justify-center gap-2 bg-primary text-white font-black tracking-widest uppercase px-5 py-3 rounded-full hover:brightness-110 transition-all text-xs sm:text-sm"
+              onClick={handleReplay}
+              className="flex-1 inline-flex items-center justify-center gap-2 bg-primary-strong text-white font-black tracking-widest uppercase px-5 py-3 rounded-full hover:brightness-110 transition-all text-xs sm:text-sm"
             >
               <RotateCcw className="w-4 h-4 shrink-0" /> {hasToken ? "Play Again" : "Play Game"}
             </button>
@@ -177,11 +159,12 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, maxSco
                   onClick={() => router.push("/")}
                   className="flex-1 inline-flex items-center justify-center gap-2 border border-white/20 text-white font-bold tracking-widest uppercase px-5 py-3 rounded-full hover:bg-white/10 transition-all text-xs sm:text-sm"
                 >
-                  <ArrowLeft className="w-4 h-4 shrink-0" /> Garage
+                  <ArrowLeft className="w-4 h-4 shrink-0" /> Home
                 </button>
               </>
             )}
           </div>
+          {shareError && <p role="alert" className="px-6 pb-5 text-center text-sm text-red-400">{shareError}</p>}
         </motion.div>
 
         {/* Scoring nudge */}
@@ -190,7 +173,7 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, maxSco
         <RoundBreakdown
           rounds={session.rounds}
           mode={mode}
-          returnTo={`/results?gameId=${gameId}&mode=${mode}${username ? `&username=${username}` : ""}`}
+          returnTo={`/results?${new URLSearchParams({ gameId, mode, ...(username ? { username } : {}) })}`}
           showReportFlag={showReportFlag}
         />
       </div>

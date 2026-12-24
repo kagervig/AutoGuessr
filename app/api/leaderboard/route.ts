@@ -1,8 +1,7 @@
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
-import { GameMode } from "@/app/lib/constants";
+import { LEADERBOARD_MODES } from "@/app/lib/modes";
 
-const VALID_MODES = [GameMode.Easy, GameMode.Custom, GameMode.Standard, GameMode.Hardcore, GameMode.TimeAttack] as const;
 const VALID_PERIODS = ["day", "week", "alltime"] as const;
 type Period = (typeof VALID_PERIODS)[number];
 
@@ -24,10 +23,10 @@ export async function GET(request: NextRequest) {
   const modeParam = searchParams.get("mode");
   const periodParam = (searchParams.get("period") ?? "alltime") as Period;
 
-  const mode =
-    modeParam && VALID_MODES.includes(modeParam as (typeof VALID_MODES)[number])
-      ? (modeParam as (typeof VALID_MODES)[number])
-      : null;
+  const mode = LEADERBOARD_MODES.find((m) => m === modeParam);
+  if (modeParam && !mode) {
+    return Response.json({ error: "This mode has no leaderboard" }, { status: 400 });
+  }
 
   const period = VALID_PERIODS.includes(periodParam) ? periodParam : "alltime";
   const startDate = periodStart(period);
@@ -37,7 +36,7 @@ export async function GET(request: NextRequest) {
       endedAt: { not: null },
       finalScore: { not: null, gt: 0 },
       initials: { not: null },
-      ...(mode ? { mode } : { mode: { in: [...VALID_MODES] } }),
+      ...(mode ? { mode } : { mode: { in: LEADERBOARD_MODES } }),
       ...(startDate ? { startedAt: { gte: startDate } } : {}),
     },
     orderBy: { finalScore: "desc" },

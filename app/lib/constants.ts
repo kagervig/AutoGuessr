@@ -42,17 +42,17 @@ export const MODES = [
   {
     id: GameMode.Hardcore,
     label: "Hardcore",
-    description: "Standard rules, but images are heavily obscured.",
+    description: "Standard rules, but the image starts covered and is revealed piece by piece.",
   },
   {
     id: GameMode.TimeAttack,
     label: "Time Attack",
-    description: "Beat the clock as the image slowly reveals itself.",
+    description: "Standard rules, but only 15 seconds per car.",
   },
   {
     id: GameMode.Custom,
     label: "Custom",
-    description: "Choose a category, region, or country — then identify cars from that collection.",
+    description: "Choose a category, region, or country — then type the make and model.",
   },
   {
     id: GameMode.Practice,

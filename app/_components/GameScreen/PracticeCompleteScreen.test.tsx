@@ -85,10 +85,10 @@ describe("PracticeCompleteScreen", () => {
       expect(onPlayAgain).toHaveBeenCalledOnce();
     });
 
-    it("calls onBack when Garage is clicked", async () => {
+    it("calls onBack when Home is clicked", async () => {
       const onBack = vi.fn();
       render(<PracticeCompleteScreen {...baseProps} onBack={onBack} />);
-      await userEvent.click(screen.getByRole("button", { name: /garage/i }));
+      await userEvent.click(screen.getByRole("button", { name: /home/i }));
       expect(onBack).toHaveBeenCalledOnce();
     });
   });

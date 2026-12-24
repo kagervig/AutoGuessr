@@ -4,6 +4,9 @@ import { prisma } from "@/app/lib/prisma";
 import { fuzzyMatch, scoreRound, TIME_LIMITS } from "@/app/lib/game";
 import { GameMode } from "@/app/lib/constants";
 
+const COTD_HISTORY_DAYS = 180;
+const SECONDS_PER_DAY = 24 * 60 * 60;
+
 export async function POST(request: NextRequest) {
   const body = await request.json();
   const {
@@ -58,16 +61,35 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Round not found" }, { status: 404 });
   }
 
-  if (round.guess) {
-    return Response.json({ error: "Round already has a guess" }, { status: 409 });
-  }
-
   const cookie = request.cookies.get(`st_${round.gameId}`)?.value;
   if (!cookie || cookie !== round.session.sessionToken) {
     return Response.json({ error: "Unauthorised" }, { status: 401 });
   }
 
   const vehicle = round.image.vehicle;
+
+  // A repeated guess gets the saved result, so a client can safely resend one whose response was lost.
+  if (round.guess) {
+    const saved = round.guess;
+    return Response.json({
+      guessId: saved.id,
+      makeMatch: saved.makePoints > 0,
+      modelMatch: saved.modelPoints > 0,
+      partialCredit: saved.partialCredit,
+      yearDelta: saved.yearDelta,
+      vehicle: { make: vehicle.make, model: vehicle.model, year: vehicle.year },
+      makePoints: saved.makePoints,
+      modelPoints: saved.modelPoints,
+      yearBonus: saved.yearBonus,
+      timeBonus: saved.timeBonus,
+      modeMultiplier: saved.modeMultiplier,
+      dailyDiscoveryBonus: saved.dailyDiscoveryBonus,
+      proBonus: saved.proBonus,
+      pointsEarned: saved.pointsEarned,
+      dailyDiscoveryAwarded: saved.dailyDiscoveryBonus > 0,
+    });
+  }
+
   const mode = round.session.mode as unknown as GameMode;
 
   let makeMatch: boolean;
@@ -194,15 +216,11 @@ export async function POST(request: NextRequest) {
     if (!dates.includes(todayStr)) {
       dates.unshift(todayStr);
       // Rolling 180-day window
-      const trimmed = dates.slice(0, 180);
-      // Expire at next UTC midnight
-      const now = new Date();
-      const nextMidnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
-      const secondsUntilMidnight = Math.floor((nextMidnight.getTime() - now.getTime()) / 1000);
+      const trimmed = dates.slice(0, COTD_HISTORY_DAYS);
       const isProduction = process.env.NODE_ENV === "production";
       response.headers.append(
         "Set-Cookie",
-        `cotd_found_dates=${encodeURIComponent(JSON.stringify(trimmed))}; SameSite=Lax; Path=/; Max-Age=${secondsUntilMidnight}${isProduction ? "; Secure" : ""}`,
+        `cotd_found_dates=${encodeURIComponent(JSON.stringify(trimmed))}; SameSite=Lax; Path=/; Max-Age=${COTD_HISTORY_DAYS * SECONDS_PER_DAY}${isProduction ? "; Secure" : ""}`,
       );
     }
   }

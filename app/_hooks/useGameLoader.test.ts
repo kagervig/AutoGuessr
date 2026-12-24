@@ -143,16 +143,21 @@ describe("useGameLoader", () => {
     expect(result.current.gameData).toBeNull();
   });
 
-  it("calls router.replace with the filter error when the error includes 'not enough'", async () => {
-    mockFetch({ error: "not enough vehicles in this filter" });
-    renderHook(() =>
-      useGameLoader({ mode: "easy", username: "test", filter: "" }),
-    );
-    await waitFor(() =>
-      expect(mockReplace).toHaveBeenCalledWith(
-        "/?filterError=not%20enough%20vehicles%20in%20this%20filter",
-      ),
-    );
+  it("returns to Home with the error, mode and filters when too few cars match", async () => {
+    const filter = JSON.stringify({ countries: ["JP"] });
+    mockFetch({ error: "Not enough cars" });
+    renderHook(() => useGameLoader({ mode: "custom", username: "test", filter }));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled());
+    const params = new URL(mockReplace.mock.calls[0][0], "http://localhost").searchParams;
+    expect(Object.fromEntries(params)).toEqual({ filterError: "Not enough cars", mode: "custom", filter });
+  });
+
+  it("does not reuse a bot-check token for a second request", async () => {
+    mockFetch({ error: "Something went wrong" });
+    const { result } = renderHook(() => useGameLoader({ mode: "easy", username: "", filter: "", cfToken: "token-1" }));
+    await waitFor(() => expect(result.current.error).toBe("Something went wrong"));
+    const gameCalls = vi.mocked(global.fetch).mock.calls.filter(([url]) => String(url).startsWith("/api/game"));
+    expect(gameCalls).toHaveLength(1);
   });
 
   it("sets a generic error when both the fetch and its retry reject", async () => {

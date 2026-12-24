@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
-import { imageUrl } from "@/app/lib/game";
+import { imageUrl, maxGameScore } from "@/app/lib/game";
 
 // Session end is handled by /api/session/end
 
@@ -48,6 +48,6 @@ export async function GET(request: NextRequest) {
     imageUrl: imageUrl(r.image.filename, r.image.vehicleId),
   }));
 
-  return Response.json({ ...session, rounds, personalBest: null });
+  return Response.json({ ...session, rounds, maxScore: maxGameScore(session.mode, session.rounds.length) });
 }
 

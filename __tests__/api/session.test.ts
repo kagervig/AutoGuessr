@@ -11,7 +11,8 @@ vi.mock("@/app/lib/prisma", () => ({
   },
 }));
 
-vi.mock("@/app/lib/game", () => ({
+vi.mock("@/app/lib/game", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/app/lib/game")>()),
   imageUrl: vi.fn((filename: string) => `https://cdn.example.com/${filename}`),
 }));
 
@@ -60,5 +61,16 @@ describe("GET /api/session", () => {
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.id).toBe(GAME_ID);
+  });
+
+  it("should return the maximum score for the mode and number of rounds", async () => {
+    const image = { id: "img-1", filename: "car.jpg", vehicleId: "v-1", vehicle: {} };
+    vi.mocked(prisma.gameSession.findUnique).mockResolvedValue({
+      id: GAME_ID,
+      mode: "easy",
+      rounds: [{ image, guess: null }, { image, guess: null }],
+    } as never);
+    const res = await GET(makeRequest({ gameId: GAME_ID }));
+    expect((await res.json()).maxScore).toBe(1600);
   });
 });

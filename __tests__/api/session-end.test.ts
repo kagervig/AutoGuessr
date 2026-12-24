@@ -94,24 +94,27 @@ describe("POST /api/session/end", () => {
     expect(res.status).toBe(409);
   });
 
-  it("should return 200 with valid cookie and open session", async () => {
+  it("should save the sum of the saved guesses, whatever score is sent", async () => {
     vi.mocked(prisma.gameSession.findUnique).mockResolvedValue({
       id: GAME_ID,
       playerId: null,
       mode: "easy",
       endedAt: null,
       sessionToken: TOKEN,
-      rounds: [],
+      rounds: [{ guess: { pointsEarned: 300 } }, { guess: null }, { guess: { pointsEarned: 200 } }],
     } as never);
     vi.mocked(prisma.gameSession.update).mockResolvedValue({
       endedAt: new Date("2026-04-09T12:00:00Z"),
     } as never);
     const res = await POST(
-      makeRequest({ gameId: GAME_ID, finalScore: 500 }, `st_${GAME_ID}=${TOKEN}`)
+      makeRequest({ gameId: GAME_ID, finalScore: 999999 }, `st_${GAME_ID}=${TOKEN}`)
     );
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.gameId).toBe(GAME_ID);
     expect(data.finalScore).toBe(500);
+    expect(prisma.gameSession.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ finalScore: 500 }) }),
+    );
   });
 });

@@ -29,16 +29,6 @@ export async function getAccessibleChallengeByDate(date: Date): Promise<DailyCha
   return challenge;
 }
 
-export async function assertNotAlreadyPlayed(playerId: string, challengeId: number): Promise<void> {
-  const existing = await prisma.gameSession.findFirst({
-    where: { playerId, dailyChallengeId: challengeId, endedAt: { not: null } },
-  });
-  if (existing) {
-    throw new Error(`Player ${playerId} has already completed challenge ${challengeId}`);
-  }
-}
-
-
 // Picks `count` random active image IDs, optionally excluding a list of IDs.
 // Raw SQL is required here because Prisma's ORM layer doesn't expose ORDER BY RANDOM().
 export async function pickImageIdsForChallenge(
@@ -149,4 +139,30 @@ export async function getOrCreateTodaysChallenge(): Promise<DailyChallenge> {
     return race;
   }
   return created[0];
+}
+
+export interface DailyStanding {
+  rank: number;
+  totalPlayers: number;
+  topPercent: number;
+}
+
+// Rounds up and never goes below 1, so first of 100 is "top 1%" and last is "top 100%".
+export function toTopPercent(rank: number, totalPlayers: number): number {
+  if (totalPlayers <= 0) return 1;
+  return Math.max(1, Math.ceil((rank / totalPlayers) * 100));
+}
+
+export async function getDailyStanding(challengeId: number, totalScore: number): Promise<DailyStanding> {
+  const [higherCount, totalPlayers] = await Promise.all([
+    prisma.dailyChallengeSession.count({
+      where: { challengeId, totalScore: { gt: totalScore }, completedAt: { not: null } },
+    }),
+    prisma.dailyChallengeSession.count({
+      where: { challengeId, completedAt: { not: null } },
+    }),
+  ]);
+
+  const rank = higherCount + 1;
+  return { rank, totalPlayers, topPercent: toTopPercent(rank, totalPlayers) };
 }

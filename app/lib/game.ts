@@ -71,12 +71,13 @@ export type VehicleForDistractor = Pick<Vehicle, "id" | "era" | "make" | "model"
  * Randomly shuffles an array using the Fisher-Yates algorithm.
  * 
  * @param arr - The array to shuffle.
+ * @param random - Source of random numbers, for callers that need a repeatable order.
  * @returns A new array containing the shuffled elements.
  */
-export function shuffle<T>(arr: T[]): T[] {
+export function shuffle<T>(arr: T[], random: () => number = Math.random): T[] {
   const result = [...arr];
   for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
@@ -98,13 +99,15 @@ export function shuffle<T>(arr: T[]): T[] {
  * @param pool - The set of candidate vehicles to select distractors from.
  * @param count - The number of distractors to return (default: 3).
  * @param makeConstraint - Optional list of makes to restrict the selection to.
+ * @param random - Source of random numbers, for callers that need a repeatable selection.
  * @returns An array of distractor vehicles.
  */
 export function selectDistractors(
   correct: VehicleForDistractor,
   pool: VehicleForDistractor[],
   count = 3,
-  makeConstraint?: string[]
+  makeConstraint?: string[],
+  random: () => number = Math.random
 ): VehicleForDistractor[] {
   if (makeConstraint?.length) {
     const constrained = shuffle(
@@ -113,7 +116,8 @@ export function selectDistractors(
           makeConstraint.includes(v.make) &&
           v.id !== correct.id &&
           !(v.make === correct.make && v.model === correct.model)
-      )
+      ),
+      random
     );
     const seen = new Set<string>();
     const result: VehicleForDistractor[] = [];
@@ -139,12 +143,12 @@ export function selectDistractors(
 
   const correctCategories = new Set(correct.categorySlugs ?? []);
 
-  const sameMake            = shuffle(others.filter((v) => v.make === correct.make));
+  const sameMake            = shuffle(others.filter((v) => v.make === correct.make), random);
   const sameCategoryDiffMake = shuffle(others.filter(
     (v) => v.make !== correct.make && (v.categorySlugs ?? []).some((s) => correctCategories.has(s))
-  ));
-  const sameEraDiffMake     = shuffle(others.filter((v) => v.make !== correct.make && v.era === correct.era));
-  const fallback            = shuffle(others.filter((v) => v.make !== correct.make));
+  ), random);
+  const sameEraDiffMake     = shuffle(others.filter((v) => v.make !== correct.make && v.era === correct.era), random);
+  const fallback            = shuffle(others.filter((v) => v.make !== correct.make), random);
 
   const seen = new Set<string>();
   const result: VehicleForDistractor[] = [];
@@ -221,6 +225,17 @@ export function imageUrl(
   return `https://picsum.photos/seed/${vehicleId}/800/600`;
 }
 
+export const MODE_MULTIPLIERS: Record<GameMode, number> = {
+  [GameMode.Daily]: 1.7,
+  [GameMode.Easy]: 1.0,
+  [GameMode.Custom]: 1.0,
+  [GameMode.Standard]: 1.7,
+  [GameMode.TimeAttack]: 2.0,
+  [GameMode.Practice]: 0,
+  [GameMode.Hardcore]: 1.0,
+};
+export const HARDCORE_MAX_MULTIPLIER = 4.0;
+
 /**
  * Calculates the score for a single round based on accuracy, time, and game mode.
  * 
@@ -272,23 +287,13 @@ export function scoreRound({
       ? Math.max(0, Math.round(100 * (1 - elapsedMs / timeLimitMs)))
       : 0;
 
-  const multipliers: Record<GameMode, number> = {
-    [GameMode.Daily]: 1.7,
-    [GameMode.Easy]: 1.0,
-    [GameMode.Custom]: 1.0,
-    [GameMode.Standard]: 1.7,
-    [GameMode.TimeAttack]: 2.0,
-    [GameMode.Practice]: 0,
-    [GameMode.Hardcore]: 1.0,
-  };
-
   let modeMultiplier: number;
   if (mode === GameMode.Hardcore && panelsRevealed !== undefined) {
     // Scale from 4.0 (1 panel revealed) down to 1.0 (all 9 panels revealed)
     const clamped = Math.max(1, Math.min(9, panelsRevealed));
-    modeMultiplier = 1.0 + 3.0 * (9 - clamped) / 8;
+    modeMultiplier = 1.0 + (HARDCORE_MAX_MULTIPLIER - 1.0) * (9 - clamped) / 8;
   } else {
-    modeMultiplier = multipliers[mode] ?? 1.0;
+    modeMultiplier = MODE_MULTIPLIERS[mode] ?? 1.0;
   }
 
   const base = makePoints + modelPoints + (yearBonus ?? 0) + timeBonus;
@@ -298,6 +303,22 @@ export function scoreRound({
   const pointsEarned = modeScore + dailyDiscoveryBonus;
 
   return { makePoints, modelPoints, yearBonus, timeBonus, modeMultiplier, dailyDiscoveryBonus, pointsEarned };
+}
+
+/**
+ * Returns the score of a perfect game: every answer exact and immediate, before bonuses.
+ */
+export function maxGameScore(mode: GameMode, rounds: number): number {
+  const perfectRound = scoreRound({
+    makeCorrect: true,
+    modelCorrect: true,
+    yearDelta: 0,
+    elapsedMs: 0,
+    timeLimitMs: TIME_LIMITS[mode],
+    mode,
+    panelsRevealed: 1,
+  });
+  return perfectRound.pointsEarned * rounds;
 }
 
 /**

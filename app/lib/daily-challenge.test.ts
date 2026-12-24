@@ -15,7 +15,7 @@ vi.mock("@/app/lib/prisma", () => ({
 
 const { prisma } = await import("@/app/lib/prisma");
 const { ROUNDS_PER_GAME } = await import("@/app/lib/constants");
-const { pickImageIdsForChallenge, generateChallengesForRange } = await import(
+const { pickImageIdsForChallenge, generateChallengesForRange, toTopPercent } = await import(
   "@/app/lib/daily-challenge"
 );
 
@@ -146,5 +146,21 @@ describe("generateChallengesForRange", () => {
 
     expect(result.skipped).toEqual(["2025-01-15"]);
     expect(result.created).toHaveLength(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// toTopPercent
+// ---------------------------------------------------------------------------
+
+describe("toTopPercent", () => {
+  it.each([
+    [1, 1, 100],
+    [1, 100, 1],
+    [100, 100, 100],
+    [1, 1000, 1],
+    [2, 3, 67],
+  ])("should place rank %i of %i in the top %i%", (rank, totalPlayers, expected) => {
+    expect(toTopPercent(rank, totalPlayers)).toBe(expected);
   });
 });

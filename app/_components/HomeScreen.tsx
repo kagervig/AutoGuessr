@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
-import Script from "next/script";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   CalendarDays,
@@ -20,8 +19,8 @@ import type { ModeId } from "@/app/lib/constants";
 import { Navbar } from "@/app/components/layout/Navbar";
 import { ModeCard } from "@/app/components/ui/ModeCard";
 import { FilterGroup } from "@/app/components/ui/FilterGroup";
+import { hasFilters, parseFilterConfig, serializeFilterConfig } from "@/app/lib/filter-config";
 import { cn } from "@/app/lib/utils";
-import { usePlayerId } from "../_hooks/usePlayerId";
 import { useDailyHistory } from "../_hooks/useDailyHistory";
 
 const MODE_ICONS: Record<GameMode, React.ReactNode> = {
@@ -41,22 +40,27 @@ interface FilterOption {
 }
 
 interface Props {
+  // Set when a game couldn't start, so the player can adjust what they picked.
   initialFilterError?: string;
+  initialMode?: string;
+  initialFilter?: string;
   cotdSlot?: React.ReactNode;
   enabledModes: ModeId[];
 }
 
-export default function HomeScreen({ initialFilterError, cotdSlot, enabledModes }: Props) {
+export default function HomeScreen({ initialFilterError, initialMode, initialFilter, cotdSlot, enabledModes }: Props) {
   const visibleModes = MODES.filter((m) => enabledModes.includes(m.id));
   const router = useRouter();
-  const playerId = usePlayerId();
   const { getGameIdForDate } = useDailyHistory();
 
-  const [selectedMode, setSelectedMode] = useState<ModeId | null>(null);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
-  const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
-  const [selectedMakes, setSelectedMakes] = useState<string[]>([]);
+  const [selectedMode, setSelectedMode] = useState<ModeId | null>(
+    () => visibleModes.find((m) => m.id === initialMode)?.id ?? null,
+  );
+  const [initialSelection] = useState(() => parseFilterConfig(initialFilter));
+  const [selectedCategories, setSelectedCategories] = useState(initialSelection.categorySlugs);
+  const [selectedRegions, setSelectedRegions] = useState(initialSelection.regionSlugs);
+  const [selectedCountries, setSelectedCountries] = useState(initialSelection.countries);
+  const [selectedMakes, setSelectedMakes] = useState(initialSelection.makes);
   const [categories, setCategories] = useState<FilterOption[]>(FALLBACK_CATEGORIES);
   const [regions, setRegions] = useState<FilterOption[]>(FALLBACK_REGIONS);
   const [countries, setCountries] = useState<{ code: string; label: string }[]>([...COUNTRIES]);
@@ -77,23 +81,16 @@ export default function HomeScreen({ initialFilterError, cotdSlot, enabledModes 
       });
   }, []);
 
-  const isProd = process.env.NODE_ENV === "production";
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const filterRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    (window as unknown as Record<string, unknown>).onTurnstileVerified = (token: string) => setTurnstileToken(token);
-    return () => {
-      delete (window as unknown as Record<string, unknown>).onTurnstileVerified;
-    };
-  }, []);
-
   const isCustomMode = selectedMode === GameMode.Custom || selectedMode === GameMode.Practice;
-  const hasFilter =
-    selectedCategories.length > 0 ||
-    selectedRegions.length > 0 ||
-    selectedCountries.length > 0 ||
-    selectedMakes.length > 0;
+  const filterConfig = {
+    categorySlugs: selectedCategories,
+    regionSlugs: selectedRegions,
+    countries: selectedCountries,
+    makes: selectedMakes,
+  };
+  const canStart = selectedMode !== null && (!isCustomMode || hasFilters(filterConfig));
 
   useEffect(() => {
     if (isCustomMode) {
@@ -102,31 +99,22 @@ export default function HomeScreen({ initialFilterError, cotdSlot, enabledModes 
   }, [isCustomMode]);
 
   const todayStr = new Date().toISOString().slice(0, 10);
-  const existingDailyGameId = getGameIdForDate(todayStr);
+  const isDailyFinished = selectedMode === GameMode.Daily && getGameIdForDate(todayStr) !== null;
 
   function handleStart() {
-    if (!selectedMode) return;
-    if (isCustomMode && !hasFilter) return;
-
-    if (selectedMode === GameMode.Daily && existingDailyGameId) {
-      router.push(`/results?gameId=${existingDailyGameId}&mode=${GameMode.Daily}`);
-      return;
-    }
-
-    const filterConfig = {
-      categorySlugs: selectedCategories,
-      regionSlugs: selectedRegions,
-      countries: selectedCountries,
-      makes: selectedMakes,
-    };
+    if (!canStart) return;
 
     const params = new URLSearchParams({ mode: selectedMode });
-    params.set("filter", encodeURIComponent(JSON.stringify(filterConfig)));
-    if (turnstileToken) params.set("cf_token", turnstileToken);
-    if (playerId) params.set("playerId", playerId);
+    if (hasFilters(filterConfig)) params.set("filter", serializeFilterConfig(filterConfig));
 
     router.push(`/game?${params.toString()}`);
   }
+
+  const errorMessage = filterError && (
+    <p role="alert" className="rounded-xl border border-red-800 bg-red-900/20 px-6 py-4 mb-6 text-sm text-red-400">
+      {filterError}
+    </p>
+  );
 
   return (
     <div className="min-h-screen bg-background text-foreground bg-noise relative">
@@ -135,12 +123,6 @@ export default function HomeScreen({ initialFilterError, cotdSlot, enabledModes 
       {/* Hero Section */}
       <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden border-b border-white/10">
         <div className="absolute inset-0 z-0">
-          <Image
-            src="/images/hero-bg.png"
-            alt=""
-            fill
-            className="object-cover opacity-60 mix-blend-luminosity"
-          />
           <div className="absolute inset-0 bg-gradient-to-b from-background via-background/80 to-background" />
           <div className="absolute inset-0 bg-gradient-to-r from-background via-transparent to-background" />
         </div>
@@ -172,6 +154,11 @@ export default function HomeScreen({ initialFilterError, cotdSlot, enabledModes 
             transition={{ duration: 0.5, delay: 0.2 }}
           >
             {cotdSlot}
+            <p className="mt-3 text-center">
+              <Link href="/car-of-the-day/archive" className="text-xs text-muted-foreground hover:text-white transition-colors tracking-wider">
+                See past cars of the day
+              </Link>
+            </p>
           </motion.div>
         )}
 
@@ -209,12 +196,14 @@ export default function HomeScreen({ initialFilterError, cotdSlot, enabledModes 
         {isCustomMode && (
           <motion.div
             ref={filterRef}
+            role="region"
+            aria-labelledby="vehicle-filters-title"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
           >
             <div className="flex items-center gap-4 mb-8">
-              <h2 className="text-2xl font-display font-black tracking-widest text-white uppercase">
+              <h2 id="vehicle-filters-title" className="text-2xl font-display font-black tracking-widest text-white uppercase">
                 Vehicle Filters
               </h2>
               <div className="flex-1 h-px bg-gradient-to-r from-white/20 to-transparent" />
@@ -226,6 +215,8 @@ export default function HomeScreen({ initialFilterError, cotdSlot, enabledModes 
             <p className="text-sm text-muted-foreground mb-6 -mt-4">
               Pick as many filters as you like to test your knowledge in your niche — minimum of one required.
             </p>
+
+            {errorMessage}
 
             <div className="space-y-4">
               <FilterGroup
@@ -258,16 +249,7 @@ export default function HomeScreen({ initialFilterError, cotdSlot, enabledModes 
           </motion.div>
         )}
 
-        {/* Filter error */}
-        {filterError && (
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="rounded-xl border border-red-800 bg-red-900/20 px-6 py-4 text-sm text-red-400"
-          >
-            {filterError}
-          </motion.p>
-        )}
+        {!isCustomMode && errorMessage}
 
         {/* Legal links */}
         <div className="flex items-center justify-center gap-6 pt-4 pb-2">
@@ -298,37 +280,24 @@ export default function HomeScreen({ initialFilterError, cotdSlot, enabledModes 
         exit={{ y: "100%" }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
         className="fixed bottom-0 inset-x-0 z-50 pt-6 px-6 glass-panel border-t border-white/10 flex flex-col items-center gap-3" style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}>
-        {isProd && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
-          <div className={cn("transition-opacity duration-300", turnstileToken ? "opacity-0 h-0 overflow-hidden" : "opacity-100")}>
-            <div
-              className="cf-turnstile"
-              data-sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-              data-callback="onTurnstileVerified"
-              data-theme="dark"
-              data-size="compact"
-            />
-          </div>
-        )}
         <button
           onClick={handleStart}
-          disabled={!selectedMode || (isCustomMode && !hasFilter) || (isProd && !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !turnstileToken)}
+          disabled={!canStart}
           className={cn(
             "group relative px-12 py-5 rounded-full font-display font-black text-xl tracking-widest uppercase transition-all duration-500 overflow-hidden flex items-center gap-3",
-            selectedMode && (!isCustomMode || hasFilter) && (!isProd || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || turnstileToken)
-              ? "bg-primary text-white shadow-[0_0_40px_rgba(220,38,38,0.4)] hover:shadow-[0_0_60px_rgba(220,38,38,0.6)] hover:scale-105 active:scale-95"
-              : "bg-white/5 text-white/30 cursor-not-allowed border border-white/10"
+            canStart
+              ? "bg-primary-strong text-white shadow-[0_0_40px_rgba(220,38,38,0.4)] hover:shadow-[0_0_60px_rgba(220,38,38,0.6)] hover:scale-105 active:scale-95"
+              : "bg-white/5 text-white/50 cursor-not-allowed border border-white/10"
           )}
         >
-          {selectedMode && (!isCustomMode || hasFilter) && (!isProd || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || turnstileToken) && (
+          {canStart && (
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]" />
           )}
-          <Power className={cn("w-6 h-6", selectedMode && (!isCustomMode || hasFilter) && (!isProd || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || turnstileToken) && "animate-pulse")} />
-          <span>{selectedMode === GameMode.Daily && existingDailyGameId ? "View Results" : "Start Engine"}</span>
+          <Power className={cn("w-6 h-6", canStart && "animate-pulse")} />
+          <span>{isDailyFinished ? "View Results" : "Start Engine"}</span>
         </button>
       </motion.div>}
       </AnimatePresence>
-
-      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="lazyOnload" />
     </div>
   );
 }

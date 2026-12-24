@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope, Outfit } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { MotionPreferences } from "@/app/components/ui/MotionPreferences";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -46,7 +47,7 @@ export default function RootLayout({
       className={`${manrope.variable} ${outfit.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {children}
+        <MotionPreferences>{children}</MotionPreferences>
         <Analytics />
       </body>
     </html>

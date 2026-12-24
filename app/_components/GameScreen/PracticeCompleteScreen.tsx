@@ -61,7 +61,7 @@ export function PracticeCompleteScreen({ username, completedRounds, onPlayAgain,
               <p
                 className={cn(
                   "flex-1 min-w-0 truncate text-sm font-medium",
-                  r.isCorrect ? "text-zinc-200" : "text-zinc-500",
+                  r.isCorrect ? "text-zinc-200" : "text-zinc-400",
                 )}
               >
                 {r.correctLabel}
@@ -81,7 +81,7 @@ export function PracticeCompleteScreen({ username, completedRounds, onPlayAgain,
         <div className="flex gap-3 justify-center">
           <button
             onClick={onPlayAgain}
-            className="inline-flex items-center gap-2 bg-primary text-white font-black tracking-widest uppercase px-6 py-3 rounded-full hover:brightness-110 transition-all"
+            className="inline-flex items-center gap-2 bg-primary-strong text-white font-black tracking-widest uppercase px-6 py-3 rounded-full hover:brightness-110 transition-all"
           >
             <RotateCcw className="w-4 h-4" /> Play Again
           </button>
@@ -89,7 +89,7 @@ export function PracticeCompleteScreen({ username, completedRounds, onPlayAgain,
             onClick={onBack}
             className="inline-flex items-center gap-2 border border-white/20 text-white font-bold tracking-widest uppercase px-6 py-3 rounded-full hover:bg-white/10 transition-all"
           >
-            <ArrowLeft className="w-4 h-4" /> Garage
+            <ArrowLeft className="w-4 h-4" /> Home
           </button>
         </div>
       </motion.div>

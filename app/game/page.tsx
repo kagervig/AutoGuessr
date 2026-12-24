@@ -6,7 +6,7 @@ import DailyChallengeScreen from "../_components/DailyChallengeScreen";
 export const metadata: Metadata = { title: "Autoguessr — Play" };
 
 interface Props {
-  searchParams: Promise<{ mode?: string; username?: string; filter?: string; cf_token?: string; date?: string }>;
+  searchParams: Promise<{ mode?: string; username?: string; filter?: string; date?: string }>;
 }
 
 export default async function Page({ searchParams }: Props) {
@@ -27,7 +27,6 @@ export default async function Page({ searchParams }: Props) {
       mode={params.mode}
       username={params.username ?? ""}
       filter={params.filter ?? ""}
-      cfToken={params.cf_token}
     />
   );
 }

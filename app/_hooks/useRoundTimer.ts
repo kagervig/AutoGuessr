@@ -15,6 +15,7 @@ interface Params {
 
 interface Result {
   visiblePanels: boolean[];
+  timeLimitMs: number;
   hasSubmittedRef: { current: boolean };
   roundStartRef: { current: number };
   currentRoundIdRef: { current: string };
@@ -34,6 +35,8 @@ export function useRoundTimer({
   const [visiblePanels, setVisiblePanels] = useState<boolean[]>(
     Array(9).fill(true),
   );
+
+  const timeLimitMs = gameData?.timeLimitMs ?? TIME_LIMITS[mode as GameMode];
 
   const autoSubmitRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const roundStartRef = useRef<number>(0);
@@ -59,9 +62,8 @@ export function useRoundTimer({
       }
       currentRoundIdRef.current = currentRound.roundId;
       currentRoundImageUrlRef.current = currentRound.imageUrl;
-      const limit = gameData.timeLimitMs ?? TIME_LIMITS[mode as GameMode];
-      if (limit) {
-        autoSubmitRef.current = setTimeout(() => onTimeout.current(), limit);
+      if (timeLimitMs) {
+        autoSubmitRef.current = setTimeout(() => onTimeout.current(), timeLimitMs);
       }
     }
 
@@ -95,6 +97,7 @@ export function useRoundTimer({
 
   return {
     visiblePanels,
+    timeLimitMs,
     hasSubmittedRef,
     roundStartRef,
     currentRoundIdRef,

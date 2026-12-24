@@ -84,6 +84,16 @@ describe("GET /api/game", () => {
     expect(res.status).toBe(400);
   });
 
+  it("should return 400 for daily, which has its own endpoint", async () => {
+    const res = await GET(makeRequest({ mode: "daily" }));
+    expect(res.status).toBe(400);
+  });
+
+  it("should treat unreadable filters as no filters", async () => {
+    const res = await GET(makeRequest({ mode: "custom", filter: "{oops" }));
+    expect(res.status).toBe(200);
+  });
+
   it("should only query images where isActive is true", async () => {
     await GET(makeRequest({ mode: "custom" }));
     const [call] = vi.mocked(prisma.image.findMany).mock.calls;

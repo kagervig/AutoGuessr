@@ -12,8 +12,11 @@ const DISTRACTOR_D = { vehicleId: "v-4", label: "Mazda RX-7" };
 
 const DATA: DailyChallengeData = {
   sessionId: "s-1",
+  date: "2025-01-01",
+  roundScores: [],
   rounds: Array.from({ length: 10 }, (_, i) => ({
     roundIndex: i,
+    imageId: `img-${i}`,
     imageUrl: `https://img.test/car-${i}.jpg`,
     distractors: [DISTRACTOR_A, DISTRACTOR_B, DISTRACTOR_C, DISTRACTOR_D],
     bonusFlags: { isHardcore: false, isCotd: false, isRareFind: false },
@@ -111,12 +114,52 @@ describe("useDailyChallengeSession", () => {
     expect(vi.mocked(global.fetch)).toHaveBeenCalledTimes(1);
   });
 
-  it("sets networkError and returns early on fetch failure", async () => {
-    global.fetch = vi.fn().mockRejectedValue(new Error("Network failure"));
+  it("starts from the saved score when a session is resumed", () => {
+    const { result } = makeHook({ ...DATA, roundScores: [1000, 0, 500] });
+    expect(result.current.score).toBe(1500);
+  });
+
+  it("sends an explicit give-up", async () => {
+    mockFetch({ ...GUESS_RESPONSE, correct: false, score: 0 });
     const { result } = makeHook();
-    await act(() => result.current.handleAnswer("v-1"));
-    expect(result.current.networkError).toBe(true);
-    expect(result.current.roundState).toBe("answering");
+    await act(() => result.current.handleGiveUp());
+    const body = JSON.parse((vi.mocked(global.fetch).mock.calls[0][1] as RequestInit).body as string);
+    expect(body).toMatchObject({ gaveUp: true, roundIndex: 0 });
+  });
+
+  it("reveals the correct car after giving up", async () => {
+    mockFetch({ ...GUESS_RESPONSE, correct: false, score: 0 });
+    const { result } = makeHook();
+    await act(() => result.current.handleGiveUp());
+    expect(result.current.reveal?.correctLabel).toBe("Toyota Supra");
+  });
+
+  describe.each([
+    ["the network fails", () => { global.fetch = vi.fn().mockRejectedValue(new Error("Network failure")); }],
+    ["the server returns an error", () => mockFetch({ error: "Broken" }, false)],
+  ])("when %s", (_name, failRequest) => {
+    it("flags the failed submission", async () => {
+      failRequest();
+      const { result } = makeHook();
+      await act(() => result.current.handleAnswer("v-1"));
+      expect(result.current.hasSubmitError).toBe(true);
+    });
+
+    it("stays on the round with the answer kept", async () => {
+      failRequest();
+      const { result } = makeHook();
+      await act(() => result.current.handleAnswer("v-1"));
+      expect(result.current).toMatchObject({ roundState: "answering", selectedChoiceId: "v-1", isSubmitting: false });
+    });
+
+    it("reveals the round when the retry succeeds", async () => {
+      failRequest();
+      const { result } = makeHook();
+      await act(() => result.current.handleAnswer("v-1"));
+      mockFetch(GUESS_RESPONSE);
+      await act(() => result.current.handleRetry());
+      expect(result.current).toMatchObject({ roundState: "revealed", score: 1190, hasSubmitError: false });
+    });
   });
 
   it("includes bonusesEarned in reveal", async () => {
@@ -146,7 +189,7 @@ describe("useDailyChallengeSession", () => {
       totalScore: 10000,
       rank: 1,
       totalPlayers: 100,
-      percentile: 99,
+      topPercent: 1,
     });
     const { result } = makeHook();
     await act(() => result.current.handleAnswer("v-1"));

@@ -2,17 +2,8 @@
 // Animated car image card with hardcore panel grid overlay and round label.
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import Image, { ImageLoaderProps } from "next/image";
-
-const cloudinaryLoader = ({ src, width }: ImageLoaderProps) => {
-  // If it's a Cloudinary URL, replace the width parameter with the one requested by Next.js
-  // Cap it at 850px to ensure we never serve overly large images even on high-DPI screens
-  if (src.includes("res.cloudinary.com")) {
-    const effectiveWidth = Math.min(width, 850);
-    return src.replace(/w_\d+/, `w_${effectiveWidth}`);
-  }
-  return src;
-};
+import Image from "next/image";
+import { ROUND_IMAGE_SIZES, roundImageLoader } from "@/app/lib/round-image";
 
 interface Props {
   imageUrl: string;
@@ -41,12 +32,12 @@ export function RoundImage({ imageUrl, currentIndex, isHardcore, roundState, vis
         className="relative rounded-2xl overflow-hidden aspect-video bg-card border border-white/10 shadow-xl"
       >
         <Image
-          loader={cloudinaryLoader}
+          loader={roundImageLoader}
           src={imageUrl}
           alt="Identify this car"
           fill
           priority
-          sizes="(max-width: 850px) 100vw, 850px"
+          sizes={ROUND_IMAGE_SIZES}
           className="absolute inset-0 w-full h-full object-cover"
           draggable={false}
           onError={() => setHasError(true)}

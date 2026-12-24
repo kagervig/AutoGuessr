@@ -73,12 +73,6 @@ describe("POST /api/guess", () => {
     expect(res.status).toBe(404);
   });
 
-  it("should return 409 when round already has a guess", async () => {
-    mockRound({ guess: { id: "existing-guess" } });
-    const res = await POST(makeRequest({ roundId: ROUND_ID, rawInput: "Toyota Supra" }));
-    expect(res.status).toBe(409);
-  });
-
   it("should return 401 when cookie is missing", async () => {
     mockRound();
     const res = await POST(makeRequest({ roundId: ROUND_ID, rawInput: "Toyota Supra" }));
@@ -113,5 +107,54 @@ describe("POST /api/guess", () => {
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.guessId).toBe("guess-1");
+  });
+
+  describe("when the round already has a guess", () => {
+    const SAVED_GUESS = {
+      id: "guess-1",
+      partialCredit: 1,
+      yearDelta: 2,
+      makePoints: 300,
+      modelPoints: 0,
+      yearBonus: 120,
+      timeBonus: 40,
+      proBonus: 0,
+      dailyDiscoveryBonus: 0,
+      modeMultiplier: 1.7,
+      pointsEarned: 782,
+    };
+    const body = { roundId: ROUND_ID, rawInput: "Toyota Supra", guessedMake: "Toyota", guessedModel: "Supra" };
+
+    beforeEach(() => mockRound({ guess: SAVED_GUESS }));
+
+    it("should return the saved result to the player who owns the game", async () => {
+      const res = await POST(makeRequest(body, `st_${GAME_ID}=${TOKEN}`));
+      expect(await res.json()).toMatchObject({
+        guessId: "guess-1",
+        makeMatch: true,
+        modelMatch: false,
+        yearDelta: 2,
+        pointsEarned: 782,
+        vehicle: { make: "Toyota", model: "Supra", year: 1993 },
+      });
+    });
+
+    it("should not save another guess", async () => {
+      await POST(makeRequest(body, `st_${GAME_ID}=${TOKEN}`));
+      expect(prisma.guess.create).not.toHaveBeenCalled();
+    });
+
+    it("should return 401 to anyone else", async () => {
+      const res = await POST(makeRequest(body, `st_${GAME_ID}=wrong-token`));
+      expect(res.status).toBe(401);
+    });
+  });
+
+  it("should remember a found Car of the Day for 180 days", async () => {
+    mockRound({ session: { mode: "standard", sessionToken: TOKEN, featuredVehicleIdAtStart: "vehicle-1" } });
+    vi.mocked(prisma.guess.create).mockResolvedValue({ id: "guess-1" } as never);
+    vi.mocked(prisma.imageStats.findUnique).mockResolvedValue(null);
+    const res = await POST(makeRequest({ roundId: ROUND_ID, guessedVehicleId: "vehicle-1" }, `st_${GAME_ID}=${TOKEN}`));
+    expect(res.headers.get("Set-Cookie")).toContain(`Max-Age=${180 * 24 * 60 * 60}`);
   });
 });

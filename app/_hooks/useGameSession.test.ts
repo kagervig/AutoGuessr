@@ -2,7 +2,7 @@
 // Tests for useGameSession.
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { useState } from "react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { useGameSession } from "./useGameSession";
 import type { GameData } from "./useGameLoader";
 
@@ -96,7 +96,7 @@ describe("useGameSession", () => {
     expect(result.current.roundState).toBe("answering");
     expect(result.current.score).toBe(0);
     expect(result.current.practiceComplete).toBe(false);
-    expect(result.current.networkError).toBe(false);
+    expect(result.current.hasSubmitError).toBe(false);
   });
 
   it("handleEasyAnswer submits to /api/guess and reveals the result", async () => {
@@ -167,18 +167,51 @@ describe("useGameSession", () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it("sets networkError when the guess fetch throws a network error", async () => {
-    global.fetch = vi.fn().mockRejectedValue(new TypeError("Network failure"));
-    const refs = makeRefs();
-    const { result } = renderHook(() =>
-      useGameSession({ mode: "easy", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
-    );
+  function renderSession(mode = "easy") {
+    return renderHook(() => {
+      const [refs] = useState(makeRefs);
+      return useGameSession({ mode, username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs });
+    }).result;
+  }
 
-    await act(async () => {
-      await result.current.handleEasyAnswer("v1");
+  describe.each([
+    ["the network fails", () => { global.fetch = vi.fn().mockRejectedValue(new TypeError("Network failure")); }],
+    ["the server returns an error", () => { global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 500 } as Response); }],
+  ])("when %s", (_name, failRequest) => {
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      failRequest();
+    });
+    afterEach(() => { vi.restoreAllMocks(); });
+
+    it("keeps the round open and flags the failed answer", async () => {
+      const result = renderSession();
+      await act(() => result.current.handleEasyAnswer("v1"));
+      expect(result.current).toMatchObject({ hasSubmitError: true, roundState: "answering", selectedEasyId: "v1", isSubmitting: false });
     });
 
-    expect(result.current.networkError).toBe(true);
+    it("sends the same answer again on retry", async () => {
+      const result = renderSession();
+      await act(() => result.current.handleEasyAnswer("v1"));
+      const firstBody = vi.mocked(global.fetch).mock.calls[0][1]!.body;
+      mockFetchGuessSuccess();
+      await act(() => result.current.handleRetry());
+      expect(vi.mocked(global.fetch).mock.calls[0][1]!.body).toBe(firstBody);
+    });
+
+    it("reveals the round once the retry succeeds", async () => {
+      const result = renderSession();
+      await act(() => result.current.handleEasyAnswer("v1"));
+      mockFetchGuessSuccess();
+      await act(() => result.current.handleRetry());
+      expect(result.current).toMatchObject({ hasSubmitError: false, roundState: "revealed", score: 500 });
+    });
+
+    it("offers the same retry after a timeout", async () => {
+      const result = renderSession();
+      await act(() => result.current.handleTimeout());
+      expect(result.current).toMatchObject({ hasSubmitError: true, roundState: "answering" });
+    });
   });
 
   it("handleRateImage toggles the rating off when the same value is passed again", async () => {
@@ -199,7 +232,7 @@ describe("useGameSession", () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
-      json: () => Promise.resolve({ vehicle: { make: "Toyota", model: "Supra", year: 1994 } }),
+      json: () => Promise.resolve({ makeMatch: false, modelMatch: false, pointsEarned: 0, vehicle: { make: "Toyota", model: "Supra", year: 1994 } }),
     } as unknown as Response);
 
     const refs = makeRefs();
@@ -314,7 +347,7 @@ describe("useGameSession", () => {
   });
 
   describe("401 handling", () => {
-    it("navigates to home when /api/guess returns 401 via handleEasyAnswer", async () => {
+    it("reports a lost session when /api/guess returns 401 via handleEasyAnswer", async () => {
       global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 401, json: vi.fn() } as unknown as Response);
       const refs = makeRefs();
       const { result } = renderHook(() =>
@@ -325,11 +358,11 @@ describe("useGameSession", () => {
         await result.current.handleEasyAnswer("v1");
       });
 
-      expect(mockPush).toHaveBeenCalledWith("/");
-      expect(result.current.roundState).toBe("answering");
+      expect(result.current.isSessionLost).toBe(true);
+      expect(mockPush).not.toHaveBeenCalled();
     });
 
-    it("navigates to home when /api/guess returns 401 via handleHardSubmit", async () => {
+    it("reports a lost session when /api/guess returns 401 via handleHardSubmit", async () => {
       global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 401, json: vi.fn() } as unknown as Response);
       const refs = makeRefs();
       const { result } = renderHook(() =>
@@ -340,8 +373,8 @@ describe("useGameSession", () => {
         await result.current.handleHardSubmit("Toyota", "Supra", "1994");
       });
 
-      expect(mockPush).toHaveBeenCalledWith("/");
-      expect(result.current.roundState).toBe("answering");
+      expect(result.current.isSessionLost).toBe(true);
+      expect(mockPush).not.toHaveBeenCalled();
     });
   });
 

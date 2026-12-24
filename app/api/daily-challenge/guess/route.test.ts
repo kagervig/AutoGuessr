@@ -83,19 +83,30 @@ describe("POST /api/daily-challenge/guess", () => {
     expect(res.status).toBe(400);
   });
 
+  it("scores an explicit give-up as zero", async () => {
+    const game = await vi.importActual<typeof import("@/app/lib/game")>("@/app/lib/game");
+    vi.mocked(scoreRound).mockImplementation(game.scoreRound);
+    const res = await POST(makeRequest({ sessionId: "s-1", roundIndex: 0, gaveUp: true }));
+    const body = await res.json();
+    expect(body).toMatchObject({ correct: false, score: 0, correctVehicleId: "v-1" });
+  });
+
   it("returns 404 when session not found", async () => {
     vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue(null);
     const res = await POST(makeRequest({ sessionId: "s-1", roundIndex: 0, vehicleId: "v-1" }));
     expect(res.status).toBe(404);
   });
 
-  it("returns 409 when session already completed", async () => {
+  it("returns the saved final result when the last round is sent again", async () => {
     vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue({
       ...SESSION,
+      roundScores: Array.from({ length: 10 }, () => 1000),
+      totalScore: 10000,
       completedAt: new Date(),
     } as never);
-    const res = await POST(makeRequest({ sessionId: "s-1", roundIndex: 0, vehicleId: "v-1" }));
-    expect(res.status).toBe(409);
+    vi.mocked(prisma.dailyChallengeSession.count).mockResolvedValueOnce(0).mockResolvedValueOnce(4);
+    const res = await POST(makeRequest({ sessionId: "s-1", roundIndex: 9, vehicleId: "v-10" }));
+    expect(await res.json()).toMatchObject({ isFinal: true, totalScore: 10000, rank: 1, totalPlayers: 4 });
   });
 
   it("returns 400 when roundIndex is out of range", async () => {
@@ -103,13 +114,23 @@ describe("POST /api/daily-challenge/guess", () => {
     expect(res.status).toBe(400);
   });
 
-  it("returns 409 when round already guessed", async () => {
-    vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue({
-      ...SESSION,
-      roundScores: [1190],
-    } as never);
-    const res = await POST(makeRequest({ sessionId: "s-1", roundIndex: 0, vehicleId: "v-1" }));
-    expect(res.status).toBe(409);
+  describe("when the round already has a saved guess", () => {
+    beforeEach(() => {
+      vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue({
+        ...SESSION,
+        roundScores: [1190],
+      } as never);
+    });
+
+    it("returns the saved score whatever answer is sent", async () => {
+      const res = await POST(makeRequest({ sessionId: "s-1", roundIndex: 0, vehicleId: "v-wrong" }));
+      expect(await res.json()).toMatchObject({ correct: true, correctVehicleId: "v-1", score: 1190, isFinal: false });
+    });
+
+    it("does not write to the session again", async () => {
+      await POST(makeRequest({ sessionId: "s-1", roundIndex: 0, vehicleId: "v-1" }));
+      expect(prisma.dailyChallengeSession.update).not.toHaveBeenCalled();
+    });
   });
 
   it("returns 400 when rounds guessed out of order", async () => {
@@ -194,7 +215,7 @@ describe("POST /api/daily-challenge/guess", () => {
     expect(body.rank).toBeUndefined();
   });
 
-  it("final round returns isFinal=true with totalScore, rank, totalPlayers, percentile", async () => {
+  it("final round returns isFinal=true with totalScore, rank, totalPlayers, topPercent", async () => {
     const existingScores = Array.from({ length: 9 }, () => 1000);
     vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue({
       ...SESSION,
@@ -211,7 +232,7 @@ describe("POST /api/daily-challenge/guess", () => {
     expect(body.totalScore).toBe(9000 + SCORING.pointsEarned);
     expect(body.rank).toBe(3);
     expect(body.totalPlayers).toBe(10);
-    expect(body.percentile).toBe(70);
+    expect(body.topPercent).toBe(30);
   });
 
   it("updates session roundScores after a guess", async () => {

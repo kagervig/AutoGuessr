@@ -66,16 +66,9 @@ describe("GET /api/leaderboard", () => {
     );
   });
 
-  it("should not filter by mode when mode param is invalid", async () => {
-    vi.mocked(prisma.gameSession.findMany).mockResolvedValue([] as never);
-
-    await GET(makeRequest({ mode: "invalid_mode" }));
-
-    expect(vi.mocked(prisma.gameSession.findMany)).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({ mode: { in: expect.any(Array) } }),
-      })
-    );
+  it.each(["invalid_mode", "daily", "practice"])("should return 400 for %s, which has no leaderboard", async (mode) => {
+    const res = await GET(makeRequest({ mode }));
+    expect(res.status).toBe(400);
   });
 
   it("should include a startedAt filter for day period", async () => {

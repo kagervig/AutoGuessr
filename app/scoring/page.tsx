@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/app/lib/utils";
-import { GameMode } from "@/app/lib/constants";
+import { GameMode, MODES } from "@/app/lib/constants";
+import { getMultiplierLabel, getTimeLimitSeconds } from "@/app/lib/modes";
 
 export const metadata: Metadata = { title: "Autoguessr — How Scoring Works" };
 
@@ -15,14 +16,13 @@ const YEAR_ROWS = [
   { accuracy: "5+ off", points: "+0" },
 ];
 
-const MODE_ROWS = [
-  { id: GameMode.Easy,        label: "Easy",        multiplier: "×1.0",              limit: "30s" },
-  { id: GameMode.Custom,      label: "Custom",      multiplier: "×1.0",              limit: "45s" },
-  { id: GameMode.Standard,    label: "Standard",    multiplier: "×1.7",              limit: "60s" },
-  { id: GameMode.TimeAttack,  label: "Time Attack", multiplier: "×2.0",              limit: "30s" },
-  { id: GameMode.Hardcore,    label: "Hardcore",    multiplier: "×1.0–×4.0",         limit: "90s" },
-  { id: GameMode.Practice,    label: "Practice",    multiplier: "×0 (always 0 pts)", limit: "60s" },
-];
+const MODE_ROWS = MODES.map(({ id, label }) => ({
+  id,
+  label,
+  multiplier: getMultiplierLabel(id),
+  // Daily rounds stay open; only the speed bonus runs out.
+  limit: id === GameMode.Daily ? "None" : `${getTimeLimitSeconds(id)}s`,
+}));
 
 interface SearchParams {
   mode?: string;
@@ -44,7 +44,7 @@ export default async function ScoringPage({
           href="/"
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-white transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Garage
+          <ArrowLeft className="w-4 h-4" /> Back to Home
         </Link>
 
         {/* Hero */}
@@ -113,7 +113,7 @@ export default async function ScoringPage({
             <p className="text-sm text-muted-foreground leading-relaxed">
               Get the make right and answer fast. Up to{" "}
               <span className="text-white font-bold">+100</span> is on the table in every mode
-              except Practice — the quicker you lock in, the more you keep.
+              except Garage — the quicker you lock in, the more you keep.
             </p>
           </div>
 
@@ -136,9 +136,9 @@ export default async function ScoringPage({
             Then your mode multiplies everything
           </h2>
           <p className="text-muted-foreground leading-relaxed text-sm">
-            Time Attack gives you the highest fixed multiplier — but 30 seconds goes fast.
+            Time Attack gives you the highest fixed multiplier — but {getTimeLimitSeconds(GameMode.TimeAttack)} seconds goes fast.
             Hardcore&apos;s multiplier scales with difficulty: the fewer panels you reveal before
-            guessing, the higher the ceiling (up to ×4.0). Practice doesn&apos;t count for score.
+            guessing, the higher the ceiling (up to ×4.0). Garage doesn&apos;t count for score.
             Use it to sharpen your eye, not pad your stats.
           </p>
 

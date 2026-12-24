@@ -6,18 +6,12 @@ import { shuffle, selectDistractors, vehicleLabel, imageUrl, TIME_LIMITS, proLev
 import { ROUNDS_PER_GAME, GameMode } from "@/app/lib/constants";
 import { selectTieredImages } from "@/app/lib/image-selection";
 import { getOrCreateTodaysFeatured } from "@/app/lib/car-of-the-day";
-import { getOrCreateTodaysChallenge, getChallengeByDate } from "@/app/lib/daily-challenge";
-import type { DailyChallenge } from "@/app/generated/prisma/client";
+import { parseFilterConfig } from "@/app/lib/filter-config";
 
-const VALID_MODES = Object.values(GameMode);
-type Mode = GameMode;
+type Mode = Exclude<GameMode, typeof GameMode.Daily>;
 
-interface FilterConfig {
-  categorySlugs?: string[];
-  regionSlugs?: string[];
-  countries?: string[];
-  makes?: string[];
-}
+// The Daily Challenge has its own endpoints under /api/daily-challenge.
+const VALID_MODES = Object.values(GameMode).filter((mode): mode is Mode => mode !== GameMode.Daily);
 
 /**
  * Verifies a Cloudflare Turnstile token.
@@ -41,7 +35,7 @@ async function verifyTurnstile(token: string): Promise<boolean> {
  * Flow:
  * 1. Validate mode and bot check (Turnstile).
  * 2. Parse and build database filters.
- * 3. Select images based on mode (Daily vs Tiered/Ranked vs Random).
+ * 3. Select images based on mode (Tiered/Ranked vs Random).
  * 4. Create a GameSession and generate Rounds.
  * 5. Pre-compute distractor choices for Easy/Practice modes.
  * 6. Set a session cookie and return obfuscated round data.
@@ -52,7 +46,6 @@ export async function GET(request: NextRequest) {
   const filterRaw = searchParams.get("filter");
   const cfToken = searchParams.get("cf_token");
   let playerId = searchParams.get("playerId");
-  const requestedDate = searchParams.get("date"); // YYYY-MM-DD
 
   // --- 1. Validation & Bot Check ---
   if (playerId) {
@@ -65,7 +58,7 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  if (!mode || !VALID_MODES.includes(mode)) {
+  if (!mode || !VALID_MODES.some((m) => m === mode)) {
     return Response.json({ error: "Invalid or missing mode" }, { status: 400 });
   }
 
@@ -80,9 +73,7 @@ export async function GET(request: NextRequest) {
   }
 
   // --- 2. Filter Processing ---
-  const filterConfig: FilterConfig = filterRaw
-    ? JSON.parse(decodeURIComponent(filterRaw))
-    : {};
+  const filterConfig = parseFilterConfig(filterRaw);
 
   // Build vehicle filter — AND across dimensions, OR within each dimension
   const vehicleFilters: Prisma.VehicleWhereInput[] = [];
@@ -112,68 +103,9 @@ export async function GET(request: NextRequest) {
 
   let selected: SelectableImage[];
   let makes: string[] | undefined;
-  let dailyChallengeId: number | undefined;
 
   // --- 3. Image Selection ---
-  if (mode === GameMode.Daily) {
-    const now = new Date();
-    const todayStr = now.toISOString().slice(0, 10);
-    const dateToPlay = requestedDate || todayStr;
-
-    // Strict UTC check: Cannot play future challenges
-    if (dateToPlay > todayStr) {
-      return Response.json({ error: "This challenge is for a future date and therefore unavailable, please come again back later to play it." }, { status: 403 });
-    }
-
-    let challenge: DailyChallenge | null;
-    if (dateToPlay === todayStr) {
-      challenge = await getOrCreateTodaysChallenge();
-    } else {
-      challenge = await getChallengeByDate(dateToPlay);
-    }
-
-    if (!challenge) {
-      return Response.json({ error: "A daily challenge has not been found for this date, check back soon." }, { status: 404 });
-    }
-
-    dailyChallengeId = challenge.id;
-
-    // Check if player has already played this specific challenge
-    if (playerId) {
-      const existing = await prisma.gameSession.findFirst({
-        where: { dailyChallengeId: challenge.id, playerId },
-        select: { id: true, endedAt: true },
-      });
-      if (existing) {
-        return Response.json({
-          error: "You have already played this challenge.",
-          existingGameId: existing.id,
-          isComplete: !!existing.endedAt,
-        }, { status: 403 });
-      }
-    }
-
-    const images = await prisma.image.findMany({
-      where: { id: { in: challenge.imageIds } },
-      include: {
-        vehicle: {
-          select: { id: true, make: true, model: true, year: true, era: true },
-        },
-      },
-    });
-
-    // Maintain the order defined in the challenge imageIds array
-    const imageMap = new Map(images.map((img) => [img.id, img]));
-    selected = challenge.imageIds
-      .map((id) => imageMap.get(id))
-      .filter((img): img is NonNullable<typeof img> => !!img);
-
-    [makes] = await Promise.all([
-      prisma.vehicle
-        .findMany({ select: { make: true }, distinct: ["make"], orderBy: { make: "asc" } })
-        .then((rows) => rows.map((v) => v.make)),
-    ]);
-  } else if (mode === GameMode.Easy || mode === GameMode.Standard || mode === GameMode.Hardcore) {
+  if (mode === GameMode.Easy || mode === GameMode.Standard || mode === GameMode.Hardcore) {
     try {
       if (mode === GameMode.Easy) {
         selected = await selectTieredImages(mode, vehicleFilters);
@@ -244,10 +176,9 @@ export async function GET(request: NextRequest) {
   const session = await prisma.gameSession.create({
     data: {
       mode,
-      filterConfig: filterConfig as object,
+      filterConfig: { ...filterConfig },
       sessionToken,
       featuredVehicleIdAtStart,
-      dailyChallengeId,
       playerId,
     },
   });

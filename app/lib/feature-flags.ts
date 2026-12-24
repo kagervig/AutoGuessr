@@ -26,7 +26,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   { key: FEATURE_FLAG_KEY.ModeEasy,       label: "Rookie",       description: "Multiple-choice game mode.",                 group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.ModeStandard,   label: "Standard",     description: "Type the make, model, and year.",             group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.ModeHardcore,   label: "Hardcore",     description: "Standard rules with heavily obscured images.", group: "Game Modes" },
-  { key: FEATURE_FLAG_KEY.ModeTimeAttack, label: "Time Attack",  description: "Beat the clock as the image reveals.",         group: "Game Modes" },
+  { key: FEATURE_FLAG_KEY.ModeTimeAttack, label: "Time Attack",  description: "Standard rules with a shorter clock.",         group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.ModeCustom,     label: "Custom",       description: "User-filtered car collections.",               group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.ModePractice,   label: "Garage",       description: "Practice mode with no leaderboard.",           group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.DailyChallenge, label: "Daily Challenge", description: "One challenge every day.",                  group: "Daily Features" },

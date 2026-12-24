@@ -93,7 +93,7 @@ export default async function ArchivePage() {
                     )}
                   </div>
                   <div className="p-3">
-                    <p className="text-[10px] text-white/40 uppercase tracking-widest mb-0.5">
+                    <p className="text-[10px] text-white/60 uppercase tracking-widest mb-0.5">
                       {formatDate(entry.date)}
                     </p>
                     <p className="text-[10px] font-bold text-white/50 uppercase tracking-wide">

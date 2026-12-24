@@ -3,111 +3,28 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Trophy, Flame, Star, ArrowLeft } from "lucide-react";
-import { cn } from "@/app/lib/utils";
+import { Trophy, Flame, Star } from "lucide-react";
+import { CountdownBar } from "@/app/components/ui/CountdownBar";
+import { ErrorScreen } from "@/app/components/ui/ErrorScreen";
+import { LoadingScreen } from "@/app/components/ui/LoadingScreen";
+import { GameMode } from "@/app/lib/constants";
+import { maxGameScore, TIME_LIMITS } from "@/app/lib/game";
+import { DailyCompletionScreen } from "./DailyCompletionScreen";
+import { DailySavedResult } from "./DailySavedResult";
+import { ChoiceGrid } from "./GameScreen/ChoiceGrid";
 import { GameHeader } from "./GameScreen/GameHeader";
+import { GiveUpButton } from "./GameScreen/GiveUpButton";
+import { LeaveGameDialog } from "./GameScreen/LeaveGameDialog";
 import { RoundImage } from "./GameScreen/RoundImage";
 import { RoundReveal } from "./GameScreen/RoundReveal";
 import { ScoreSidebar } from "./GameScreen/ScoreSidebar";
+import { SubmitError } from "./GameScreen/SubmitError";
 import { useDailyChallengeLoader } from "@/app/_hooks/useDailyChallengeLoader";
+import type { DailyChallengeData } from "@/app/_hooks/useDailyChallengeLoader";
 import { useDailyChallengeSession } from "@/app/_hooks/useDailyChallengeSession";
+import { useDailyHistory } from "@/app/_hooks/useDailyHistory";
+import { useImageFeedback } from "@/app/_hooks/useImageFeedback";
 import { usePlayerId } from "@/app/_hooks/usePlayerId";
-
-function DailyChallengeLoadingState() {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center space-y-4">
-        <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto" />
-        <p className="text-muted-foreground font-mono tracking-widest text-sm uppercase">Loading</p>
-      </div>
-    </main>
-  );
-}
-
-function DailyChallengeErrorState({ error, onBack }: { error: string | null; onBack: () => void }) {
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-4">
-      <p className="text-center text-red-400">{error ?? "Failed to load daily challenge."}</p>
-      <button
-        onClick={onBack}
-        className="flex items-center gap-2 glass-panel rounded-xl px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4" /> Back to Garage
-      </button>
-    </main>
-  );
-}
-
-function DailyChallengeNetworkErrorState({ onHome }: { onHome: () => void }) {
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-4">
-      <p className="text-center text-muted-foreground">
-        Sorry, network failure. Your answer could not be submitted.
-      </p>
-      <button
-        onClick={onHome}
-        className="flex items-center gap-2 glass-panel rounded-xl px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition-colors"
-      >
-        New Game
-      </button>
-    </main>
-  );
-}
-
-// Post-game screen shown when all rounds are finished, displaying total score, leaderboard rank, player count, and top percentile.
-function CompletionScreen({
-  totalScore,
-  rank,
-  totalPlayers,
-  percentile,
-  onHome,
-}: {
-  totalScore: number;
-  rank: number;
-  totalPlayers: number;
-  percentile: number;
-  onHome: () => void;
-}) {
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-4">
-      <motion.div
-        initial={{ scale: 0.85, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        className="text-center max-w-sm w-full glass-panel rounded-3xl p-8 border border-white/10"
-      >
-        <Trophy className="w-16 h-16 text-yellow-400 mx-auto mb-4" />
-        <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase mb-2">Daily Challenge Complete</p>
-        <p className="text-5xl font-black text-white mb-6">{totalScore.toLocaleString()}</p>
-
-        <div className="grid grid-cols-3 gap-3 mb-8">
-          <div className="bg-white/5 rounded-2xl p-3">
-            <p className="text-2xl font-black text-primary">#{rank}</p>
-            <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase mt-1">Rank</p>
-          </div>
-          <div className="bg-white/5 rounded-2xl p-3">
-            <p className="text-2xl font-black text-white">{totalPlayers}</p>
-            <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase mt-1">Players</p>
-          </div>
-          <div className="bg-white/5 rounded-2xl p-3">
-            <p className="text-2xl font-black text-green-400">
-              {percentile}
-              <span className="text-sm">%</span>
-            </p>
-            <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase mt-1">Top</p>
-          </div>
-        </div>
-
-        <button
-          onClick={onHome}
-          className="w-full inline-flex items-center justify-center gap-2 bg-white text-black font-black tracking-widest uppercase px-8 py-3 rounded-full hover:bg-primary hover:text-white transition-all duration-200"
-        >
-          Back to Garage
-        </button>
-      </motion.div>
-    </main>
-  );
-}
 
 interface Props {
   username?: string;
@@ -115,32 +32,47 @@ interface Props {
 }
 
 export default function DailyChallengeScreen({ username = "", date }: Props) {
-  const router = useRouter();
   const playerId = usePlayerId();
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const { data, loading, error, existingSessionId } = useDailyChallengeLoader({ date, playerId });
 
-  const { data, loading, error } = useDailyChallengeLoader({ date, playerId });
-  const { roundState, selectedChoiceId, isSubmitting, score, reveal, networkError, round, handleAnswer, handleNext } =
-    useDailyChallengeSession({ data, currentIndex, setCurrentIndex });
+  if (loading) return <LoadingScreen />;
+  if (existingSessionId) return <DailySavedResult sessionId={existingSessionId} />;
+  if (error || !data) return <ErrorScreen message={error ?? "Failed to load daily challenge."} />;
+  return <DailyChallengeGame data={data} username={username} />;
+}
 
-  if (loading) return <DailyChallengeLoadingState />;
-  if (error || !data) return <DailyChallengeErrorState error={error} onBack={() => router.push("/")} />;
-  if (networkError) return <DailyChallengeNetworkErrorState onHome={() => router.push("/")} />;
+function DailyChallengeGame({ data, username }: { data: DailyChallengeData; username: string }) {
+  const router = useRouter();
+  const { recordGame } = useDailyHistory();
+  const [currentIndex, setCurrentIndex] = useState(data.roundScores.length);
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  const {
+    roundState, selectedChoiceId, isSubmitting, score, reveal, hasSubmitError, round, roundStartRef,
+    handleAnswer, handleGiveUp, handleRetry, handleNext,
+  } = useDailyChallengeSession({ data, currentIndex, setCurrentIndex });
+  const { imageRating, imageReported, handleRateImage, handleReportImage } = useImageFeedback(round?.imageId ?? null);
+
+  const isAnswerLocked = isSubmitting || hasSubmitError || selectedChoiceId !== null;
+
+  function handleContinue() {
+    if (reveal?.isFinal) recordGame(data.date, data.sessionId);
+    handleNext();
+  }
 
   if (roundState === "complete" && reveal) {
     return (
-      <CompletionScreen
+      <DailyCompletionScreen
         totalScore={reveal.totalScore ?? score}
         rank={reveal.rank ?? 1}
         totalPlayers={reveal.totalPlayers ?? 1}
-        percentile={reveal.percentile ?? 100}
-        onHome={() => router.push("/")}
+        topPercent={reveal.topPercent ?? 1}
       />
     );
   }
 
   // Game level loaded successfully.
-  if (!round) return <DailyChallengeErrorState error="Something went wrong." onBack={() => router.push("/")} />;
+  if (!round) return <ErrorScreen message="Something went wrong." />;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -149,7 +81,8 @@ export default function DailyChallengeScreen({ username = "", date }: Props) {
         username={username}
         currentIndex={currentIndex}
         totalRounds={data.rounds.length}
-        onBack={() => router.push("/")}
+        score={score}
+        onBack={() => setIsLeaving(true)}
       />
 
       <div className="flex-1 max-w-7xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
@@ -160,6 +93,14 @@ export default function DailyChallengeScreen({ username = "", date }: Props) {
             isHardcore={false}
             roundState={roundState === "revealed" ? "revealed" : "answering"}
             visiblePanels={[]}
+          />
+
+          <CountdownBar
+            key={currentIndex}
+            label="Speed bonus"
+            durationMs={TIME_LIMITS[GameMode.Daily]}
+            startRef={roundStartRef}
+            isRunning={roundState === "answering" && !isAnswerLocked}
           />
 
           <AnimatePresence mode="wait">
@@ -195,45 +136,15 @@ export default function DailyChallengeScreen({ username = "", date }: Props) {
                   </div>
                 ) : null}
 
-                <div className="grid grid-cols-2 gap-3">
-                  {round.distractors.map((choice, i) => {
-                    const isSelected = selectedChoiceId === choice.vehicleId;
-                    return (
-                      <motion.button
-                        key={choice.vehicleId}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        whileTap={{ scale: 0.95 }}
-                        transition={{ delay: i * 0.06 }}
-                        onClick={() => handleAnswer(choice.vehicleId)}
-                        disabled={selectedChoiceId !== null}
-                        className={cn(
-                          "relative group p-4 rounded-xl border-2 text-left transition-all duration-200 font-bold text-sm tracking-wide overflow-hidden disabled:pointer-events-none",
-                          isSelected && isSubmitting
-                            ? "border-primary/60 bg-primary/10"
-                            : "border-white/10 bg-white/5 hover:border-primary/60 hover:bg-primary/10",
-                        )}
-                      >
-                        <span className="absolute top-2 right-3 text-xs font-mono text-white/20 group-hover:text-primary/50 transition-colors">
-                          {isSelected && isSubmitting ? (
-                            <span className="inline-block w-3 h-3 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-                          ) : (
-                            String.fromCharCode(65 + i)
-                          )}
-                        </span>
-                        {choice.label}
-                      </motion.button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  onClick={() => handleAnswer("")}
-                  disabled={selectedChoiceId !== null}
-                  className="mt-3 w-full py-2 rounded-xl border border-white/10 text-white/40 text-xs font-bold tracking-widest uppercase hover:border-white/20 hover:text-white/60 transition-all disabled:pointer-events-none"
-                >
-                  Give Up
-                </button>
+                <ChoiceGrid
+                  choices={round.distractors}
+                  selectedId={selectedChoiceId}
+                  isSubmitting={isSubmitting}
+                  isDisabled={isAnswerLocked}
+                  onChoose={handleAnswer}
+                />
+                {hasSubmitError && <SubmitError onRetry={handleRetry} />}
+                <GiveUpButton isDisabled={isAnswerLocked} onGiveUp={handleGiveUp} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -243,20 +154,31 @@ export default function DailyChallengeScreen({ username = "", date }: Props) {
           mode="daily"
           modeLabel="Daily Challenge"
           score={score}
-          maxTotalScore={data.rounds.length * Math.floor(1000 * 1.7)}
+          maxTotalScore={maxGameScore(GameMode.Daily, data.rounds.length)}
           currentIndex={currentIndex}
           totalRounds={data.rounds.length}
         />
       </div>
 
       <AnimatePresence>
-        {roundState === "revealed" && reveal && (
+        {roundState === "revealed" && reveal && !isLeaving && (
           <RoundReveal
             reveal={reveal}
             round={currentIndex + 1}
             totalRounds={data.rounds.length}
             totalScore={score}
-            onNext={handleNext}
+            imageRating={imageRating}
+            imageReported={imageReported}
+            onRate={handleRateImage}
+            onReport={handleReportImage}
+            onNext={handleContinue}
+          />
+        )}
+        {isLeaving && (
+          <LeaveGameDialog
+            detail="Your answers so far are saved. You can come back and finish the remaining rounds."
+            onStay={() => setIsLeaving(false)}
+            onLeave={() => router.push("/")}
           />
         )}
       </AnimatePresence>

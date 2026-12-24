@@ -5,10 +5,11 @@ import { Tachometer } from "@/app/components/ui/Tachometer";
 
 const MODE_DESCRIPTIONS: Record<string, string> = {
   easy: "Pick the right car from 4 choices.",
-  custom: "Pick the right car from 4 choices. Filtered to your chosen collection.",
+  custom: "Type make and model. Filtered to your chosen collection.",
   standard: "Type make, model, and year.",
   hardcore: "Same as Standard. Panels are removed every 5 seconds to reveal the car.",
   time_attack: "Race the clock — faster answers earn bonus points.",
+  daily: "Pick the right car from 4 choices. One attempt per day.",
   practice: "No leaderboard pressure. Drill your knowledge.",
 };
 
@@ -43,7 +44,7 @@ export function ScoreSidebar({ mode, modeLabel, score, maxTotalScore, currentInd
           </div>
           <div className="flex justify-between text-xs font-mono text-muted-foreground">
             <span>MAX POSSIBLE</span>
-            <span className="text-white/40">{maxTotalScore.toLocaleString()}</span>
+            <span className="text-white/60">{maxTotalScore.toLocaleString()}</span>
           </div>
         </div>
       </div>
