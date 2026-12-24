@@ -39,3 +39,6 @@ images_to_process-backup.csv
 # Gemini key rotation state
 .gemini-key-state.json
 .vercel
+
+# contains a local database connection string
+/scripts/export-vehicles.py
