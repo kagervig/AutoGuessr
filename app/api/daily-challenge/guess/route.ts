@@ -9,6 +9,7 @@ import { after } from "next/server";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { scoreRound, TIME_LIMITS } from "@/app/lib/game";
+import { recordImageResult } from "@/app/lib/image-stats";
 import { getDailyStanding } from "@/app/lib/daily-challenge";
 import {
   GameMode,
@@ -119,31 +120,7 @@ export async function POST(request: NextRequest) {
   });
 
   const imageId = session.challenge.imageIds[roundIndex];
-  after(() => {
-    prisma.imageStats
-      .findUnique({ where: { imageId }, select: { correctGuesses: true, incorrectGuesses: true } })
-      .then((existing) => {
-        const prevCorrect = existing?.correctGuesses ?? 0;
-        const prevIncorrect = existing?.incorrectGuesses ?? 0;
-        const newCorrect = prevCorrect + (isCorrect ? 1 : 0);
-        const newIncorrect = prevIncorrect + (isCorrect ? 0 : 1);
-        const newCorrectRatio =
-          newCorrect + newIncorrect === 0 ? 1.0 : newCorrect / (newCorrect + newIncorrect);
-        return prisma.imageStats.upsert({
-          where: { imageId },
-          update: isCorrect
-            ? { correctGuesses: { increment: 1 }, totalServes: { increment: 1 }, correctRatio: newCorrectRatio }
-            : { incorrectGuesses: { increment: 1 }, totalServes: { increment: 1 }, correctRatio: newCorrectRatio },
-          create: {
-            imageId,
-            correctGuesses: isCorrect ? 1 : 0,
-            incorrectGuesses: isCorrect ? 0 : 1,
-            totalServes: 1,
-            correctRatio: isCorrect ? 1.0 : 0.0,
-          },
-        });
-      });
-  });
+  after(() => recordImageResult(imageId, isCorrect));
 
   // 3A. Return mid-game result
   if (!isFinal) {

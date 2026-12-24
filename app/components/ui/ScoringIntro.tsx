@@ -51,7 +51,7 @@ const MODE_INTROS: Record<string, ModeIntroConfig> = {
       { icon: <Clock        className={ROW_ICON_CLASS} />, label: "Speed bonus",           value: "up to +100 pts" },
       { icon: <Star         className={ROW_ICON_CLASS} />, label: "Difficulty multiplier", value: getMultiplierLabel(GameMode.Daily) },
     ],
-    tip: "Speed only affects your bonus. The round stays open until you answer.",
+    tip: `You get ${getTimeLimitSeconds(GameMode.Daily)} seconds per car, then the round ends.`,
   },
   [GameMode.Easy]: {
     icon: <ShieldCheck className="w-8 h-8 text-green-400" />,
@@ -123,11 +123,11 @@ const MODE_INTROS: Record<string, ModeIntroConfig> = {
   },
   [GameMode.Practice]: {
     icon: <Dumbbell className="w-8 h-8 text-muted-foreground" />,
-    description: `No score, no leaderboard. ${getTimeLimitSeconds(GameMode.Practice)} seconds per car.`,
+    description: "No score, no clock, no leaderboard.",
     difficulty: 0,
     difficultyLabel: "No pressure",
     rows: [],
-    tip: "Learn what to look for before you play for points.",
+    tip: "Take your time and learn what to look for.",
   },
 };
 

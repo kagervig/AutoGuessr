@@ -284,16 +284,6 @@ export function useGameSession({
     hasSubmittedRef.current = true;
     const elapsedMs = Date.now() - roundStartRef.current;
     const guessLabel = `${year} ${make} ${model}`.trim();
-    if (!make && !model) {
-      resolveAndReveal({
-        imageUrl: round.imageUrl,
-        makeCorrect: false,
-        modelCorrect: false,
-        guessLabel: "",
-        pointsEarned: 0,
-      });
-      return;
-    }
     await submitGuess(
       {
         roundId: round.roundId,

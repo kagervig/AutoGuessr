@@ -220,7 +220,9 @@ export default function StagingImagePanel() {
   function toggleImageSelection(id: string) {
     setError(null);
     if (!selectedIds.includes(id)) {
-      lastSelectedIdxRef.current = images.findIndex((i) => i.id === id);
+      const idx = images.findIndex((i) => i.id === id);
+      lastSelectedIdxRef.current = idx;
+      if (selectedIds.length === 0) setEditForm(formFromImage(images[idx]));
       setSelectedIds((prev) => [...prev, id]);
       return;
     }

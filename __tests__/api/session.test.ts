@@ -73,4 +73,12 @@ describe("GET /api/session", () => {
     const res = await GET(makeRequest({ gameId: GAME_ID }));
     expect((await res.json()).maxScore).toBe(1600);
   });
+
+  it.each(["sessionToken", "playerId"])("should not reveal the %s, since anyone with the link can read this", async (field) => {
+    vi.mocked(prisma.gameSession.findUnique).mockResolvedValue({
+      id: GAME_ID, mode: "easy", rounds: [], sessionToken: "secret", playerId: "player-1",
+    } as never);
+    const res = await GET(makeRequest({ gameId: GAME_ID }));
+    expect(await res.json()).not.toHaveProperty(field);
+  });
 });

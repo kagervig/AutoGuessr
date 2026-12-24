@@ -97,7 +97,7 @@ function DailyChallengeGame({ data, username }: { data: DailyChallengeData; user
 
           <CountdownBar
             key={currentIndex}
-            label="Speed bonus"
+            label="Time left"
             durationMs={TIME_LIMITS[GameMode.Daily]}
             startRef={roundStartRef}
             isRunning={roundState === "answering" && !isAnswerLocked}
@@ -176,7 +176,7 @@ function DailyChallengeGame({ data, username }: { data: DailyChallengeData; user
         )}
         {isLeaving && (
           <LeaveGameDialog
-            detail="Your answers so far are saved. You can come back and finish the remaining rounds."
+            detail="Your answers so far are saved. You can come back and finish the remaining rounds. The clock is still running."
             onStay={() => setIsLeaving(false)}
             onLeave={() => router.push("/")}
           />

@@ -314,7 +314,7 @@ export function maxGameScore(mode: GameMode, rounds: number): number {
     modelCorrect: true,
     yearDelta: 0,
     elapsedMs: 0,
-    timeLimitMs: TIME_LIMITS[mode],
+    timeLimitMs: TIME_LIMITS[mode] ?? TIME_LIMITS[GameMode.Standard],
     mode,
     panelsRevealed: 1,
   });
@@ -341,14 +341,14 @@ export function proLevelBonus(correctGuesses: number, incorrectGuesses: number):
 }
 
 /**
- * Time limits (in milliseconds) for a single round, keyed by game mode.
+ * Time limits (in milliseconds) for a single round, keyed by game mode. Null means no limit.
  */
-export const TIME_LIMITS: Record<GameMode, number> = {
+export const TIME_LIMITS = {
   [GameMode.Daily]: 30_000,
   [GameMode.Easy]: 30_000,
   [GameMode.Custom]: 30_000,
   [GameMode.Standard]: 30_000,
   [GameMode.Hardcore]: 30_000,
   [GameMode.TimeAttack]: 15_000,
-  [GameMode.Practice]: 30_000,
-};
+  [GameMode.Practice]: null,
+} satisfies Record<GameMode, number | null>;

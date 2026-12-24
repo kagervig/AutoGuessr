@@ -48,6 +48,13 @@ export async function GET(request: NextRequest) {
     imageUrl: imageUrl(r.image.filename, r.image.vehicleId),
   }));
 
-  return Response.json({ ...session, rounds, maxScore: maxGameScore(session.mode, session.rounds.length) });
+  return Response.json({
+    ...session,
+    rounds,
+    maxScore: maxGameScore(session.mode, session.rounds.length),
+    // Anyone with the results link can read this response.
+    sessionToken: undefined,
+    playerId: undefined,
+  });
 }
 

@@ -25,6 +25,8 @@ export function getMultiplierLabel(mode: GameMode): string {
   return mode === GameMode.Hardcore ? `${base}–${formatFactor(HARDCORE_MAX_MULTIPLIER)}` : base;
 }
 
-export function getTimeLimitSeconds(mode: GameMode): number {
-  return TIME_LIMITS[mode] / 1000;
+/** Null when rounds in this mode have no limit. */
+export function getTimeLimitSeconds(mode: GameMode): number | null {
+  const limitMs = TIME_LIMITS[mode];
+  return limitMs === null ? null : limitMs / 1000;
 }

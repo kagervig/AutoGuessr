@@ -6,9 +6,10 @@ vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     round: { findUnique: vi.fn() },
     guess: { create: vi.fn() },
-    imageStats: { findUnique: vi.fn(), upsert: vi.fn() },
   },
 }));
+
+vi.mock("@/app/lib/image-stats", () => ({ recordImageResult: vi.fn() }));
 
 vi.mock("next/server", async (importOriginal) => {
   const actual = await importOriginal<typeof import("next/server")>();
@@ -16,6 +17,7 @@ vi.mock("next/server", async (importOriginal) => {
 });
 
 const { prisma } = await import("@/app/lib/prisma");
+const { recordImageResult } = await import("@/app/lib/image-stats");
 
 const GAME_ID = "game-abc123";
 const ROUND_ID = "round-xyz";
@@ -95,8 +97,6 @@ describe("POST /api/guess", () => {
   it("should proceed past auth with a valid cookie", async () => {
     mockRound();
     vi.mocked(prisma.guess.create).mockResolvedValue({ id: "guess-1" } as never);
-    vi.mocked(prisma.imageStats.findUnique).mockResolvedValue(null);
-    vi.mocked(prisma.imageStats.upsert).mockResolvedValue({} as never);
 
     const res = await POST(
       makeRequest(
@@ -153,8 +153,14 @@ describe("POST /api/guess", () => {
   it("should remember a found Car of the Day for 180 days", async () => {
     mockRound({ session: { mode: "standard", sessionToken: TOKEN, featuredVehicleIdAtStart: "vehicle-1" } });
     vi.mocked(prisma.guess.create).mockResolvedValue({ id: "guess-1" } as never);
-    vi.mocked(prisma.imageStats.findUnique).mockResolvedValue(null);
     const res = await POST(makeRequest({ roundId: ROUND_ID, guessedVehicleId: "vehicle-1" }, `st_${GAME_ID}=${TOKEN}`));
     expect(res.headers.get("Set-Cookie")).toContain(`Max-Age=${180 * 24 * 60 * 60}`);
+  });
+
+  it("should count the result towards the image's difficulty", async () => {
+    mockRound();
+    vi.mocked(prisma.guess.create).mockResolvedValue({ id: "guess-1" } as never);
+    await POST(makeRequest({ roundId: ROUND_ID, guessedVehicleId: "vehicle-1" }, `st_${GAME_ID}=${TOKEN}`));
+    expect(recordImageResult).toHaveBeenCalledWith("img-1", true);
   });
 });

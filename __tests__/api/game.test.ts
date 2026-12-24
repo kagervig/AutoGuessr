@@ -18,6 +18,7 @@ vi.mock("@/app/lib/prisma", () => ({
     },
     round: {
       create: vi.fn(),
+      update: vi.fn(),
     },
     vehicle: {
       findMany: vi.fn(),
@@ -92,6 +93,12 @@ describe("GET /api/game", () => {
   it("should treat unreadable filters as no filters", async () => {
     const res = await GET(makeRequest({ mode: "custom", filter: "{oops" }));
     expect(res.status).toBe(200);
+  });
+
+  it("should keep an untimed Garage session open for a day", async () => {
+    vi.mocked(prisma.vehicle.findMany).mockResolvedValue([]);
+    const res = await GET(makeRequest({ mode: "practice" }));
+    expect(res.headers.get("Set-Cookie")).toContain(`Max-Age=${24 * 60 * 60};`);
   });
 
   it("should only query images where isActive is true", async () => {

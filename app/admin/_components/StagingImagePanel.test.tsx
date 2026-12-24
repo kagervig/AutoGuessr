@@ -64,6 +64,16 @@ async function editThenOpenSecondImage() {
   await userEvent.click(screen.getByText("Toyota Celica"));
 }
 
+describe("StagingImagePanel checkboxes", () => {
+  it("shows the ticked image's own details when nothing else is selected", async () => {
+    render(<StagingImagePanel />);
+    await userEvent.click(screen.getByText("Staging"));
+    await screen.findByText("Toyota Celica");
+    fireEvent.click(screen.getAllByRole("checkbox")[1]);
+    expect(screen.getByDisplayValue("Celica notes")).toBeInTheDocument();
+  });
+});
+
 describe("StagingImagePanel unsaved edits", () => {
   it("opens another image straight away when nothing was edited", async () => {
     await openFirstImage();

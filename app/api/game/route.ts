@@ -13,6 +13,10 @@ type Mode = Exclude<GameMode, typeof GameMode.Daily>;
 // The Daily Challenge has its own endpoints under /api/daily-challenge.
 const VALID_MODES = Object.values(GameMode).filter((mode): mode is Mode => mode !== GameMode.Daily);
 
+const TIMED_SESSION_SECONDS = 20 * 60;
+// Without a round limit, a game can outlast any short session.
+const UNTIMED_SESSION_SECONDS = 24 * 60 * 60;
+
 /**
  * Verifies a Cloudflare Turnstile token.
  * 
@@ -290,6 +294,7 @@ export async function GET(request: NextRequest) {
   }
 
   const isProduction = process.env.NODE_ENV === "production";
+  const sessionMaxAge = TIME_LIMITS[mode] === null ? UNTIMED_SESSION_SECONDS : TIMED_SESSION_SECONDS;
   const response = Response.json({
     gameId: session.id,
     rounds: roundData,
@@ -299,7 +304,7 @@ export async function GET(request: NextRequest) {
   });
   response.headers.set(
     "Set-Cookie",
-    `st_${session.id}=${sessionToken}; HttpOnly; SameSite=Strict; Max-Age=1200; Path=/${isProduction ? "; Secure" : ""}`,
+    `st_${session.id}=${sessionToken}; HttpOnly; SameSite=Strict; Max-Age=${sessionMaxAge}; Path=/${isProduction ? "; Secure" : ""}`,
   );
   return response;
 }

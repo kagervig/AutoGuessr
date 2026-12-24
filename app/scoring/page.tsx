@@ -16,13 +16,15 @@ const YEAR_ROWS = [
   { accuracy: "5+ off", points: "+0" },
 ];
 
-const MODE_ROWS = MODES.map(({ id, label }) => ({
-  id,
-  label,
-  multiplier: getMultiplierLabel(id),
-  // Daily rounds stay open; only the speed bonus runs out.
-  limit: id === GameMode.Daily ? "None" : `${getTimeLimitSeconds(id)}s`,
-}));
+const MODE_ROWS = MODES.map(({ id, label }) => {
+  const limitSeconds = getTimeLimitSeconds(id);
+  return {
+    id,
+    label,
+    multiplier: getMultiplierLabel(id),
+    limit: limitSeconds === null ? "None" : `${limitSeconds}s`,
+  };
+});
 
 interface SearchParams {
   mode?: string;

@@ -15,7 +15,7 @@ interface Params {
 
 interface Result {
   visiblePanels: boolean[];
-  timeLimitMs: number;
+  timeLimitMs: number | null;
   hasSubmittedRef: { current: boolean };
   roundStartRef: { current: number };
   currentRoundIdRef: { current: string };

@@ -187,13 +187,15 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
             visiblePanels={visiblePanels}
           />
 
-          <CountdownBar
-            key={currentIndex}
-            label="Time left"
-            durationMs={timeLimitMs}
-            startRef={roundStartRef}
-            isRunning={roundState === "answering" && !introVisible && !isSubmitting && !hasSubmitError}
-          />
+          {timeLimitMs !== null && (
+            <CountdownBar
+              key={currentIndex}
+              label="Time left"
+              durationMs={timeLimitMs}
+              startRef={roundStartRef}
+              isRunning={roundState === "answering" && !introVisible && !isSubmitting && !hasSubmitError}
+            />
+          )}
 
           {/* Answer area */}
           <AnswerSection
@@ -241,7 +243,7 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
         )}
         {isLeaving && (
           <LeaveGameDialog
-            detail="Your progress in this game will be lost. The clock is still running."
+            detail={`Your progress in this game will be lost.${timeLimitMs !== null ? " The clock is still running." : ""}`}
             onStay={() => setIsLeaving(false)}
             onLeave={() => router.push("/")}
           />

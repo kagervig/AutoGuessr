@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Tests for useDailyChallengeSession.
 import { renderHook, act, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { useDailyChallengeSession } from "./useDailyChallengeSession";
 import type { DailyChallengeData } from "./useDailyChallengeLoader";
 
@@ -208,5 +208,42 @@ describe("useDailyChallengeSession", () => {
     expect(body.sessionId).toBe("s-1");
     expect(body.roundIndex).toBe(0);
     expect(body.vehicleId).toBe("v-1");
+  });
+
+  describe("when the 30 seconds run out", () => {
+    const TIMED_OUT_RESPONSE = { ...GUESS_RESPONSE, correct: false, score: 0 };
+
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it("ends the round without an answer", async () => {
+      mockFetch(TIMED_OUT_RESPONSE);
+      makeHook();
+      await act(() => vi.advanceTimersByTimeAsync(30_000));
+      const body = JSON.parse(vi.mocked(global.fetch).mock.calls[0][1]!.body as string);
+      expect(body).toMatchObject({ sessionId: "s-1", roundIndex: 0, gaveUp: true });
+    });
+
+    it("shows the correct answer", async () => {
+      mockFetch(TIMED_OUT_RESPONSE);
+      const { result } = makeHook();
+      await act(() => vi.advanceTimersByTimeAsync(30_000));
+      expect(result.current.reveal?.correctLabel).toBe("Toyota Supra");
+    });
+
+    it("leaves the round open until then", async () => {
+      mockFetch(TIMED_OUT_RESPONSE);
+      makeHook();
+      await act(() => vi.advanceTimersByTimeAsync(29_000));
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    it("does nothing when the round was already answered", async () => {
+      mockFetch(GUESS_RESPONSE);
+      const { result } = makeHook();
+      await act(() => result.current.handleAnswer("v-1"));
+      await act(() => vi.advanceTimersByTimeAsync(30_000));
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
   });
 });

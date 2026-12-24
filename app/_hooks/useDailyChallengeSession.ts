@@ -1,6 +1,8 @@
 "use client";
 // Manages round state and guess submission for a daily challenge session.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { GameMode } from "@/app/lib/constants";
+import { TIME_LIMITS } from "@/app/lib/game";
 import type { DailyChallengeData, DailyChallengeRound } from "./useDailyChallengeLoader";
 
 export interface DailyChallengeReveal {
@@ -54,10 +56,6 @@ export function useDailyChallengeSession({ data, currentIndex, setCurrentIndex }
   const pendingGuessRef = useRef<PendingGuess | null>(null);
   const hasSubmittedRef = useRef(false);
   const roundStartRef = useRef<number>(0);
-
-  useEffect(() => {
-    roundStartRef.current = Date.now();
-  }, [currentIndex]);
 
   const round = data?.rounds[currentIndex] ?? null;
 
@@ -138,6 +136,14 @@ export function useDailyChallengeSession({ data, currentIndex, setCurrentIndex }
   async function handleGiveUp() {
     await submitOnce({ gaveUp: true });
   }
+
+  const handleTimeUp = useEffectEvent(() => submitOnce({ gaveUp: true }));
+
+  useEffect(() => {
+    roundStartRef.current = Date.now();
+    const timeout = setTimeout(() => handleTimeUp(), TIME_LIMITS[GameMode.Daily]);
+    return () => clearTimeout(timeout);
+  }, [currentIndex]);
 
   async function handleRetry() {
     if (pendingGuessRef.current && hasSubmitError) await sendGuess(pendingGuessRef.current);

@@ -250,8 +250,8 @@ describe("useGameSession", () => {
   });
 
   describe("handleHardSubmit", () => {
-    it("resolves the round with zero points without calling fetch when make and model are both empty", async () => {
-      global.fetch = vi.fn();
+    it("saves the round on the server when make and model are both empty", async () => {
+      mockFetchGuessSuccess();
       const refs = makeRefs();
       const { result } = renderHook(() =>
         useGameSession({ mode: "standard", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
@@ -261,10 +261,8 @@ describe("useGameSession", () => {
         await result.current.handleHardSubmit("", "", "");
       });
 
-      expect(global.fetch).not.toHaveBeenCalled();
-      expect(result.current.roundState).toBe("revealed");
-      expect(result.current.score).toBe(0);
-      expect(result.current.reveal?.isCorrect).toBe(false);
+      const body = JSON.parse(vi.mocked(global.fetch).mock.calls[0][1]!.body as string);
+      expect(body).toMatchObject({ rawInput: "", guessedMake: "", guessedModel: "" });
     });
 
     it("includes guessedYear as a number in the request body", async () => {
