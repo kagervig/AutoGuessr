@@ -1,5 +1,6 @@
 import type { Vehicle, CropMethod } from "../generated/prisma/client";
 import { GameMode, DAILY_DISCOVERY_BONUS } from "./constants";
+import { DEFAULT_TIME_LIMIT_MS, MODE_CONFIG, needsYear } from "./mode-config";
 
 /**
  * Calculates the Levenshtein distance between two strings using dynamic programming.
@@ -225,15 +226,6 @@ export function imageUrl(
   return `https://picsum.photos/seed/${vehicleId}/800/600`;
 }
 
-export const MODE_MULTIPLIERS: Record<GameMode, number> = {
-  [GameMode.Daily]: 1.7,
-  [GameMode.Easy]: 1.0,
-  [GameMode.Custom]: 1.0,
-  [GameMode.Standard]: 1.7,
-  [GameMode.TimeAttack]: 2.0,
-  [GameMode.Practice]: 0,
-  [GameMode.Hardcore]: 1.0,
-};
 export const HARDCORE_MAX_MULTIPLIER = 4.0;
 
 /**
@@ -275,15 +267,14 @@ export function scoreRound({
     ? (modelCorrect ? 400 : 0)
     : (makeCorrect && modelCorrect ? 400 : 0);
 
-  const yearBonusApplies = ([GameMode.Standard, GameMode.Hardcore, GameMode.TimeAttack] as GameMode[]).includes(mode);
   const yearBonus =
-    yearBonusApplies && yearDelta !== null
+    needsYear(mode) && yearDelta !== null
       ? Math.max(0, Math.round(200 * (1 - yearDelta / 5)))
       : null;
 
   // Time bonus only applies when at least the make is correct
   const timeBonus =
-    mode !== GameMode.Practice && makeCorrect
+    MODE_CONFIG[mode].hasSpeedPoints && makeCorrect
       ? Math.max(0, Math.round(100 * (1 - elapsedMs / timeLimitMs)))
       : 0;
 
@@ -293,7 +284,7 @@ export function scoreRound({
     const clamped = Math.max(1, Math.min(9, panelsRevealed));
     modeMultiplier = 1.0 + (HARDCORE_MAX_MULTIPLIER - 1.0) * (9 - clamped) / 8;
   } else {
-    modeMultiplier = MODE_MULTIPLIERS[mode] ?? 1.0;
+    modeMultiplier = MODE_CONFIG[mode].multiplier;
   }
 
   const base = makePoints + modelPoints + (yearBonus ?? 0) + timeBonus;
@@ -314,7 +305,7 @@ export function maxGameScore(mode: GameMode, rounds: number): number {
     modelCorrect: true,
     yearDelta: 0,
     elapsedMs: 0,
-    timeLimitMs: TIME_LIMITS[mode] ?? TIME_LIMITS[GameMode.Standard],
+    timeLimitMs: MODE_CONFIG[mode].timeLimitMs ?? DEFAULT_TIME_LIMIT_MS,
     mode,
     panelsRevealed: 1,
   });
@@ -339,16 +330,3 @@ export function proLevelBonus(correctGuesses: number, incorrectGuesses: number):
   if (incorrectRatio > 0.50) return 100;
   return 0;
 }
-
-/**
- * Time limits (in milliseconds) for a single round, keyed by game mode. Null means no limit.
- */
-export const TIME_LIMITS = {
-  [GameMode.Daily]: 30_000,
-  [GameMode.Easy]: 30_000,
-  [GameMode.Custom]: 30_000,
-  [GameMode.Standard]: 30_000,
-  [GameMode.Hardcore]: 30_000,
-  [GameMode.TimeAttack]: 15_000,
-  [GameMode.Practice]: null,
-} satisfies Record<GameMode, number | null>;

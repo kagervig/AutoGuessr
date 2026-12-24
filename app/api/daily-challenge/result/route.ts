@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
 
   const session = await prisma.dailyChallengeSession.findUnique({
     where: { id: sessionId },
-    select: { challengeId: true, totalScore: true, completedAt: true },
+    select: { challengeId: true, totalScore: true, timeRemainingMs: true, completedAt: true },
   });
 
   if (!session) {
@@ -22,6 +22,6 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Session is not finished" }, { status: 409 });
   }
 
-  const standing = await getDailyStanding(session.challengeId, session.totalScore);
+  const standing = await getDailyStanding(session.challengeId, session.totalScore, session.timeRemainingMs);
   return Response.json({ totalScore: session.totalScore, ...standing });
 }

@@ -51,7 +51,7 @@ const MODE_INTROS: Record<string, ModeIntroConfig> = {
       { icon: <Clock        className={ROW_ICON_CLASS} />, label: "Speed bonus",           value: "up to +100 pts" },
       { icon: <Star         className={ROW_ICON_CLASS} />, label: "Difficulty multiplier", value: getMultiplierLabel(GameMode.Daily) },
     ],
-    tip: `You get ${getTimeLimitSeconds(GameMode.Daily)} seconds per car, then the round ends.`,
+    tip: `You get ${getTimeLimitSeconds(GameMode.Daily)} seconds per car. Equal scores are ranked by time left.`,
   },
   [GameMode.Easy]: {
     icon: <ShieldCheck className="w-8 h-8 text-green-400" />,

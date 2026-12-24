@@ -416,6 +416,8 @@ model DailyChallengeSession {
   completedAt      DateTime?
   roundScores      Int[]
   totalScore       Int?
+  // breaks ties between equal scores
+  timeRemainingMs  Int            @default(0)
   challenge        DailyChallenge @relation(fields: [challengeId], references: [id])
   player           Player?        @relation(fields: [playerId], references: [id])
 

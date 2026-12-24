@@ -6,9 +6,7 @@ import { ChevronDown, ChevronUp, Flag } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/app/lib/utils";
 import type { RoundData, GuessData } from "./types";
-import { GameMode } from "@/app/lib/constants";
-
-const HARD_MODES: GameMode[] = [GameMode.Standard, GameMode.Hardcore, GameMode.TimeAttack];
+import { needsYear } from "@/app/lib/mode-config";
 
 function RoundRow({ round, mode, returnTo, showReportFlag }: { round: RoundData; mode: string; returnTo: string; showReportFlag: boolean }) {
   const v = round.image.vehicle;
@@ -41,7 +39,7 @@ function RoundRow({ round, mode, returnTo, showReportFlag }: { round: RoundData;
         <span className="text-xs border border-white/20 rounded px-1.5 py-0.5 font-mono uppercase text-muted-foreground">
           {v.countryOfOrigin}
         </span>
-        {HARD_MODES.includes(mode as GameMode) && (
+        {needsYear(mode) && (
           <span className="text-xs border border-white/20 rounded px-1.5 py-0.5 font-mono text-muted-foreground">
             {v.year}
           </span>

@@ -2,11 +2,12 @@
 import type { NextRequest } from "next/server";
 import type { Prisma } from "../../../app/generated/prisma/client";
 import { prisma } from "@/app/lib/prisma";
-import { shuffle, selectDistractors, vehicleLabel, imageUrl, TIME_LIMITS, proLevelBonus, type VehicleForDistractor } from "@/app/lib/game";
+import { shuffle, selectDistractors, vehicleLabel, imageUrl, proLevelBonus, type VehicleForDistractor } from "@/app/lib/game";
 import { ROUNDS_PER_GAME, GameMode } from "@/app/lib/constants";
 import { selectTieredImages } from "@/app/lib/image-selection";
 import { getOrCreateTodaysFeatured } from "@/app/lib/car-of-the-day";
 import { parseFilterConfig } from "@/app/lib/filter-config";
+import { MODE_CONFIG } from "@/app/lib/mode-config";
 
 type Mode = Exclude<GameMode, typeof GameMode.Daily>;
 
@@ -188,7 +189,7 @@ export async function GET(request: NextRequest) {
   });
 
   // Create rounds
-  const timeLimitMs = mode === GameMode.TimeAttack ? TIME_LIMITS[GameMode.TimeAttack] : null;
+  const { timeLimitMs } = MODE_CONFIG[mode];
 
   // Easy mode: pre-compute distractor choices before the transaction to avoid per-round updates
   let precomputedChoices: { vehicleId: string; label: string }[][] | undefined;
@@ -294,13 +295,13 @@ export async function GET(request: NextRequest) {
   }
 
   const isProduction = process.env.NODE_ENV === "production";
-  const sessionMaxAge = TIME_LIMITS[mode] === null ? UNTIMED_SESSION_SECONDS : TIMED_SESSION_SECONDS;
+  const sessionMaxAge = timeLimitMs === null ? UNTIMED_SESSION_SECONDS : TIMED_SESSION_SECONDS;
   const response = Response.json({
     gameId: session.id,
     rounds: roundData,
     ...(easyChoices ? { easyChoices } : {}),
     ...(makes ? { makes } : {}),
-    ...(mode === GameMode.TimeAttack ? { timeLimitMs: TIME_LIMITS[GameMode.TimeAttack] } : {}),
+    ...(timeLimitMs === null ? {} : { timeLimitMs }),
   });
   response.headers.set(
     "Set-Cookie",

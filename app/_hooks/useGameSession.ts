@@ -7,9 +7,8 @@ import type { RevealInfo, PointsBreakdown } from "@/app/_components/RoundResult"
 import { GameMode } from "@/app/lib/constants";
 import { parseFilterConfig } from "@/app/lib/filter-config";
 import { maxGameScore } from "@/app/lib/game";
+import { needsYear } from "@/app/lib/mode-config";
 import { useImageFeedback } from "./useImageFeedback";
-
-const HARD_MODES: GameMode[] = [GameMode.Standard, GameMode.Hardcore, GameMode.TimeAttack];
 
 // A single retry absorbs transient network blips (mobile handoff, Wi-Fi reconnect).
 async function fetchWithRetry(
@@ -152,7 +151,7 @@ export function useGameSession({
     const make = vehicle?.make ?? "";
     const model = vehicle?.model ?? "";
     const year = vehicle?.year ?? 0;
-    const correctLabel = HARD_MODES.includes(mode as GameMode)
+    const correctLabel = needsYear(mode)
       ? `${year} ${make} ${model}`.trim()
       : `${make} ${model}`.trim();
 

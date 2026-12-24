@@ -8,7 +8,8 @@ import { CountdownBar } from "@/app/components/ui/CountdownBar";
 import { ErrorScreen } from "@/app/components/ui/ErrorScreen";
 import { LoadingScreen } from "@/app/components/ui/LoadingScreen";
 import { GameMode } from "@/app/lib/constants";
-import { maxGameScore, TIME_LIMITS } from "@/app/lib/game";
+import { maxGameScore } from "@/app/lib/game";
+import { MODE_CONFIG } from "@/app/lib/mode-config";
 import { DailyCompletionScreen } from "./DailyCompletionScreen";
 import { DailySavedResult } from "./DailySavedResult";
 import { ChoiceGrid } from "./GameScreen/ChoiceGrid";
@@ -98,7 +99,7 @@ function DailyChallengeGame({ data, username }: { data: DailyChallengeData; user
           <CountdownBar
             key={currentIndex}
             label="Time left"
-            durationMs={TIME_LIMITS[GameMode.Daily]}
+            durationMs={MODE_CONFIG[GameMode.Daily].timeLimitMs}
             startRef={roundStartRef}
             isRunning={roundState === "answering" && !isAnswerLocked}
           />

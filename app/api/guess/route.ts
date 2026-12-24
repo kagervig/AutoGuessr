@@ -1,9 +1,10 @@
 import { after } from "next/server";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
-import { fuzzyMatch, scoreRound, TIME_LIMITS } from "@/app/lib/game";
+import { fuzzyMatch, scoreRound } from "@/app/lib/game";
 import { recordImageResult } from "@/app/lib/image-stats";
 import { GameMode } from "@/app/lib/constants";
+import { DEFAULT_TIME_LIMIT_MS, MODE_CONFIG } from "@/app/lib/mode-config";
 
 const COTD_HISTORY_DAYS = 180;
 const SECONDS_PER_DAY = 24 * 60 * 60;
@@ -127,7 +128,7 @@ export async function POST(request: NextRequest) {
     partialCredit = 0;
   }
 
-  const timeLimitMs = round.timeLimitMs ?? TIME_LIMITS[mode] ?? TIME_LIMITS.standard;
+  const timeLimitMs = round.timeLimitMs ?? MODE_CONFIG[mode].timeLimitMs ?? DEFAULT_TIME_LIMIT_MS;
 
   const isCorrect = makeMatch && modelMatch;
   const isDailyDiscovery =

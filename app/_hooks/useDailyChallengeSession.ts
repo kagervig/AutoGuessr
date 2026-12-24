@@ -2,7 +2,7 @@
 // Manages round state and guess submission for a daily challenge session.
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { GameMode } from "@/app/lib/constants";
-import { TIME_LIMITS } from "@/app/lib/game";
+import { MODE_CONFIG } from "@/app/lib/mode-config";
 import type { DailyChallengeData, DailyChallengeRound } from "./useDailyChallengeLoader";
 
 export interface DailyChallengeReveal {
@@ -141,7 +141,7 @@ export function useDailyChallengeSession({ data, currentIndex, setCurrentIndex }
 
   useEffect(() => {
     roundStartRef.current = Date.now();
-    const timeout = setTimeout(() => handleTimeUp(), TIME_LIMITS[GameMode.Daily]);
+    const timeout = setTimeout(() => handleTimeUp(), MODE_CONFIG[GameMode.Daily].timeLimitMs);
     return () => clearTimeout(timeout);
   }, [currentIndex]);
 

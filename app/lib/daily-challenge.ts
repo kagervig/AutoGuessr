@@ -153,16 +153,25 @@ export function toTopPercent(rank: number, totalPlayers: number): number {
   return Math.max(1, Math.ceil((rank / totalPlayers) * 100));
 }
 
-export async function getDailyStanding(challengeId: number, totalScore: number): Promise<DailyStanding> {
-  const [higherCount, totalPlayers] = await Promise.all([
+/** Equal scores are ranked by the time left across correct answers. */
+export async function getDailyStanding(
+  challengeId: number,
+  totalScore: number,
+  timeRemainingMs: number,
+): Promise<DailyStanding> {
+  const [betterCount, totalPlayers] = await Promise.all([
     prisma.dailyChallengeSession.count({
-      where: { challengeId, totalScore: { gt: totalScore }, completedAt: { not: null } },
+      where: {
+        challengeId,
+        completedAt: { not: null },
+        OR: [{ totalScore: { gt: totalScore } }, { totalScore, timeRemainingMs: { gt: timeRemainingMs } }],
+      },
     }),
     prisma.dailyChallengeSession.count({
       where: { challengeId, completedAt: { not: null } },
     }),
   ]);
 
-  const rank = higherCount + 1;
+  const rank = betterCount + 1;
   return { rank, totalPlayers, topPercent: toTopPercent(rank, totalPlayers) };
 }

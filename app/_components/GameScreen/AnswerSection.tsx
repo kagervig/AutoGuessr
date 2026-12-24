@@ -7,8 +7,8 @@ import { ChoiceGrid } from "./ChoiceGrid";
 import { GiveUpButton } from "./GiveUpButton";
 import { SubmitError } from "./SubmitError";
 import { GameMode } from "@/app/lib/constants";
+import { needsYear } from "@/app/lib/mode-config";
 
-const HARD_MODES: GameMode[] = [GameMode.Standard, GameMode.Hardcore, GameMode.TimeAttack];
 const CHOICE_MODES: GameMode[] = [GameMode.Easy, GameMode.Practice, GameMode.Custom];
 
 const PROMPT_LABELS: Record<GameMode, string> = {
@@ -89,7 +89,7 @@ export function AnswerSection({
             />
           )}
 
-          {HARD_MODES.includes(mode as GameMode) && (
+          {needsYear(mode) && (
             <StandardModeInput
               makes={makes}
               disabled={isLocked}

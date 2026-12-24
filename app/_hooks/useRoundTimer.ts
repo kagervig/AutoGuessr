@@ -1,7 +1,8 @@
 "use client";
 // Manages the per-round countdown timer, auto-submit timeout, and hardcore panel reveal interval.
 import { useEffect, useRef, useState } from "react";
-import { shuffle, TIME_LIMITS } from "@/app/lib/game";
+import { shuffle } from "@/app/lib/game";
+import { MODE_CONFIG } from "@/app/lib/mode-config";
 import type { GameData } from "./useGameLoader";
 import { GameMode } from "@/app/lib/constants";
 
@@ -36,7 +37,7 @@ export function useRoundTimer({
     Array(9).fill(true),
   );
 
-  const timeLimitMs = gameData?.timeLimitMs ?? TIME_LIMITS[mode as GameMode];
+  const timeLimitMs = gameData?.timeLimitMs ?? MODE_CONFIG[mode as GameMode].timeLimitMs;
 
   const autoSubmitRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const roundStartRef = useRef<number>(0);

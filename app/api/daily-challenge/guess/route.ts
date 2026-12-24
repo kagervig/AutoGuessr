@@ -8,7 +8,8 @@
 import { after } from "next/server";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
-import { scoreRound, TIME_LIMITS } from "@/app/lib/game";
+import { scoreRound } from "@/app/lib/game";
+import { MODE_CONFIG } from "@/app/lib/mode-config";
 import { recordImageResult } from "@/app/lib/image-stats";
 import { getDailyStanding } from "@/app/lib/daily-challenge";
 import {
@@ -54,6 +55,7 @@ export async function POST(request: NextRequest) {
       answerVehicleIds: true,
       roundBonuses: true,
       roundScores: true,
+      timeRemainingMs: true,
       challengeId: true,
       challenge: { select: { imageIds: true } },
     },
@@ -82,7 +84,7 @@ export async function POST(request: NextRequest) {
       bonusesEarned: savedCorrect ? getBonusesEarned(bonusFlags) : [],
       isFinal,
       ...(isFinal
-        ? { totalScore: savedTotal, ...(await getDailyStanding(session.challengeId, savedTotal)) }
+        ? { totalScore: savedTotal, ...(await getDailyStanding(session.challengeId, savedTotal, session.timeRemainingMs)) }
         : {}),
     });
   }
@@ -93,7 +95,7 @@ export async function POST(request: NextRequest) {
 
   // 2. Score the round
   const isCorrect = vehicleId === correctVehicleId;
-  const timeLimitMs = TIME_LIMITS[GameMode.Daily];
+  const timeLimitMs = MODE_CONFIG[GameMode.Daily].timeLimitMs;
 
   const scoring = scoreRound({
     makeCorrect: isCorrect,
@@ -111,10 +113,15 @@ export async function POST(request: NextRequest) {
   const updatedScores = [...session.roundScores, score];
   const totalScore = updatedScores.reduce((sum, s) => sum + s, 0);
 
+  // Only correct answers count, so rushing through wrong ones can't win a tie.
+  const roundTimeLeftMs = isCorrect ? timeLimitMs - Math.min(Math.max(timeTakenMs ?? timeLimitMs, 0), timeLimitMs) : 0;
+  const timeRemainingMs = session.timeRemainingMs + roundTimeLeftMs;
+
   await prisma.dailyChallengeSession.update({
     where: { id: sessionId },
     data: {
       roundScores: updatedScores,
+      timeRemainingMs,
       ...(isFinal ? { totalScore, completedAt: new Date() } : {}),
     },
   });
@@ -128,7 +135,7 @@ export async function POST(request: NextRequest) {
   }
 
   // 3B. Calculate final score and leaderboard position
-  const standing = await getDailyStanding(session.challengeId, totalScore);
+  const standing = await getDailyStanding(session.challengeId, totalScore, timeRemainingMs);
 
   return Response.json({
     correct: isCorrect,

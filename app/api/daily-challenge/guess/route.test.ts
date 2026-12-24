@@ -21,10 +21,7 @@ vi.mock("@/app/lib/prisma", () => ({
   },
 }));
 
-vi.mock("@/app/lib/game", () => ({
-  scoreRound: vi.fn(),
-  TIME_LIMITS: { daily: 30_000 },
-}));
+vi.mock("@/app/lib/game", () => ({ scoreRound: vi.fn() }));
 
 import { POST } from "./route";
 import { prisma } from "@/app/lib/prisma";
@@ -260,5 +257,25 @@ describe("POST /api/daily-challenge/guess", () => {
         }),
       })
     );
+  });
+
+  describe("time left, which breaks ties", () => {
+    async function getSavedTime(body: object) {
+      vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue({ ...SESSION, timeRemainingMs: 5_000 } as never);
+      await POST(makeRequest({ sessionId: "s-1", roundIndex: 0, ...body }));
+      return vi.mocked(prisma.dailyChallengeSession.update).mock.calls[0][0].data.timeRemainingMs;
+    }
+
+    it("adds the time left after a correct answer", async () => {
+      expect(await getSavedTime({ vehicleId: "v-1", timeTakenMs: 10_000 })).toBe(25_000);
+    });
+
+    it("adds nothing for a wrong answer, however fast", async () => {
+      expect(await getSavedTime({ vehicleId: "v-2", timeTakenMs: 1_000 })).toBe(5_000);
+    });
+
+    it("never adds more than a full round", async () => {
+      expect(await getSavedTime({ vehicleId: "v-1", timeTakenMs: -60_000 })).toBe(35_000);
+    });
   });
 });
