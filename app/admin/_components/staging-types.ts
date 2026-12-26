@@ -16,6 +16,7 @@ export type AdminPage =
   | "car-of-the-day"
   | "daily-challenge"
   | "feature-flags"
+  | "hardcore-reveals"
   | "reported";
 
 export type StagingStatus =

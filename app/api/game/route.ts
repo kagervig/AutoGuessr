@@ -9,6 +9,7 @@ import { getOrCreateTodaysFeatured } from "@/app/lib/car-of-the-day";
 import { YEARS_PER_DECADE, getPlausibleYears } from "@/app/lib/decades";
 import { parseFilterConfig } from "@/app/lib/filter-config";
 import { HIGHER_LOWER, MODE_CONFIG, TIME_ATTACK } from "@/app/lib/mode-config";
+import { pickReveals } from "@/app/lib/reveal-settings-server";
 import { selectPairs, type CarPair } from "@/app/lib/pair-selection";
 
 type Mode = Exclude<GameMode, typeof GameMode.Daily>;
@@ -250,6 +251,8 @@ export async function GET(request: NextRequest) {
   });
   const imageStatsMap = new Map(imageStatsList.map((s) => [s.imageId, s]));
 
+  const reveals = mode === GameMode.Hardcore ? await pickReveals(selected.length) : undefined;
+
   const hasFlatScore = mode === GameMode.HigherLower || mode === GameMode.TimeAttack;
   const rounds = await prisma.$transaction(
     selected.map((image, i) => {
@@ -264,6 +267,7 @@ export async function GET(request: NextRequest) {
           easyChoices: precomputedChoices ? precomputedChoices[i].map((c) => c.vehicleId) : [],
           timeLimitMs,
           proBonus: roundProBonus,
+          reveal: reveals && { ...reveals[i] },
         },
       });
     })
@@ -281,6 +285,7 @@ export async function GET(request: NextRequest) {
       imageId: shown[0].id,
       imageUrl: cars[0].imageUrl,
       ...(pairs ? { pair: cars } : {}),
+      ...(reveals ? { reveal: reveals[i] } : {}),
       ...(image.pointsBonus ? { pointsBonus: true } : {}),
     };
   });

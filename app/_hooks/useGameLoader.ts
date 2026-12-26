@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GameMode } from "@/app/lib/constants";
 import type { PairCar } from "@/app/_components/GameScreen/PairPicker";
+import type { Reveal } from "@/app/lib/reveal-types";
 import { cancelImageLoad, preloadRoundImage } from "@/app/lib/round-image";
 
 interface RoundData {
@@ -13,6 +14,8 @@ interface RoundData {
   imageUrl: string;
   /** Higher or Lower only: the two cars to compare, in display order. */
   pair?: PairCar[];
+  /** Hardcore only: how the photo is hidden. */
+  reveal?: Reveal;
 }
 
 interface Choice {

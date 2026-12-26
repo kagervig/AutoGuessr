@@ -1,19 +1,10 @@
-// Local-only page for comparing ways to hide the photo in Hardcore.
-import type { Metadata } from "next";
-import { connection } from "next/server";
-import { notFound } from "next/navigation";
+// Returns random active photos for previewing the Hardcore reveals.
 import { imageUrl } from "@/app/lib/game";
 import { prisma } from "@/app/lib/prisma";
-import { RevealLab } from "./_components/RevealLab";
 
 const PHOTO_COUNT = 100;
 
-export const metadata: Metadata = { title: "Reveal lab — Autoguessr" };
-
-export default async function RevealLabPage() {
-  if (process.env.NODE_ENV === "production") notFound();
-  await connection();
-
+export async function GET() {
   const chosen = await prisma.$queryRaw<{ id: string }[]>`
     SELECT id FROM "Image" WHERE "isActive" = true ORDER BY RANDOM() LIMIT ${PHOTO_COUNT}
   `;
@@ -29,5 +20,5 @@ export default async function RevealLabPage() {
     return [{ url: imageUrl(image.filename, image.vehicleId), name: `${year} ${make} ${model}` }];
   });
 
-  return <RevealLab photos={photos} />;
+  return Response.json({ photos });
 }

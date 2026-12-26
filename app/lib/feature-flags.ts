@@ -1,6 +1,7 @@
 // Feature flag registry — pure constants/types safe to import from client and server.
 // Server-side helpers (DB access) live in feature-flags-server.ts.
 import { GameMode } from "@/app/lib/constants";
+import { REVEAL_TYPES, type RevealTypeId } from "@/app/lib/reveal-types";
 
 export const FEATURE_FLAG_KEY = {
   ModeEasy: "mode_easy",
@@ -15,13 +16,18 @@ export const FEATURE_FLAG_KEY = {
   CarOfTheDay: "car_of_the_day",
   ImageReporting: "image_reporting",
 } as const;
-export type FeatureFlagKey = (typeof FEATURE_FLAG_KEY)[keyof typeof FEATURE_FLAG_KEY];
+type RevealFlagKey = `reveal_${RevealTypeId}`;
+export type FeatureFlagKey = (typeof FEATURE_FLAG_KEY)[keyof typeof FEATURE_FLAG_KEY] | RevealFlagKey;
+
+export function getRevealFlagKey(id: RevealTypeId): RevealFlagKey {
+  return `reveal_${id}`;
+}
 
 export interface FeatureFlagDefinition {
   key: FeatureFlagKey;
   label: string;
   description: string;
-  group: "Game Modes" | "Daily Features" | "Admin Tools";
+  group: "Game Modes" | "Hardcore Reveals" | "Daily Features" | "Admin Tools";
   /** Stays off until an admin turns it on. Other flags start on. */
   isOffByDefault?: true;
 }
@@ -35,6 +41,13 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   { key: FEATURE_FLAG_KEY.ModePractice,   label: "Garage",       description: "Practice mode with no leaderboard.",           group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.ModeHigherLower, label: "Higher or Lower", description: "Pick the older of two cars.", group: "Game Modes", isOffByDefault: true },
   { key: FEATURE_FLAG_KEY.ModeDecade, label: "Decade", description: "Standard rules with cars from one decade.", group: "Game Modes", isOffByDefault: true },
+  ...REVEAL_TYPES.map(({ id, label, description, isOffByDefault }): FeatureFlagDefinition => ({
+    key: getRevealFlagKey(id),
+    label,
+    description,
+    group: "Hardcore Reveals",
+    isOffByDefault,
+  })),
   { key: FEATURE_FLAG_KEY.DailyChallenge, label: "Daily Challenge", description: "One challenge every day.",                  group: "Daily Features" },
   { key: FEATURE_FLAG_KEY.CarOfTheDay,    label: "Car of the Day",  description: "Identify the featured car for a bonus.",     group: "Daily Features" },
   { key: FEATURE_FLAG_KEY.ImageReporting, label: "Image Reporting", description: "Enable users to report image problems.",     group: "Admin Tools" },

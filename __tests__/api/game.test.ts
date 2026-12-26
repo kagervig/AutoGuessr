@@ -23,6 +23,13 @@ vi.mock("@/app/lib/prisma", () => ({
     vehicle: {
       findMany: vi.fn(),
     },
+    featureFlag: {
+      findMany: vi.fn(),
+    },
+    revealSettings: {
+      findMany: vi.fn(),
+    },
+    $queryRaw: vi.fn(),
     $transaction: vi.fn(),
   },
 }));
@@ -182,6 +189,27 @@ describe("GET /api/game", () => {
       );
       vi.mocked(prisma.$transaction).mockResolvedValue(Array.from({ length: 60 }, (_, i) => ({ ...FAKE_ROUND, id: `round-${i}` })) as never);
       expect((await startGame()).rounds).toHaveLength(60);
+    });
+  });
+
+  describe("Hardcore", () => {
+    beforeEach(() => {
+      const rows = Array.from({ length: 10 }, (_, i) => ({ id: `img-${i}`, filename: "car.jpg", vehicleId: `v-${i}`, vId: `v-${i}`, make: "Toyota", model: `Model ${i}`, year: 1993 }));
+      vi.mocked(prisma.$queryRaw).mockResolvedValueOnce(rows).mockResolvedValueOnce([]);
+      vi.mocked(prisma.vehicle.findMany).mockResolvedValue([]);
+      vi.mocked(prisma.featureFlag.findMany).mockResolvedValue([]);
+      vi.mocked(prisma.revealSettings.findMany).mockResolvedValue([]);
+    });
+
+    it("should tell the player how each photo is hidden", async () => {
+      const data = await (await GET(makeRequest({ mode: "hardcore" }))).json();
+      expect(data.rounds.slice(0, 3).map((r: { reveal: { type: string } }) => r.reveal.type).sort()).toEqual(["pixels", "scrambled", "tiles"]);
+    });
+
+    it("should save with each round the reveal the player sees", async () => {
+      const data = await (await GET(makeRequest({ mode: "hardcore" }))).json();
+      const saved = vi.mocked(prisma.round.create).mock.calls.map(([{ data }]) => data.reveal);
+      expect(saved).toEqual(data.rounds.map((r: { reveal: object }) => r.reveal));
     });
   });
 });

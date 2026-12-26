@@ -2,9 +2,9 @@ import { after } from "next/server";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { fuzzyMatch, scoreRound, scoreStreakRound, scoreTimeAttackRound } from "@/app/lib/game";
-import { getRevealVariant } from "@/app/lib/hardcore-reveal";
 import { recordImageResult } from "@/app/lib/image-stats";
 import { GameMode } from "@/app/lib/constants";
+import type { Reveal } from "@/app/lib/reveal-types";
 import { DEFAULT_TIME_LIMIT_MS, MODE_CONFIG } from "@/app/lib/mode-config";
 
 const COTD_HISTORY_DAYS = 180;
@@ -154,7 +154,8 @@ export async function POST(request: NextRequest) {
     !!round.session.featuredVehicleIdAtStart &&
     round.image.vehicleId === round.session.featuredVehicleIdAtStart;
 
-  const { gameId, sequenceNumber } = round;
+  const { sequenceNumber } = round;
+  const reveal = round.reveal as unknown as Reveal | null;
   function getScoring() {
     if (isStreakGame) return scoreStreakRound(isCorrect, sequenceNumber);
     if (isTimeAttack) return scoreTimeAttackRound(isCorrect);
@@ -165,7 +166,7 @@ export async function POST(request: NextRequest) {
       elapsedMs: timeTakenMs ?? timeLimitMs,
       timeLimitMs,
       mode,
-      reveal: revealStep === undefined ? undefined : { variant: getRevealVariant(gameId, sequenceNumber), step: revealStep },
+      reveal: reveal && revealStep !== undefined ? { ...reveal, step: revealStep } : undefined,
       isDailyDiscovery,
     });
   }

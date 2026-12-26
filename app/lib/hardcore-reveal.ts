@@ -1,38 +1,21 @@
 // Works out what Hardcore shows at each step and how much it is worth.
-import { HARDCORE_REVEAL, HARDCORE_VARIANTS, TILE_RANKING, type RevealVariant } from "./mode-config";
-import { createSeededRandom } from "./seeded-random";
+import { HARDCORE_REVEAL, TILE_RANKING } from "./mode-config";
+import type { Reveal } from "./reveal-types";
 
 const MAX_DETAIL = 60;
 const CHANNELS = 4;
 
 /** How often the image changes, and how many looks it has from fully hidden to fully clear. */
-export function getRevealTiming(variant: RevealVariant): { stepSeconds: number; stepCount: number } {
-  if (variant === "tiles") {
-    const { start, every, total } = HARDCORE_VARIANTS.tiles;
-    return { stepSeconds: every, stepCount: total - start + 1 };
+export function getRevealTiming({ type, settings }: Reveal): { stepSeconds: number; stepCount: number } {
+  if (type === "tiles") {
+    return { stepSeconds: Number(settings.every), stepCount: Number(settings.total) - Number(settings.start) + 1 };
   }
-  const { stepSeconds, stepCount } = HARDCORE_VARIANTS[variant];
-  return { stepSeconds, stepCount: stepCount + 1 };
+  return { stepSeconds: Number(settings.stepSeconds), stepCount: Number(settings.stepCount) + 1 };
 }
 
-/**
- * Picks how a round hides its image. Every run of rounds uses each variant once, in a random order.
- *
- * It depends only on the game and round, so the browser and server agree without sending it.
- */
-export function getRevealVariant(gameId: string, sequenceNumber: number): RevealVariant {
-  const variants = Object.keys(HARDCORE_VARIANTS) as RevealVariant[];
-  const index = sequenceNumber - 1;
-  const random = createSeededRandom(`${gameId}:${Math.floor(index / variants.length)}`);
-  const order = variants
-    .map((variant) => ({ variant, position: random() }))
-    .sort((a, b) => a.position - b.position);
-  return order[index % variants.length].variant;
-}
-
-export function getRevealMultiplier(step: number, variant: RevealVariant): number {
+export function getRevealMultiplier(step: number, reveal: Reveal): number {
   const { maxMultiplier, minMultiplier } = HARDCORE_REVEAL;
-  const { stepCount } = getRevealTiming(variant);
+  const { stepCount } = getRevealTiming(reveal);
   const clamped = Math.max(1, Math.min(stepCount, step));
   return minMultiplier + ((maxMultiplier - minMultiplier) * (stepCount - clamped)) / (stepCount - 1);
 }

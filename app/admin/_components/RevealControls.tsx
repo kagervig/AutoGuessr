@@ -1,28 +1,27 @@
 "use client";
-// Sliders and choices for one effect's settings.
-import type { Settings } from "@/app/lib/reveal-effects";
-import type { Effect } from "../_lib/effects";
+// Sliders and choices for one reveal's settings.
+import type { RevealType, Settings } from "@/app/lib/reveal-types";
 
 interface Props {
-  effect: Effect;
+  type: RevealType;
   settings: Settings;
   onChange: (key: string, value: number | string) => void;
 }
 
-export function EffectControls({ effect, settings, onChange }: Props) {
+export function RevealControls({ type, settings, onChange }: Props) {
   return (
     <div className="space-y-4">
-      {effect.controls.map((control) => (
-        <label key={control.key} className="block text-sm">
+      {type.controls.map((control) => (
+        <label key={control.key} className="block text-sm text-gray-600">
           <span className="flex justify-between gap-2">
             {control.label}
-            {"min" in control && <span className="font-mono text-white">{settings[control.key]}</span>}
+            {"min" in control && <span className="font-mono text-gray-900">{settings[control.key]}</span>}
           </span>
           {"options" in control ? (
             <select
               value={settings[control.key]}
               onChange={(e) => onChange(control.key, e.target.value)}
-              className="mt-1 w-full rounded-lg border border-white/10 bg-card px-3 py-2 text-white"
+              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
             >
               {Object.entries(control.options).map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
@@ -36,7 +35,7 @@ export function EffectControls({ effect, settings, onChange }: Props) {
               step={control.step ?? 1}
               value={settings[control.key]}
               onChange={(e) => onChange(control.key, Number(e.target.value))}
-              className="mt-1 w-full accent-primary"
+              className="mt-1 w-full accent-gray-900"
             />
           )}
         </label>

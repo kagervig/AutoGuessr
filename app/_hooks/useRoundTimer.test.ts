@@ -2,8 +2,7 @@
 // Tests for useRoundTimer.
 import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { getRevealVariant } from "@/app/lib/hardcore-reveal";
-import type { RevealVariant } from "@/app/lib/mode-config";
+import { getRevealType, type RevealTypeId } from "@/app/lib/reveal-types";
 import { useRoundTimer } from "./useRoundTimer";
 import type { GameData } from "./useGameLoader";
 
@@ -94,14 +93,10 @@ describe("useRoundTimer", () => {
   });
 
   describe("Hardcore reveal", () => {
-    /** Finds a game whose first round uses the given variant. */
-    function getGameId(variant: RevealVariant): string {
-      const gameIds = Array.from({ length: 50 }, (_, i) => `game-${i}`);
-      return gameIds.find((id) => getRevealVariant(id, 1) === variant)!;
-    }
-
-    function renderHardcore(variant: RevealVariant = "pixels") {
-      const props = { mode: "hardcore", gameData: { ...GAME_DATA, gameId: getGameId(variant), timeLimitMs: 45_000 }, introVisible: false, onTimeout: { current: vi.fn() } };
+    function renderHardcore(type: RevealTypeId = "pixels") {
+      const reveal = { type, settings: getRevealType(type).defaults };
+      const rounds = GAME_DATA.rounds.map((round) => ({ ...round, reveal }));
+      const props = { mode: "hardcore", gameData: { ...GAME_DATA, rounds, timeLimitMs: 45_000 }, introVisible: false, onTimeout: { current: vi.fn() } };
       return renderHook(({ currentIndex }) => useRoundTimer({ ...props, currentIndex }), { initialProps: { currentIndex: 0 } });
     }
 
@@ -112,8 +107,8 @@ describe("useRoundTimer", () => {
       ["pixels", 2_000, 2],
       ["pixels", 30_000, 11],
       ["scrambled", 20_000, 11],
-    ] as const)("%s after %i ms is at step %i", (variant, elapsedMs, step) => {
-      const { result } = renderHardcore(variant);
+    ] as const)("%s after %i ms is at step %i", (type, elapsedMs, step) => {
+      const { result } = renderHardcore(type);
       act(() => { vi.advanceTimersByTime(elapsedMs); });
       expect(result.current.revealStep).toBe(step);
     });

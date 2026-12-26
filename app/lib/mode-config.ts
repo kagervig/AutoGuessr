@@ -121,15 +121,6 @@ export const HARDCORE_REVEAL = {
   minMultiplier: 1.0,
 };
 
-/** The ways Hardcore hides an image. Each takes settings copied from the reveal lab. */
-export const HARDCORE_VARIANTS = {
-  tiles: { start: 3, every: 4, total: 14, order: "car", cover: "black" },
-  pixels: { startBlocks: 45, endBlocks: 120, shape: "squares", stepSeconds: 2, stepCount: 10, motion: "steps" },
-  scrambled: { across: 5, stepSeconds: 2, stepCount: 10, motion: "steps" },
-};
-
-export type RevealVariant = keyof typeof HARDCORE_VARIANTS;
-
 /** Decides which tiles are likely to show the car. */
 export const TILE_RANKING = {
   /** Tiles whose brightness varies less than this (0-127) are plain floor, wall or sky. */

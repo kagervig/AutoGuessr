@@ -251,6 +251,8 @@ model Round {
   easyChoices    String[]
   proBonus       Int         @default(0)
   timeLimitMs    Int?
+  // Hardcore only: how the photo is hidden, as { type, settings }.
+  reveal         Json?
   presentedAt    DateTime    @default(now())
   session        GameSession @relation(fields: [gameId], references: [id])
   image          Image       @relation(fields: [imageId], references: [id])
@@ -280,6 +282,13 @@ model Guess {
   pointsEarned         Int
   round                Round    @relation(fields: [roundId], references: [id])
   guessedVehicle       Vehicle? @relation(fields: [guessedVehicleId], references: [id])
+}
+
+// Settings an admin has changed for one way of hiding photos in Hardcore.
+model RevealSettings {
+  type      String   @id
+  settings  Json
+  updatedAt DateTime @updatedAt
 }
 
 model FeatureFlag {

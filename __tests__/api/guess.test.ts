@@ -227,10 +227,11 @@ describe("POST /api/guess", () => {
   });
 
   it("should score Hardcore by how far the image had cleared", async () => {
-    mockRound({ sequenceNumber: 1, session: { mode: "hardcore", sessionToken: TOKEN } });
+    const reveal = { type: "pixels", settings: { stepSeconds: 2, stepCount: 10 } };
+    mockRound({ reveal, session: { mode: "hardcore", sessionToken: TOKEN } });
     vi.mocked(prisma.guess.create).mockResolvedValue({ id: "guess-1" } as never);
-    const body = { roundId: ROUND_ID, guessedMake: "Toyota", guessedModel: "Supra", revealStep: 1 };
+    const body = { roundId: ROUND_ID, guessedMake: "Toyota", guessedModel: "Supra", revealStep: 6 };
     const res = await POST(makeRequest(body, `st_${GAME_ID}=${TOKEN}`));
-    expect((await res.json()).modeMultiplier).toBe(4);
+    expect((await res.json()).modeMultiplier).toBe(2.5);
   });
 });

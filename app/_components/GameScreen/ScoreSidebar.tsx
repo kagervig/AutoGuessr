@@ -7,7 +7,7 @@ const MODE_DESCRIPTIONS: Record<string, string> = {
   easy: "Pick the right car from 4 choices.",
   custom: "Type make and model. Filtered to your chosen collection.",
   standard: "Type make, model, and year.",
-  hardcore: "Same as Standard, but each image starts tiled, pixelated or scrambled, then clears.",
+  hardcore: "Same as Standard, but each image starts hidden, then clears.",
   time_attack: "One point per correct answer. Wrong answers cost nothing but time.",
   daily: "Pick the right car from 4 choices. One attempt per day.",
   higher_lower: "Pick the older car. One miss ends the game.",

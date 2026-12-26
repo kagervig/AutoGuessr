@@ -21,6 +21,8 @@ import {
 //  - "kitten" → "sitting" = 3
 // ---------------------------------------------------------------------------
 
+const PIXELS = { type: "pixels", settings: { stepSeconds: 2, stepCount: 10 } } as const;
+
 describe("levenshtein", () => {
   it("should return 0 for identical strings", () => {
     expect(levenshtein("ford", "ford")).toBe(0);
@@ -429,7 +431,7 @@ describe("scoreRound", () => {
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        reveal: { variant: "pixels", step: 1 },
+        reveal: { ...PIXELS, step: 1 },
       });
       expect(result.modeMultiplier).toBeCloseTo(4.0, 5);
     });
@@ -441,7 +443,7 @@ describe("scoreRound", () => {
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        reveal: { variant: "pixels", step: 11 },
+        reveal: { ...PIXELS, step: 11 },
       });
       expect(result.modeMultiplier).toBeCloseTo(1.0, 5);
     });
@@ -453,7 +455,7 @@ describe("scoreRound", () => {
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        reveal: { variant: "pixels", step: 0 },
+        reveal: { ...PIXELS, step: 0 },
       });
       expect(result.modeMultiplier).toBeCloseTo(4.0, 5);
     });
@@ -465,7 +467,7 @@ describe("scoreRound", () => {
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        reveal: { variant: "pixels", step: 12 },
+        reveal: { ...PIXELS, step: 12 },
       });
       expect(result.modeMultiplier).toBeCloseTo(1.0, 5);
     });

@@ -1,51 +1,44 @@
 "use client";
-// Hardcore cover that hides the image in one of several ways and clears it step by step.
+// Hardcore cover that hides the image and clears it step by step.
 import { useEffect, useRef, useState } from "react";
 import { getRevealTiming } from "@/app/lib/hardcore-reveal";
-import { HARDCORE_VARIANTS, type RevealVariant } from "@/app/lib/mode-config";
-import { createPhotoCanvas, drawPixels, drawScrambled, drawTiles, type Frame } from "@/app/lib/reveal-effects";
+import { createPhotoCanvas, drawReveal } from "@/app/lib/reveal-effects";
+import type { Reveal } from "@/app/lib/reveal-types";
 import { createSeededRandom } from "@/app/lib/seeded-random";
 
 const CANVAS_WIDTH = 960;
-
-const DRAWERS: Record<RevealVariant, (frame: Frame) => void> = {
-  tiles: drawTiles,
-  pixels: drawPixels,
-  scrambled: drawScrambled,
-};
+const REDRAW_MS = 100;
 
 interface Props {
   image: HTMLImageElement;
-  variant: RevealVariant;
+  reveal: Reveal;
   step: number;
 }
 
-export function RevealCanvas({ image, variant, step }: Props) {
+export function RevealCanvas({ image, reveal, step }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [photo] = useState(() => createPhotoCanvas(image, CANVAS_WIDTH));
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d");
-    if (!canvas || !context) return;
-    // Setting the size also clears the canvas and resets its drawing state.
-    canvas.width = photo.width;
-    canvas.height = photo.height;
-    DRAWERS[variant]({
-      context,
-      photo,
-      seconds: (step - 1) * getRevealTiming(variant).stepSeconds,
-      settings: HARDCORE_VARIANTS[variant],
-      seed: Math.floor(createSeededRandom(image.src)() * 2 ** 31),
-    });
-  }, [image, photo, variant, step]);
+    if (!canvas) return;
+    const { stepSeconds } = getRevealTiming(reveal);
+    const seed = Math.floor(createSeededRandom(image.src)() * 2 ** 31);
+    const startedAt = Date.now();
+    const draw = () => {
+      const secondsIntoStep = Math.min((Date.now() - startedAt) / 1000, stepSeconds);
+      drawReveal(canvas, photo, reveal, (step - 1) * stepSeconds + secondsIntoStep, seed);
+    };
+    draw();
+    const movesBetweenSteps = reveal.settings.motion === "smooth" || reveal.settings.path === "wanders";
+    if (!movesBetweenSteps) return;
+    const timer = setInterval(draw, REDRAW_MS);
+    return () => clearInterval(timer);
+  }, [image, photo, reveal, step]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      data-testid="reveal"
-      data-variant={variant}
-      className="absolute inset-0 w-full h-full bg-black pointer-events-none"
-    />
+    <div className="absolute inset-0 bg-black pointer-events-none" style={{ containerType: "inline-size" }}>
+      <canvas ref={canvasRef} data-testid="reveal" data-type={reveal.type} className="w-full h-full" />
+    </div>
   );
 }

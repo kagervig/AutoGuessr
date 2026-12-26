@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import { GameMode } from "@/app/lib/constants";
-import { getRevealVariant } from "@/app/lib/hardcore-reveal";
 import { getModeLabel } from "@/app/lib/modes";
 import {
   ScoringIntro,
@@ -181,7 +180,8 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
               imageUrl={round.imageUrl}
               currentIndex={currentIndex}
               roundState={roundState}
-              reveal={mode === GameMode.Hardcore ? { variant: getRevealVariant(gameData.gameId, round.sequenceNumber), step: revealStep } : undefined}
+              reveal={round.reveal}
+              revealStep={revealStep}
             />
           )}
 

@@ -2,6 +2,7 @@
 // Tests for the RoundImage card: image rendering, round label, and hardcore reveal.
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
+import { REVEAL_TYPES, getRevealType } from "@/app/lib/reveal-types";
 import { RoundImage } from "./RoundImage";
 
 vi.mock("framer-motion", () => ({
@@ -10,6 +11,8 @@ vi.mock("framer-motion", () => ({
     div: ({ children, ...rest }: React.HTMLAttributes<HTMLDivElement>) => <div {...rest}>{children}</div>,
   },
 }));
+
+const TILES = { type: "tiles", settings: getRevealType("tiles").defaults } as const;
 
 const baseProps = {
   imageUrl: "https://example.com/car.jpg",
@@ -32,12 +35,12 @@ describe("RoundImage", () => {
     });
 
     it("shows Hardcore label when there is a reveal", () => {
-      render(<RoundImage {...baseProps} reveal={{ variant: "tiles", step: 1 }} />);
+      render(<RoundImage {...baseProps} reveal={TILES} />);
       expect(screen.getByText("Hardcore")).toBeInTheDocument();
     });
 
     it("does not show a round number when there is a reveal", () => {
-      render(<RoundImage {...baseProps} reveal={{ variant: "tiles", step: 1 }} currentIndex={1} />);
+      render(<RoundImage {...baseProps} reveal={TILES} currentIndex={1} />);
       expect(screen.queryByText("Round 2")).not.toBeInTheDocument();
     });
   });
@@ -52,17 +55,17 @@ describe("RoundImage", () => {
     }
 
     it("hides the image until it has loaded", () => {
-      render(<RoundImage {...baseProps} reveal={{ variant: "tiles", step: 1 }} />);
+      render(<RoundImage {...baseProps} reveal={TILES} />);
       expect(screen.getByTestId("reveal-pending")).toBeInTheDocument();
     });
 
-    it.each(["tiles", "pixels", "scrambled"] as const)("covers the image with %s", async (variant) => {
-      await renderLoaded({ variant, step: 1 });
+    it.each(REVEAL_TYPES.map(({ id }) => id))("covers the image with %s", async (type) => {
+      await renderLoaded({ type, settings: getRevealType(type).defaults });
       expect(screen.getByTestId("reveal")).toBeInTheDocument();
     });
 
     it("uncovers the image once the round is over", async () => {
-      await renderLoaded({ variant: "tiles", step: 1 }, "revealed");
+      await renderLoaded(TILES, "revealed");
       expect(screen.queryByTestId("reveal")).not.toBeInTheDocument();
     });
   });

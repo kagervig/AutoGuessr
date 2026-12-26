@@ -1,8 +1,9 @@
 // Tests for the Hardcore reveal rules.
 import { describe, expect, it, vi } from "vitest";
-import { drawCover, getRevealMultiplier, getRevealTiming, getRevealVariant, rankRegions } from "./hardcore-reveal";
+import { drawCover, getRevealMultiplier, getRevealTiming, rankRegions } from "./hardcore-reveal";
 import { MODE_CONFIG } from "./mode-config";
 import { layoutTiles } from "./reveal-timing";
+import { REVEAL_TYPES, getRevealType, type Reveal, type RevealTypeId } from "./reveal-types";
 
 const TILE_SIZE = 4;
 const columns = 4;
@@ -27,6 +28,10 @@ function rankTiles(pixels: Uint8ClampedArray | null, tileSize: number): number[]
   return rankRegions(pixels, columns * tileSize, rows * tileSize, layoutTiles(columns * rows));
 }
 
+function getDefaultReveal(type: RevealTypeId): Reveal {
+  return { type, settings: getRevealType(type).defaults };
+}
+
 describe("getRevealMultiplier", () => {
   it.each([
     ["tiles", 1, 4],
@@ -37,34 +42,15 @@ describe("getRevealMultiplier", () => {
     ["scrambled", 11, 1],
     ["scrambled", 0, 4],
     ["scrambled", 99, 1],
-  ] as const)("for %s at step %i is ×%d", (variant, step, expected) => {
-    expect(getRevealMultiplier(step, variant)).toBeCloseTo(expected);
+  ] as const)("for %s at step %i is ×%d", (type, step, expected) => {
+    expect(getRevealMultiplier(step, getDefaultReveal(type))).toBeCloseTo(expected);
   });
 });
 
 describe("getRevealTiming", () => {
-  it.each(["tiles", "pixels", "scrambled"] as const)("clears %s before the round ends", (variant) => {
-    const { stepSeconds, stepCount } = getRevealTiming(variant);
+  it.each(REVEAL_TYPES.map(({ id }) => id))("clears %s before the round ends by default", (type) => {
+    const { stepSeconds, stepCount } = getRevealTiming(getDefaultReveal(type));
     expect(stepSeconds * (stepCount - 1) * 1000).toBeLessThan(MODE_CONFIG.hardcore.timeLimitMs);
-  });
-});
-
-describe("getRevealVariant", () => {
-  function getVariants(gameId: string) {
-    return [1, 2, 3, 4, 5, 6].map((round) => getRevealVariant(gameId, round));
-  }
-
-  it.each([0, 3])("uses all three in the three rounds after round %i", (start) => {
-    expect(getVariants("game-1").slice(start, start + 3).sort()).toEqual(["pixels", "scrambled", "tiles"]);
-  });
-
-  it("gives the same answer every time", () => {
-    expect(getVariants("game-1")).toEqual(getVariants("game-1"));
-  });
-
-  it("changes the order between games", () => {
-    const orders = new Set(Array.from({ length: 10 }, (_, i) => getVariants(`game-${i}`).join()));
-    expect(orders.size).toBeGreaterThan(1);
   });
 });
 

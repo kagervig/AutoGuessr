@@ -1,7 +1,7 @@
 "use client";
 // Manages the per-round countdown timer, auto-submit timeout, and Hardcore reveal steps.
 import { useEffect, useRef, useState } from "react";
-import { getRevealTiming, getRevealVariant } from "@/app/lib/hardcore-reveal";
+import { getRevealTiming } from "@/app/lib/hardcore-reveal";
 import { MODE_CONFIG } from "@/app/lib/mode-config";
 import type { GameData } from "./useGameLoader";
 import { GameMode } from "@/app/lib/constants";
@@ -65,9 +65,9 @@ export function useRoundTimer({
       }
     }
 
-    if (mode === GameMode.Hardcore && gameData) {
-      const { sequenceNumber } = gameData.rounds[currentIndex];
-      const { stepSeconds, stepCount } = getRevealTiming(getRevealVariant(gameData.gameId, sequenceNumber));
+    const reveal = gameData?.rounds[currentIndex].reveal;
+    if (reveal) {
+      const { stepSeconds, stepCount } = getRevealTiming(reveal);
       revealStepRef.current = 1;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- the reveal restarts with the round's clock
       setRevealStep(1);

@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import Image from "next/image";
-import type { RevealVariant } from "@/app/lib/mode-config";
+import type { Reveal } from "@/app/lib/reveal-types";
 import { ROUND_IMAGE_SIZES, roundImageLoader } from "@/app/lib/round-image";
 import { RevealCanvas } from "./RevealCanvas";
 
@@ -12,10 +12,11 @@ interface Props {
   currentIndex: number;
   roundState: "answering" | "revealed";
   /** Set in Hardcore, where the image starts covered. */
-  reveal?: { variant: RevealVariant; step: number };
+  reveal?: Reveal;
+  revealStep?: number;
 }
 
-export function RoundImage({ imageUrl, currentIndex, roundState, reveal }: Props) {
+export function RoundImage({ imageUrl, currentIndex, roundState, reveal, revealStep = 1 }: Props) {
   const [prevImageUrl, setPrevImageUrl] = useState(imageUrl);
   const [hasError, setHasError] = useState(false);
   const [loadedImage, setLoadedImage] = useState<HTMLImageElement | null>(null);
@@ -56,7 +57,7 @@ export function RoundImage({ imageUrl, currentIndex, roundState, reveal }: Props
 
         {reveal && roundState === "answering" && !hasError && (
           loadedImage
-            ? <RevealCanvas image={loadedImage} variant={reveal.variant} step={reveal.step} />
+            ? <RevealCanvas image={loadedImage} reveal={reveal} step={revealStep} />
             : <div data-testid="reveal-pending" className="absolute inset-0 bg-black" />
         )}
 

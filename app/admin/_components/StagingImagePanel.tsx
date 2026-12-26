@@ -22,6 +22,7 @@ import CropReviewPanel from "./CropReviewPanel";
 import CarOfTheDayPanel from "./CarOfTheDayPanel";
 import DailyChallengePanel from "./DailyChallengePanel";
 import FeatureFlagsPanel from "./FeatureFlagsPanel";
+import HardcoreRevealsPanel from "./HardcoreRevealsPanel";
 import Pagination from "./Pagination";
 import { useStagingAutocomplete } from "./useStagingAutocomplete";
 import { useUnsavedGuard } from "./useUnsavedGuard";
@@ -517,6 +518,7 @@ export default function StagingImagePanel() {
                 ["car-of-the-day", "Car of the Day"],
                 ["daily-challenge", "Daily Challenge"],
                 ["feature-flags", "Feature Flags"],
+                ["hardcore-reveals", "Hardcore Reveals"],
               ] as [AdminPage, string][]
             ).map(([page, label]) => (
               <button
@@ -561,6 +563,7 @@ export default function StagingImagePanel() {
       {activePage === "car-of-the-day" && <CarOfTheDayPanel />}
       {activePage === "daily-challenge" && <DailyChallengePanel />}
       {activePage === "feature-flags" && <FeatureFlagsPanel />}
+      {activePage === "hardcore-reveals" && <HardcoreRevealsPanel />}
 
       {activePage === "staging" && (
         <>

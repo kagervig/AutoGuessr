@@ -16,6 +16,8 @@ import {
 // levenshtein
 // ---------------------------------------------------------------------------
 
+const PIXELS = { type: "pixels", settings: { stepSeconds: 2, stepCount: 10 } } as const;
+
 describe("levenshtein", () => {
   it("should return 0 for identical strings", () => {
     expect(levenshtein("supra", "supra")).toBe(0);
@@ -302,7 +304,7 @@ describe("scoreRound", () => {
     });
 
     it("should apply year bonus in hardcore mode", () => {
-      const { yearBonus } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, yearDelta: 0, reveal: { variant: "pixels", step: 5 } });
+      const { yearBonus } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, yearDelta: 0, reveal: { ...PIXELS, step: 5 } });
       expect(yearBonus).toBe(200);
     });
   });
@@ -346,18 +348,18 @@ describe("scoreRound", () => {
     });
 
     it("should use 4.0 for hardcore at the first reveal step", () => {
-      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, reveal: { variant: "pixels", step: 1 } });
+      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, reveal: { ...PIXELS, step: 1 } });
       expect(modeMultiplier).toBe(4.0);
     });
 
     it("should use 1.0 for hardcore once the image is clear", () => {
-      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, reveal: { variant: "pixels", step: 11 } });
+      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, reveal: { ...PIXELS, step: 11 } });
       expect(modeMultiplier).toBe(1.0);
     });
 
     it("should clamp hardcore multiplier for out-of-range reveal steps", () => {
-      const { modeMultiplier: low } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, reveal: { variant: "pixels", step: 0 } });
-      const { modeMultiplier: high } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, reveal: { variant: "pixels", step: 119 } });
+      const { modeMultiplier: low } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, reveal: { ...PIXELS, step: 0 } });
+      const { modeMultiplier: high } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, reveal: { ...PIXELS, step: 119 } });
       expect(low).toBe(4.0);
       expect(high).toBe(1.0);
     });

@@ -64,7 +64,7 @@ describe("ScoreSidebar", () => {
 
     it("shows the description for hardcore mode", () => {
       render(<ScoreSidebar {...baseProps} mode="hardcore" />);
-      expect(screen.getByText("Same as Standard, but each image starts tiled, pixelated or scrambled, then clears.")).toBeInTheDocument();
+      expect(screen.getByText("Same as Standard, but each image starts hidden, then clears.")).toBeInTheDocument();
     });
 
     it("shows empty description for an unrecognised mode", () => {
