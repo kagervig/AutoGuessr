@@ -1,10 +1,9 @@
 "use client";
 // Hardcore cover made of black tiles, which open from the most interesting part of the image outwards.
 import { useState } from "react";
-import { getCoverCrop, rankTiles } from "@/app/lib/hardcore-reveal";
+import { drawCover, rankTiles } from "@/app/lib/hardcore-reveal";
 import { TILE_REVEAL } from "@/app/lib/mode-config";
 
-const IMAGE_RATIO = 16 / 9;
 const SAMPLE_SIZE = 16;
 
 interface Props {
@@ -18,9 +17,8 @@ function readPixels(image: HTMLImageElement): Uint8ClampedArray | null {
   canvas.height = TILE_REVEAL.rows * SAMPLE_SIZE;
   const context = canvas.getContext("2d");
   if (!context) return null;
-  const crop = getCoverCrop(image.naturalWidth, image.naturalHeight, IMAGE_RATIO);
   try {
-    context.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height);
+    drawCover(context, image);
     return context.getImageData(0, 0, canvas.width, canvas.height).data;
   } catch {
     // The browser blocks pixel reads from hosts that don't allow them; tiles then open from the centre.

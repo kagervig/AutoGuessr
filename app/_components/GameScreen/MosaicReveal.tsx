@@ -1,7 +1,7 @@
 "use client";
 // Hardcore cover that shows the image as large blocks, which get finer at each step.
 import { useEffect, useRef } from "react";
-import { getCoverCrop } from "@/app/lib/hardcore-reveal";
+import { drawCover } from "@/app/lib/hardcore-reveal";
 import { MOSAIC_COLUMNS } from "@/app/lib/mode-config";
 
 const IMAGE_RATIO = 16 / 9;
@@ -23,9 +23,8 @@ export function MosaicReveal({ image, step }: Props) {
     canvas.height = Math.round(columns / IMAGE_RATIO);
     const context = canvas.getContext("2d");
     if (!context) return;
-    const crop = getCoverCrop(image.naturalWidth, image.naturalHeight, IMAGE_RATIO);
     context.imageSmoothingQuality = "high";
-    context.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height);
+    drawCover(context, image);
   }, [image, columns]);
 
   if (!columns) return null;

@@ -10,31 +10,39 @@ export function getRevealMultiplier(step: number): number {
   return minMultiplier + ((maxMultiplier - minMultiplier) * (stepCount - clamped)) / (stepCount - 1);
 }
 
-/** The part of an image that stays visible when it is cropped to fill a box, like CSS `object-fit: cover`. */
-export function getCoverCrop(width: number, height: number, boxRatio: number) {
-  const cropWidth = Math.min(width, height * boxRatio);
-  const cropHeight = Math.min(height, width / boxRatio);
-  return { x: (width - cropWidth) / 2, y: (height - cropHeight) / 2, width: cropWidth, height: cropHeight };
+/**
+ * Draws an image to fill the canvas, like CSS `object-fit: cover`.
+ *
+ * It always draws the whole image and lets the edges overflow. Picking out a source area doesn't work, because
+ * the size a responsive image reports can be much smaller than its file.
+ */
+export function drawCover(context: CanvasRenderingContext2D, image: HTMLImageElement) {
+  const { width, height } = context.canvas;
+  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const drawnWidth = image.naturalWidth * scale;
+  const drawnHeight = image.naturalHeight * scale;
+  context.drawImage(image, (width - drawnWidth) / 2, (height - drawnHeight) / 2, drawnWidth, drawnHeight);
 }
 
-/** Distance from the centre of the grid: 0 in the middle, 1 at a corner tile. */
-function getCentreDistance(tile: number): number {
-  const { columns, rows } = TILE_REVEAL;
-  const midColumn = (columns - 1) / 2;
-  const midRow = (rows - 1) / 2;
-  const x = ((tile % columns) - midColumn) / midColumn;
-  const y = (Math.floor(tile / columns) - midRow) / midRow;
-  return Math.hypot(x, y) / Math.SQRT2;
+/** A tile's place in the image, as fractions of its width and height. */
+export interface Region {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
-function measureTile(pixels: Uint8ClampedArray, tile: number, tileSize: number) {
-  const { columns } = TILE_REVEAL;
-  const left = (tile % columns) * tileSize;
-  const top = Math.floor(tile / columns) * tileSize;
+/** Distance from the centre of the image: 0 in the middle, 1 for a tile in the corner. */
+function getCentreDistance({ x, y, width, height }: Region): number {
+  const toOffset = (start: number, size: number) => (size < 1 ? (start + size / 2 - 0.5) / (0.5 - size / 2) : 0);
+  return Math.hypot(toOffset(x, width), toOffset(y, height)) / Math.SQRT2;
+}
+
+function measureRegion(pixels: Uint8ClampedArray, imageWidth: number, imageHeight: number, region: Region) {
   const values: number[] = [];
-  for (let y = top; y < top + tileSize; y++) {
-    for (let x = left; x < left + tileSize; x++) {
-      const i = (y * columns * tileSize + x) * CHANNELS;
+  for (let y = Math.round(region.y * imageHeight); y < Math.round((region.y + region.height) * imageHeight); y++) {
+    for (let x = Math.round(region.x * imageWidth); x < Math.round((region.x + region.width) * imageWidth); x++) {
+      const i = (y * imageWidth + x) * CHANNELS;
       values.push(0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]);
     }
   }
@@ -43,17 +51,18 @@ function measureTile(pixels: Uint8ClampedArray, tile: number, tileSize: number) 
   return { brightness, detail };
 }
 
-/**
- * Orders tiles so the ones most likely to show the car open first.
- *
- * @param pixels - RGBA pixels of the image shrunk to `tileSize` pixels per tile, or null if they can't be read.
- */
-export function rankTiles(pixels: Uint8ClampedArray | null, tileSize: number): number[] {
-  const { columns, rows, minDetail, minBrightness, centreBias } = TILE_REVEAL;
-  const tiles = Array.from({ length: columns * rows }, (_, tile) => {
-    const centreWeight = 1 - centreBias * getCentreDistance(tile);
+/** Orders regions so the ones most likely to show the car come first. Without pixels, the centre comes first. */
+export function rankRegions(
+  pixels: Uint8ClampedArray | null,
+  imageWidth: number,
+  imageHeight: number,
+  regions: Region[],
+): number[] {
+  const { minDetail, minBrightness, centreBias } = TILE_REVEAL;
+  const tiles = regions.map((region, tile) => {
+    const centreWeight = 1 - centreBias * getCentreDistance(region);
     if (!pixels) return { tile, isPlain: false, score: centreWeight };
-    const { brightness, detail } = measureTile(pixels, tile, tileSize);
+    const { brightness, detail } = measureRegion(pixels, imageWidth, imageHeight, region);
     return {
       tile,
       isPlain: detail < minDetail || brightness < minBrightness,
@@ -63,4 +72,20 @@ export function rankTiles(pixels: Uint8ClampedArray | null, tileSize: number): n
   return tiles
     .sort((a, b) => Number(a.isPlain) - Number(b.isPlain) || b.score - a.score)
     .map(({ tile }) => tile);
+}
+
+/**
+ * Orders tiles so the ones most likely to show the car open first.
+ *
+ * @param pixels - RGBA pixels of the image shrunk to `tileSize` pixels per tile, or null if they can't be read.
+ */
+export function rankTiles(pixels: Uint8ClampedArray | null, tileSize: number): number[] {
+  const { columns, rows } = TILE_REVEAL;
+  const regions = Array.from({ length: columns * rows }, (_, tile) => ({
+    x: (tile % columns) / columns,
+    y: Math.floor(tile / columns) / rows,
+    width: 1 / columns,
+    height: 1 / rows,
+  }));
+  return rankRegions(pixels, columns * tileSize, rows * tileSize, regions);
 }

@@ -1,6 +1,6 @@
 // Tests for the Hardcore reveal rules.
-import { describe, expect, it } from "vitest";
-import { getCoverCrop, getRevealMultiplier, rankTiles } from "./hardcore-reveal";
+import { describe, expect, it, vi } from "vitest";
+import { drawCover, getRevealMultiplier, rankTiles } from "./hardcore-reveal";
 import { HARDCORE_REVEAL, MOSAIC_COLUMNS, TILE_REVEAL } from "./mode-config";
 
 const TILE_SIZE = 4;
@@ -46,13 +46,24 @@ describe("reveal settings", () => {
   });
 });
 
-describe("getCoverCrop", () => {
-  it("trims the top and bottom of a tall image", () => {
-    expect(getCoverCrop(160, 160, 16 / 9)).toEqual({ x: 0, y: 35, width: 160, height: 90 });
+describe("drawCover", () => {
+  function draw(naturalWidth: number, naturalHeight: number) {
+    const drawImage = vi.fn();
+    const context = { canvas: { width: 160, height: 90 }, drawImage } as unknown as CanvasRenderingContext2D;
+    drawCover(context, { naturalWidth, naturalHeight } as HTMLImageElement);
+    return drawImage.mock.calls[0].slice(1);
+  }
+
+  it("lets the top and bottom of a tall image overflow", () => {
+    expect(draw(320, 240)).toEqual([0, -15, 160, 120]);
   });
 
-  it("trims the sides of a wide image", () => {
-    expect(getCoverCrop(320, 90, 16 / 9)).toEqual({ x: 80, y: 0, width: 160, height: 90 });
+  it("lets the sides of a wide image overflow", () => {
+    expect(draw(360, 90)).toEqual([-100, 0, 360, 90]);
+  });
+
+  it("draws the same area when the browser reports a smaller size than the file", () => {
+    expect(draw(80, 60)).toEqual(draw(320, 240));
   });
 });
 
