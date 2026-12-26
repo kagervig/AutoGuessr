@@ -17,7 +17,7 @@ const PROMPT_LABELS: Record<GameMode, string> = {
   [GameMode.Custom]: "Type the make & model",
   [GameMode.Standard]: "Type make, model & year exactly",
   [GameMode.Hardcore]: "Type make, model & year exactly",
-  [GameMode.TimeAttack]: "Type make, model & year before time runs out",
+  [GameMode.TimeAttack]: "Choose the correct make & model",
   [GameMode.Practice]: "Choose the correct make & model",
   [GameMode.HigherLower]: "Pick the older car",
   [GameMode.Decade]: "Type make, model & year exactly",

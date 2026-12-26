@@ -23,7 +23,7 @@ function toModeRow({ id, label }: (typeof MODES)[number]) {
     id,
     label,
     multiplier: getMultiplierLabel(id),
-    limit: limitSeconds === null ? "None" : `${limitSeconds}s`,
+    limit: limitSeconds === null ? "None" : `${limitSeconds}s${id === GameMode.TimeAttack ? " total" : ""}`,
   };
 }
 
@@ -118,7 +118,7 @@ export default async function ScoringPage({
             <p className="text-sm text-muted-foreground leading-relaxed">
               Get the make right and answer fast. Up to{" "}
               <span className="text-white font-bold">+100</span> is on the table in every mode
-              where you name the car, except Garage — the quicker you lock in, the more you keep.
+              where you name the car, except Garage and Time Attack — the quicker you lock in, the more you keep.
             </p>
           </div>
 
@@ -141,7 +141,8 @@ export default async function ScoringPage({
             Then your mode multiplies everything
           </h2>
           <p className="text-muted-foreground leading-relaxed text-sm">
-            Time Attack gives you the highest fixed multiplier — but {getTimeLimitSeconds(GameMode.TimeAttack)} seconds goes fast.
+            Time Attack skips all of this: you get {getTimeLimitSeconds(GameMode.TimeAttack)} seconds for the whole game, and
+            every correct answer is worth 1 point.
             Hardcore&apos;s multiplier scales with difficulty: the less of the image you see before
             guessing, the higher the ceiling (up to ×4.0). Garage doesn&apos;t count for score.
             Use it to sharpen your eye, not pad your stats.

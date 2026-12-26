@@ -8,7 +8,7 @@ import { selectTieredImages } from "@/app/lib/image-selection";
 import { getOrCreateTodaysFeatured } from "@/app/lib/car-of-the-day";
 import { YEARS_PER_DECADE, getPlausibleYears } from "@/app/lib/decades";
 import { parseFilterConfig } from "@/app/lib/filter-config";
-import { HIGHER_LOWER, MODE_CONFIG } from "@/app/lib/mode-config";
+import { HIGHER_LOWER, MODE_CONFIG, TIME_ATTACK } from "@/app/lib/mode-config";
 import { selectPairs, type CarPair } from "@/app/lib/pair-selection";
 
 type Mode = Exclude<GameMode, typeof GameMode.Daily>;
@@ -180,9 +180,9 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    selected = shuffle(allImages).slice(0, ROUNDS_PER_GAME);
+    selected = shuffle(allImages).slice(0, mode === GameMode.TimeAttack ? TIME_ATTACK.maxCars : ROUNDS_PER_GAME);
 
-    if (mode === GameMode.Custom || mode === GameMode.TimeAttack) {
+    if (mode === GameMode.Custom) {
       const distinctMakes = await prisma.vehicle.findMany({
         select: { make: true },
         distinct: ["make"],
@@ -216,9 +216,9 @@ export async function GET(request: NextRequest) {
   // Create rounds
   const { timeLimitMs } = MODE_CONFIG[mode];
 
-  // Easy mode: pre-compute distractor choices before the transaction to avoid per-round updates
+  // Easy and Time Attack: pre-compute distractor choices before the transaction to avoid per-round updates
   let precomputedChoices: { vehicleId: string; label: string }[][] | undefined;
-  if (mode === GameMode.Easy) {
+  if (mode === GameMode.Easy || mode === GameMode.TimeAttack) {
     const allVehicles = await prisma.vehicle.findMany({
       select: {
         id: true,
@@ -250,10 +250,11 @@ export async function GET(request: NextRequest) {
   });
   const imageStatsMap = new Map(imageStatsList.map((s) => [s.imageId, s]));
 
+  const hasFlatScore = mode === GameMode.HigherLower || mode === GameMode.TimeAttack;
   const rounds = await prisma.$transaction(
     selected.map((image, i) => {
       const stats = imageStatsMap.get(image.id);
-      const roundProBonus = stats && !pairs ? proLevelBonus(stats.correctGuesses, stats.incorrectGuesses) : 0;
+      const roundProBonus = stats && !hasFlatScore ? proLevelBonus(stats.correctGuesses, stats.incorrectGuesses) : 0;
       return prisma.round.create({
         data: {
           gameId: session.id,
@@ -284,9 +285,9 @@ export async function GET(request: NextRequest) {
     };
   });
 
-  // Easy mode: build easyChoices response from pre-computed choices
+  // Easy and Time Attack: build easyChoices response from pre-computed choices
   let easyChoices: Record<string, { vehicleId: string; label: string }[]> | undefined;
-  if (mode === GameMode.Easy && precomputedChoices) {
+  if (precomputedChoices) {
     easyChoices = Object.fromEntries(rounds.map((round, i) => [round.id, precomputedChoices![i]]));
   }
 

@@ -12,16 +12,18 @@ import {
 } from "@/app/components/ui/ScoringIntro";
 import { CountdownBar } from "@/app/components/ui/CountdownBar";
 import { ErrorScreen } from "@/app/components/ui/ErrorScreen";
-import { LoadingScreen } from "@/app/components/ui/LoadingScreen";
 import { BotCheck } from "../BotCheck";
 import { RoundResult } from "../RoundResult";
 import { GameHeader } from "./GameHeader";
 import { RoundImage } from "./RoundImage";
 import { AnswerSection } from "./AnswerSection";
+import { GameLoadingScreen } from "./GameLoadingScreen";
 import { LeaveGameDialog } from "./LeaveGameDialog";
 import { PairPicker } from "./PairPicker";
 import { ScoreSidebar } from "./ScoreSidebar";
 import { PracticeCompleteScreen } from "./PracticeCompleteScreen";
+import { SessionLostScreen } from "./SessionLostScreen";
+import { TimeAttackGame } from "./TimeAttackGame";
 import { useGameLoader } from "@/app/_hooks/useGameLoader";
 import { useRoundTimer } from "@/app/_hooks/useRoundTimer";
 import { useGameSession } from "@/app/_hooks/useGameSession";
@@ -42,9 +44,10 @@ interface GameProps extends Props {
 // Replaying uses the same URL, so a changing key is what clears the finished game.
 export default function GameScreen(props: Props) {
   const [playId, setPlayId] = useState(0);
+  const ModeGame = props.mode === GameMode.TimeAttack ? TimeAttackGame : Game;
   return (
     <BotCheck key={playId}>
-      {(cfToken) => <Game {...props} cfToken={cfToken} onReplay={() => setPlayId((id) => id + 1)} />}
+      {(cfToken) => <ModeGame {...props} cfToken={cfToken} onReplay={() => setPlayId((id) => id + 1)} />}
     </BotCheck>
   );
 }
@@ -120,34 +123,15 @@ function Game({ mode, username, filter, revealVariant = "mosaic", cfToken, onRep
     revealIntervalRef,
   });
 
-  if (loading) {
-    return (
-      <LoadingScreen>
-        {retrying && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 glass-panel rounded-xl px-5 py-3 text-sm text-white">
-            Error loading game, please wait.
-          </div>
-        )}
-      </LoadingScreen>
-    );
-  }
-
+  if (loading) return <GameLoadingScreen isRetrying={retrying} />;
   if (error) return <ErrorScreen message={error} onRetry={onReplay} />;
-
-  if (isSessionLost) {
-    return (
-      <ErrorScreen
-        message="This game's session has expired, so it can't continue. Your browser may have cleared its cookies."
-        retryLabel="Start Another Game"
-        onRetry={onReplay}
-      />
-    );
-  }
-
+  if (isSessionLost) return <SessionLostScreen onReplay={onReplay} />;
   if (!gameData || !round) return null;
 
   const modeLabel = getModeLabel(mode);
-  const streak = round.pair ? completedRounds.filter((r) => r.isCorrect).length : undefined;
+  const progress = round.pair
+    ? { label: "Streak", value: completedRounds.filter((r) => r.isCorrect).length }
+    : undefined;
 
   // Practice complete screen (shown only after a game in practice mode is completed)
   if (practiceComplete) {
@@ -175,7 +159,7 @@ function Game({ mode, username, filter, revealVariant = "mosaic", cfToken, onRep
         currentIndex={currentIndex}
         totalRounds={gameData.rounds.length}
         score={score}
-        streak={streak}
+        progress={progress}
         onBack={() => setIsLeaving(true)}
       />
 
@@ -240,7 +224,7 @@ function Game({ mode, username, filter, revealVariant = "mosaic", cfToken, onRep
           maxTotalScore={maxTotalScore}
           currentIndex={currentIndex}
           totalRounds={gameData.rounds.length}
-          streak={streak}
+          progress={progress}
         />
       </div>
 

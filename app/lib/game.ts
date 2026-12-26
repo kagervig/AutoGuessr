@@ -1,7 +1,7 @@
 import type { Vehicle, CropMethod } from "../generated/prisma/client";
 import { GameMode, DAILY_DISCOVERY_BONUS } from "./constants";
 import { getRevealMultiplier } from "./hardcore-reveal";
-import { DEFAULT_TIME_LIMIT_MS, HIGHER_LOWER, MODE_CONFIG, needsYear } from "./mode-config";
+import { DEFAULT_TIME_LIMIT_MS, HIGHER_LOWER, MODE_CONFIG, TIME_ATTACK, needsYear } from "./mode-config";
 
 /**
  * Calculates the Levenshtein distance between two strings using dynamic programming.
@@ -291,21 +291,31 @@ export function scoreRound({
   return { makePoints, modelPoints, yearBonus, timeBonus, modeMultiplier, dailyDiscoveryBonus, pointsEarned };
 }
 
+/** A score that isn't built from make, model, year and speed. */
+function createFlatScore(pointsEarned: number): ReturnType<typeof scoreRound> {
+  return {
+    makePoints: 0,
+    modelPoints: 0,
+    yearBonus: null,
+    timeBonus: 0,
+    modeMultiplier: 1,
+    dailyDiscoveryBonus: 0,
+    pointsEarned,
+  };
+}
+
 /**
  * Scores a Higher or Lower pick. Later picks are worth more, because a game ends at the first miss.
  *
  * @param streak - How many picks in a row this one would make.
  */
 export function scoreStreakRound(isCorrect: boolean, streak: number): ReturnType<typeof scoreRound> {
-  return {
-    makePoints: 0,
-    modelPoints: 0,
-    yearBonus: null,
-    timeBonus: 0,
-    modeMultiplier: MODE_CONFIG[GameMode.HigherLower].multiplier,
-    dailyDiscoveryBonus: 0,
-    pointsEarned: isCorrect ? HIGHER_LOWER.pointsPerStreak * streak : 0,
-  };
+  return createFlatScore(isCorrect ? HIGHER_LOWER.pointsPerStreak * streak : 0);
+}
+
+/** Scores a Time Attack answer, so that the total is the number of cars named correctly. */
+export function scoreTimeAttackRound(isCorrect: boolean): ReturnType<typeof scoreRound> {
+  return createFlatScore(isCorrect ? TIME_ATTACK.pointsPerCorrect : 0);
 }
 
 /**
@@ -316,6 +326,7 @@ export function maxGameScore(mode: GameMode, rounds: number): number {
     const { pointsPerStreak, topGradeStreak } = HIGHER_LOWER;
     return (pointsPerStreak * topGradeStreak * (topGradeStreak + 1)) / 2;
   }
+  if (mode === GameMode.TimeAttack) return TIME_ATTACK.topGradeScore;
   const perfectRound = scoreRound({
     makeCorrect: true,
     modelCorrect: true,

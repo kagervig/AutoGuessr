@@ -158,4 +158,30 @@ describe("GET /api/game", () => {
       expect(vi.mocked(prisma.round.create).mock.calls[0][0].data).toMatchObject({ imageId: "img-old", comparisonImageId: "img-new" });
     });
   });
+
+  describe("Time Attack", () => {
+    async function startGame() {
+      vi.mocked(prisma.vehicle.findMany).mockResolvedValue(
+        ["Saab", "Volvo", "Fiat", "Lancia", "Opel"].map((make, i) => ({ id: `v-${i}`, make, model: "One", era: "modern", categories: [] })) as never,
+      );
+      return (await GET(makeRequest({ mode: "time_attack" }))).json();
+    }
+
+    it("should offer four choices per car", async () => {
+      const { rounds, easyChoices } = await startGame();
+      expect(easyChoices[rounds[0].roundId]).toHaveLength(4);
+    });
+
+    it("should give 30 seconds", async () => {
+      expect((await startGame()).timeLimitMs).toBe(30_000);
+    });
+
+    it("should prepare more cars than a normal game", async () => {
+      vi.mocked(prisma.image.findMany).mockResolvedValue(
+        Array.from({ length: 80 }, (_, i) => ({ ...FAKE_IMAGE, id: `img-${i}` })) as never,
+      );
+      vi.mocked(prisma.$transaction).mockResolvedValue(Array.from({ length: 60 }, (_, i) => ({ ...FAKE_ROUND, id: `round-${i}` })) as never);
+      expect((await startGame()).rounds).toHaveLength(60);
+    });
+  });
 });

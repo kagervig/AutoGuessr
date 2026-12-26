@@ -49,7 +49,7 @@ export const MODES = [
   {
     id: GameMode.TimeAttack,
     label: "Time Attack",
-    description: "Standard rules, but only 15 seconds per car.",
+    description: "Name as many cars as you can in 30 seconds. Multiple choice.",
   },
   {
     id: GameMode.Decade,

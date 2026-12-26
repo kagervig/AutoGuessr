@@ -97,8 +97,8 @@ export function useGameLoader({ mode, username, filter, cfToken, playerId }: Par
             setMediumYearGuessing(flags?.medium_year_guessing === true);
             setLoading(false);
 
-            // PairPicker loads its own images, one pair ahead
-            if (mode === GameMode.HigherLower) return;
+            // These modes load their own images a few at a time, because most rounds are never reached
+            if (mode === GameMode.HigherLower || mode === GameMode.TimeAttack) return;
 
             // Kick off background preloads for rounds 2–N so images are cached by the time the player advances.
             for (const round of game.rounds.slice(1)) {

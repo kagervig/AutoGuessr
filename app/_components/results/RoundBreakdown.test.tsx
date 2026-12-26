@@ -135,13 +135,13 @@ describe("RoundBreakdown", () => {
 
     it("shows Speed bonus when timeBonus > 0", () => {
       const guess = { ...correctGuess, timeBonus: 75, pointsEarned: 425 };
-      render(<RoundBreakdown rounds={[makeRound(1, "Toyota", "Supra", guess)]} mode="time_attack" />);
+      render(<RoundBreakdown rounds={[makeRound(1, "Toyota", "Supra", guess)]} mode="standard" />);
       expect(screen.getAllByText("Speed")[0]).toBeInTheDocument();
     });
 
     it("does not show Speed bonus when timeBonus is 0", () => {
       const guess = { ...correctGuess, timeBonus: 0, pointsEarned: 350 };
-      render(<RoundBreakdown rounds={[makeRound(1, "Toyota", "Supra", guess)]} mode="time_attack" />);
+      render(<RoundBreakdown rounds={[makeRound(1, "Toyota", "Supra", guess)]} mode="standard" />);
       expect(screen.queryByText("Speed")).not.toBeInTheDocument();
     });
 
@@ -204,7 +204,7 @@ describe("RoundBreakdown", () => {
   });
 
   describe("year badge", () => {
-    it.each(["standard", "hardcore", "time_attack"])(
+    it.each(["standard", "hardcore"])(
       "shows the year badge in %s mode",
       (mode) => {
         render(<RoundBreakdown rounds={[makeRound(1, "Toyota", "Supra", correctGuess)]} mode={mode} />);

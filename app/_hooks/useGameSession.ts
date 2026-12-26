@@ -7,22 +7,9 @@ import type { RevealInfo, PointsBreakdown } from "@/app/_components/RoundResult"
 import { GameMode } from "@/app/lib/constants";
 import { parseFilterConfig } from "@/app/lib/filter-config";
 import { maxGameScore } from "@/app/lib/game";
+import { endGame, getResultsPath, postGuess } from "@/app/lib/game-requests";
 import { needsYear } from "@/app/lib/mode-config";
 import { useImageFeedback } from "./useImageFeedback";
-
-// A single retry absorbs transient network blips (mobile handoff, Wi-Fi reconnect).
-async function fetchWithRetry(
-  input: string,
-  init: RequestInit,
-): Promise<Response> {
-  try {
-    return await fetch(input, init);
-  } catch (err) {
-    if (!(err instanceof TypeError)) throw err;
-    console.error("[fetchWithRetry] First attempt failed, retrying once:", err);
-    return await fetch(input, init);
-  }
-}
 
 interface VehicleInfo {
   make: string;
@@ -181,16 +168,7 @@ export function useGameSession({
     setHasSubmitError(false);
     setIsSubmitting(true);
 
-    let res: Response | null = null;
-    try {
-      res = await fetchWithRetry("/api/guess", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-    } catch (err) {
-      console.error("[GameScreen] Guess submission failed:", err);
-    }
+    const res = await postGuess(body);
     if (res?.status === 401) {
       setIsSessionLost(true);
       return;
@@ -338,29 +316,11 @@ export function useGameSession({
         return;
       }
 
-      try {
-        const endRes = await fetch("/api/session/end", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ gameId: gameData!.gameId }),
-        });
-        if (endRes.status === 401) {
-          setIsSessionLost(true);
-          return;
-        }
-        if (!endRes.ok) {
-          console.error("[GameScreen] Failed to end session:", endRes.status);
-        }
-      } catch (err) {
-        // A network failure here should not strand the user — navigate to results anyway.
-        console.error("[GameScreen] Failed to end session:", err);
+      if (await endGame(gameData!.gameId)) {
+        router.push(getResultsPath(gameData!.gameId, mode, username));
+      } else {
+        setIsSessionLost(true);
       }
-      const params = new URLSearchParams({
-        gameId: gameData!.gameId,
-        mode,
-        ...(username ? { username } : {}),
-      });
-      router.push(`/results?${params.toString()}`);
       return;
     }
     setCurrentIndex((i) => i + 1);

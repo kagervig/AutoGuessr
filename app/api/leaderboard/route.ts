@@ -1,5 +1,7 @@
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
+import { GameMode } from "@/app/lib/constants";
+import { TIME_ATTACK } from "@/app/lib/mode-config";
 import { LEADERBOARD_MODES } from "@/app/lib/modes";
 
 const VALID_PERIODS = ["day", "week", "alltime"] as const;
@@ -37,6 +39,8 @@ export async function GET(request: NextRequest) {
       finalScore: { not: null, gt: 0 },
       initials: { not: null },
       ...(mode ? { mode } : { mode: { in: LEADERBOARD_MODES } }),
+      // Time Attack once scored in the thousands, which can't be compared with a count of cars
+      NOT: { mode: GameMode.TimeAttack, finalScore: { gt: TIME_ATTACK.maxCars * TIME_ATTACK.pointsPerCorrect } },
       ...(startDate ? { startedAt: { gte: startDate } } : {}),
     },
     orderBy: { finalScore: "desc" },

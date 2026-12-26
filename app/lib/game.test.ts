@@ -10,6 +10,7 @@ import {
   proLevelBonus,
   maxGameScore,
   scoreStreakRound,
+  scoreTimeAttackRound,
   type VehicleForDistractor,
 } from "./game";
 
@@ -421,19 +422,6 @@ describe("scoreRound", () => {
     });
   });
 
-  describe("time_attack mode", () => {
-    it("should apply 2.0 multiplier", () => {
-      const result = scoreRound({
-        ...BASE_PARAMS,
-        makeCorrect: true,
-        modelCorrect: true,
-        yearDelta: null,
-        mode: GameMode.TimeAttack,
-      });
-      expect(result.modeMultiplier).toBe(2.0);
-    });
-  });
-
   describe("hardcore mode", () => {
     it("should give maximum multiplier (4.0) at the first reveal step", () => {
       const result = scoreRound({
@@ -667,7 +655,6 @@ describe("maxGameScore", () => {
     [GameMode.Custom, 800],
     [GameMode.Daily, 1360],
     [GameMode.Standard, 1700],
-    [GameMode.TimeAttack, 2000],
     [GameMode.Hardcore, 4000],
     [GameMode.Practice, 0],
     [GameMode.Decade, 1700],
@@ -695,5 +682,15 @@ describe("scoreStreakRound", () => {
 
   it("should treat a streak of ten as a perfect game", () => {
     expect(maxGameScore(GameMode.HigherLower, 50)).toBe(5500);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// scoreTimeAttackRound
+// ---------------------------------------------------------------------------
+
+describe("scoreTimeAttackRound", () => {
+  it.each([[true, 1], [false, 0]])("should score an answer that is correct=%s as %i", (isCorrect, points) => {
+    expect(scoreTimeAttackRound(isCorrect).pointsEarned).toBe(points);
   });
 });

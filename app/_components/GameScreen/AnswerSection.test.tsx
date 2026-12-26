@@ -98,11 +98,6 @@ describe("AnswerSection", () => {
       render(<AnswerSection {...baseProps} mode="hardcore" />);
       expect(screen.getByRole("button", { name: /submit/i })).toBeInTheDocument();
     });
-
-    it("renders the Submit button for time_attack mode", () => {
-      render(<AnswerSection {...baseProps} mode="time_attack" />);
-      expect(screen.getByRole("button", { name: /submit/i })).toBeInTheDocument();
-    });
   });
 
   describe("custom mode input", () => {

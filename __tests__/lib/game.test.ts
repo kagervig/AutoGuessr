@@ -301,11 +301,6 @@ describe("scoreRound", () => {
       expect(yearBonus).toBeNull();
     });
 
-    it("should apply year bonus in time_attack mode", () => {
-      const { yearBonus } = scoreRound({ ...BASE_ARGS, mode: GameMode.TimeAttack, yearDelta: 0 });
-      expect(yearBonus).toBe(200);
-    });
-
     it("should apply year bonus in hardcore mode", () => {
       const { yearBonus } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, yearDelta: 0, revealStep: 5 });
       expect(yearBonus).toBe(200);
@@ -343,11 +338,6 @@ describe("scoreRound", () => {
     it("should use 1.7 for standard mode", () => {
       const { modeMultiplier } = scoreRound({ ...BASE_ARGS });
       expect(modeMultiplier).toBe(1.7);
-    });
-
-    it("should use 2.0 for time_attack mode", () => {
-      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.TimeAttack });
-      expect(modeMultiplier).toBe(2.0);
     });
 
     it("should use 0 for practice mode", () => {

@@ -18,7 +18,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { GameMode } from "@/app/lib/constants";
-import { HIGHER_LOWER } from "@/app/lib/mode-config";
+import { HIGHER_LOWER, TIME_ATTACK } from "@/app/lib/mode-config";
 import { getModeLabel, getMultiplierLabel, getTimeLimitSeconds } from "@/app/lib/modes";
 import { cn } from "@/app/lib/utils";
 import { Dialog } from "./Dialog";
@@ -98,17 +98,15 @@ const MODE_INTROS: Record<string, ModeIntroConfig> = {
   },
   [GameMode.TimeAttack]: {
     icon: <Timer className="w-8 h-8 text-orange-400" />,
-    description: `${getTimeLimitSeconds(GameMode.TimeAttack)} seconds per round. Same as Standard, but faster.`,
-    difficulty: 4,
-    difficultyLabel: "Expert",
+    description: "Multiple choice. Name as many cars as you can before time runs out.",
+    difficulty: 2,
+    difficultyLabel: "Intermediate",
     rows: [
-      { icon: <CheckCircle2 className={ROW_ICON_CLASS} />, label: "Correct make",        value: "+300 pts" },
-      { icon: <Target       className={ROW_ICON_CLASS} />, label: "Correct model",       value: "+400 pts" },
-      { icon: <Calendar     className={ROW_ICON_CLASS} />, label: "Year bonus",          value: "up to +200 pts" },
-      { icon: <Clock        className={ROW_ICON_CLASS} />, label: "Speed bonus",         value: "up to +100 pts" },
-      { icon: <Star         className={ROW_ICON_CLASS} />, label: "Difficulty multiplier", value: getMultiplierLabel(GameMode.TimeAttack) },
+      { icon: <CheckCircle2 className={ROW_ICON_CLASS} />, label: "Correct answer",  value: `+${TIME_ATTACK.pointsPerCorrect} pt` },
+      { icon: <Target       className={ROW_ICON_CLASS} />, label: "Wrong answer",    value: "No penalty" },
+      { icon: <Clock        className={ROW_ICON_CLASS} />, label: "Time for the whole game", value: `${getTimeLimitSeconds(GameMode.TimeAttack)} seconds` },
     ],
-    tip: "Lock in early — every second you hesitate eats your speed bonus.",
+    tip: "Not sure? Guess and move on. Wrong answers cost nothing.",
   },
   [GameMode.Hardcore]: {
     icon: <Flame className="w-8 h-8 text-red-400" />,

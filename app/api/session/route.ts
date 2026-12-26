@@ -44,8 +44,9 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Session not found" }, { status: 404 });
   }
 
-  // A Higher or Lower game ends at the first miss, so the pairs after that were never shown
-  const playedRounds = session.mode === GameMode.HigherLower ? session.rounds.filter((r) => r.guess) : session.rounds;
+  // These games prepare more rounds than anyone plays, so the unanswered ones were never shown
+  const hasSpareRounds = session.mode === GameMode.HigherLower || session.mode === GameMode.TimeAttack;
+  const playedRounds = hasSpareRounds ? session.rounds.filter((r) => r.guess) : session.rounds;
 
   // Enrich rounds with imageUrl
   const rounds = playedRounds.map((r) => ({

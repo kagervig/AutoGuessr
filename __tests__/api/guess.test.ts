@@ -112,6 +112,7 @@ describe("POST /api/guess", () => {
   describe("when the round already has a guess", () => {
     const SAVED_GUESS = {
       id: "guess-1",
+      isCorrect: false,
       partialCredit: 1,
       yearDelta: 2,
       makePoints: 300,
@@ -194,6 +195,33 @@ describe("POST /api/guess", () => {
 
     it("should not affect the image's difficulty", async () => {
       await pick("vehicle-1");
+      expect(recordImageResult).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Time Attack", () => {
+    async function answer(guessedVehicleId: string, overrides: object = {}) {
+      mockRound({ session: { mode: "time_attack", sessionToken: TOKEN, featuredVehicleIdAtStart: "vehicle-1" }, ...overrides });
+      vi.mocked(prisma.guess.create).mockResolvedValue({ id: "guess-1" } as never);
+      const res = await POST(makeRequest({ roundId: ROUND_ID, guessedVehicleId, timeTakenMs: 500 }, `st_${GAME_ID}=${TOKEN}`));
+      return res.json();
+    }
+
+    it("should pay one point, without bonuses, for a correct answer", async () => {
+      expect((await answer("vehicle-1")).pointsEarned).toBe(1);
+    });
+
+    it("should take nothing away for a wrong answer", async () => {
+      expect((await answer("vehicle-2")).pointsEarned).toBe(0);
+    });
+
+    it("should report a resent answer as correct when it was", async () => {
+      const saved = { id: "guess-1", isCorrect: true, makePoints: 0, modelPoints: 0, pointsEarned: 1 };
+      expect((await answer("vehicle-1", { guess: saved })).makeMatch).toBe(true);
+    });
+
+    it("should not affect the image's difficulty", async () => {
+      await answer("vehicle-2");
       expect(recordImageResult).not.toHaveBeenCalled();
     });
   });

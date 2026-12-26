@@ -15,6 +15,7 @@ function formatFactor(multiplier: number): string {
 
 export function getMultiplierLabel(mode: GameMode): string {
   if (mode === GameMode.Practice) return "×0 (always 0 pts)";
+  if (mode === GameMode.TimeAttack) return "1 point per car";
   if (mode === GameMode.HigherLower) return "Grows with your streak";
   const base = formatFactor(MODE_CONFIG[mode].multiplier);
   return mode === GameMode.Hardcore ? `${base}–${formatFactor(HARDCORE_REVEAL.maxMultiplier)}` : base;

@@ -118,4 +118,10 @@ describe("GET /api/leaderboard", () => {
     expect(data[0].initials).toBe("EGG");
     expect(data[0].mode).toBe("easy");
   });
+
+  it("should leave out Time Attack scores from before it counted cars", async () => {
+    vi.mocked(prisma.gameSession.findMany).mockResolvedValue([] as never);
+    await GET(makeRequest({ mode: "time_attack" }));
+    expect(vi.mocked(prisma.gameSession.findMany).mock.calls[0][0]?.where?.NOT).toEqual({ mode: "time_attack", finalScore: { gt: 60 } });
+  });
 });

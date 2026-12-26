@@ -4,7 +4,7 @@ import { GameMode } from "./constants";
 type AnswerType = "choice" | "typed" | "typed_with_year" | "pair";
 
 interface ModeConfig {
-  /** Per round. Null means no limit. */
+  /** Per round, or for the whole game in Time Attack. Null means no limit. */
   timeLimitMs: number | null;
   /** Hardcore multiplies by HARDCORE_REVEAL instead. */
   multiplier: number;
@@ -51,10 +51,10 @@ export const MODE_CONFIG = {
     hasLeaderboard: true,
   },
   [GameMode.TimeAttack]: {
-    timeLimitMs: 15_000,
-    multiplier: 2.0,
-    answerType: "typed_with_year",
-    hasSpeedPoints: true,
+    timeLimitMs: 30_000,
+    multiplier: 1.0,
+    answerType: "choice",
+    hasSpeedPoints: false,
     hasLeaderboard: true,
   },
   [GameMode.Practice]: {
@@ -88,6 +88,18 @@ export const HIGHER_LOWER = {
   maxPairs: 50,
   /** The streak that counts as a perfect score for grades and the score gauge. */
   topGradeStreak: 10,
+};
+
+export const TIME_ATTACK = {
+  pointsPerCorrect: 1,
+  /** More cars than anyone can answer before time runs out. */
+  maxCars: 60,
+  /** The score that counts as perfect for grades and the score gauge. */
+  topGradeScore: 15,
+  /** Taps sooner than this after a car appears are ignored, so a double tap can't answer two cars. */
+  minAnswerMs: 250,
+  /** How many upcoming photos to load early. */
+  preloadCount: 5,
 };
 
 /** Used to score a round whose mode has no limit of its own. */
