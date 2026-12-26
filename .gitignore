@@ -42,3 +42,4 @@ images_to_process-backup.csv
 
 # contains a local database connection string
 /scripts/export-vehicles.py
+vehicles_export.csv
