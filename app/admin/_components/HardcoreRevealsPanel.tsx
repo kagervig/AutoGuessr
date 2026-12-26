@@ -8,7 +8,9 @@ import { REVEAL_TYPES, getRevealType, getSettingsError, type Reveal, type Reveal
 import { RevealControls } from "./RevealControls";
 import { RevealPreview } from "./RevealPreview";
 import { ToggleSwitch } from "./ToggleSwitch";
+import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { useRevealPhotos } from "./useRevealPhotos";
+import { useUnsavedGuard } from "./useUnsavedGuard";
 
 const TICK_SECONDS = 0.1;
 const ROUND_SECONDS = MODE_CONFIG.hardcore.timeLimitMs / 1000;
@@ -32,6 +34,7 @@ function isSame(type: RevealTypeId, a: Settings, b: Settings): boolean {
 }
 
 export default function HardcoreRevealsPanel() {
+  const { setIsDirty, isAsking, proceed, cancel } = useUnsavedGuard();
   const [reveals, setReveals] = useState<SavedReveal[]>([]);
   const [drafts, setDrafts] = useState<Partial<Record<RevealTypeId, Settings>>>({});
   const [selectedId, setSelectedId] = useState<RevealTypeId>(REVEAL_TYPES[0].id);
@@ -88,8 +91,17 @@ export default function HardcoreRevealsPanel() {
     handleRestart();
   }
 
+  function getUnsaved(currentDrafts: typeof drafts): Reveal[] {
+    return reveals.flatMap(({ type, settings }) => {
+      const draft = currentDrafts[type];
+      return draft && !isSame(type, draft, settings) ? [{ type, settings: draft }] : [];
+    });
+  }
+
   function handleDraft(draft: Settings | undefined) {
-    setDrafts({ ...drafts, [selectedId]: draft });
+    const changed = { ...drafts, [selectedId]: draft };
+    setDrafts(changed);
+    setIsDirty(getUnsaved(changed).length > 0);
   }
 
   async function handleToggle(id: RevealTypeId, isEnabled: boolean) {
@@ -105,28 +117,35 @@ export default function HardcoreRevealsPanel() {
     }
   }
 
-  async function handleSave() {
+  async function save(changed: Reveal[]): Promise<boolean> {
     setIsSaving(true);
     setError(null);
     try {
-      await patch("/api/admin/reveals", { type: selectedId, settings });
-      setReveals((prev) => prev.map((reveal) => (reveal.type === selectedId ? { ...reveal, settings } : reveal)));
+      for (const { type, settings } of changed) {
+        await patch("/api/admin/reveals", { type, settings });
+        setReveals((prev) => prev.map((reveal) => (reveal.type === type ? { ...reveal, settings } : reveal)));
+      }
+      setIsDirty(getUnsaved(drafts).length > changed.length);
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Save failed");
+      return false;
     } finally {
       setIsSaving(false);
     }
   }
 
+  async function handleSaveAndProceed() {
+    if (await save(getUnsaved(drafts))) proceed();
+    else cancel();
+  }
+
   return (
     <div className="mx-auto max-w-7xl space-y-4 p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-900">Hardcore reveals</h2>
-          <p className="text-sm text-gray-500">
-            Each Hardcore game mixes the types that are on. Changes apply to games started after you save.
-          </p>
-        </div>
+        <p className="text-sm text-gray-500">
+          Each Hardcore game mixes the types that are on. Changes apply to games started after you save.
+        </p>
         <button onClick={() => setIsComparing(!isComparing)} aria-pressed={isComparing} className={BUTTON_CLASS}>
           {isComparing ? "Back to one type" : "Compare all"}
         </button>
@@ -186,7 +205,7 @@ export default function HardcoreRevealsPanel() {
       )}
 
       {!isComparing && (
-        <div className="grid items-start gap-6 lg:grid-cols-[220px_1fr_280px]">
+        <div className="grid items-start gap-6 xl:grid-cols-[220px_1fr_280px]">
           <ul className="divide-y divide-gray-100 overflow-hidden rounded-lg border border-gray-200 bg-white">
             {reveals.map((reveal) => {
               const { label } = getRevealType(reveal.type);
@@ -224,7 +243,7 @@ export default function HardcoreRevealsPanel() {
 
           <div className="space-y-4 rounded-lg border border-gray-200 bg-white p-4">
             <div>
-              <h3 className="font-semibold text-gray-900">{type.label}</h3>
+              <h2 className="font-semibold text-gray-900">{type.label}</h2>
               <p className="text-sm text-gray-500">{type.description}</p>
             </div>
             <RevealControls
@@ -235,7 +254,7 @@ export default function HardcoreRevealsPanel() {
             {settingsError && <p className="text-sm text-red-600">{settingsError}</p>}
             <div className="flex flex-wrap gap-2">
               <button
-                onClick={handleSave}
+                onClick={() => save([{ type: selectedId, settings }])}
                 disabled={!isChanged || isSaving || settingsError !== null}
                 className="rounded bg-gray-900 px-3 py-1.5 text-sm text-white hover:bg-gray-700 disabled:opacity-40"
               >
@@ -248,6 +267,15 @@ export default function HardcoreRevealsPanel() {
             </div>
           </div>
         </div>
+      )}
+
+      {isAsking && (
+        <UnsavedChangesDialog
+          isSaving={isSaving}
+          onSave={handleSaveAndProceed}
+          onDiscard={() => proceed()}
+          onCancel={cancel}
+        />
       )}
     </div>
   );

@@ -1,10 +1,7 @@
-import type { Metadata } from "next";
-import StagingImagePanel from "./_components/StagingImagePanel";
+// Sends /admin to the first page that needs attention.
+import { redirect } from "next/navigation";
+import { getAdminPath } from "./_components/admin-pages";
 
-export const metadata: Metadata = {
-  title: "Admin — Autoguessr",
-};
-
-export default function AdminPage() {
-  return <StagingImagePanel />;
+export default function AdminIndexPage() {
+  redirect(getAdminPath("review-queue"));
 }

@@ -5,6 +5,8 @@ import { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
 import Combobox from "@/app/_components/Combobox";
 import CheckboxField from "./CheckboxField";
+import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
+import { useUnsavedGuard } from "./useUnsavedGuard";
 import Pagination from "./Pagination";
 import { BODY_STYLES, ERAS, RARITIES } from "@/app/lib/constants";
 
@@ -84,6 +86,7 @@ function formFromItem(item: ImageItem): EditForm {
 }
 
 export default function ImagesPanel() {
+  const { setIsDirty, isAsking, guard, proceed, cancel } = useUnsavedGuard();
   const [images, setImages] = useState<ImageItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -145,6 +148,16 @@ export default function ImagesPanel() {
     fetchImages();
   }, [fetchImages]);
 
+
+  function changeFilter(applyFilter: () => void) {
+    guard(() => {
+      applyFilter();
+      setSelectedId(null);
+      setCurrentPage(1);
+      setLoadedImageIds(new Set());
+      setLoading(true);
+    });
+  }
 
   function loadAllVisible() {
     setLoadedImageIds(new Set(images.map((img) => img.id)));
@@ -221,6 +234,11 @@ export default function ImagesPanel() {
       .then((d) => d && setModelOptions(d));
   }, [selectedMake]);
 
+  const handleFormEdit: typeof setEditForm = (update) => {
+    setIsDirty(true);
+    setEditForm(update);
+  };
+
   function handleImageClick(item: ImageItem) {
     setSelectedId(item.id);
     const form = formFromItem(item);
@@ -230,7 +248,7 @@ export default function ImagesPanel() {
   }
 
   function toggleCategory(slug: string) {
-    setEditForm((f) => {
+    handleFormEdit((f) => {
       if (!f) return f;
       return {
         ...f,
@@ -241,8 +259,8 @@ export default function ImagesPanel() {
     });
   }
 
-  async function saveEdit() {
-    if (!selectedId || !editForm) return;
+  async function saveEdit(): Promise<boolean> {
+    if (!selectedId || !editForm) return false;
     setSaving(true);
     setError(null);
     const res = await fetch(`/api/admin/images/${selectedId}`, {
@@ -291,10 +309,22 @@ export default function ImagesPanel() {
           };
         }),
       );
-    } else {
-      const d = await res.json().catch(() => ({}));
-      setError(d.error ?? "Save failed");
+      setIsDirty(false);
+      return true;
     }
+    const d = await res.json().catch(() => ({}));
+    setError(d.error ?? "Save failed");
+    return false;
+  }
+
+  async function handleSaveAndProceed() {
+    if (await saveEdit()) proceed();
+    else cancel();
+  }
+
+  function handleDiscardAndProceed() {
+    if (selected) setEditForm(formFromItem(selected));
+    proceed();
   }
 
   async function deactivate() {
@@ -358,9 +388,9 @@ export default function ImagesPanel() {
   });
 
   return (
-    <div className="flex flex-col h-[calc(100vh-48px)]">
+    <div className="flex flex-col h-full">
       {/* Filter tabs */}
-      <div className="border-b border-gray-200 bg-white px-6 flex items-center justify-between flex-shrink-0">
+      <div className="border-b border-gray-200 bg-white px-6 flex flex-wrap items-center justify-between flex-shrink-0">
         <nav className="flex gap-1 -mb-px">
           {(
             [
@@ -371,13 +401,7 @@ export default function ImagesPanel() {
           ).map(([filter, label]) => (
             <button
               key={filter}
-              onClick={() => {
-                setActiveFilter(filter);
-                setSelectedId(null);
-                setCurrentPage(1);
-                setLoadedImageIds(new Set());
-                setLoading(true);
-              }}
+              onClick={() => changeFilter(() => setActiveFilter(filter))}
               className={`px-3 py-2.5 text-sm border-b-2 transition-colors ${
                 activeFilter === filter
                   ? "border-gray-900 text-gray-900 font-medium"
@@ -388,7 +412,7 @@ export default function ImagesPanel() {
             </button>
           ))}
         </nav>
-        <div className="flex items-center gap-2 py-2">
+        <div className="flex flex-wrap items-center gap-2 py-2">
           <button
             onClick={loadAllVisible}
             disabled={images.length === 0}
@@ -411,12 +435,11 @@ export default function ImagesPanel() {
           <select
             value={makeFilter}
             onChange={(e) => {
-              setMakeFilter(e.target.value);
-              setModelFilter("");
-              setSelectedId(null);
-              setCurrentPage(1);
-              setLoadedImageIds(new Set());
-              setLoading(true);
+              const { value } = e.target;
+              changeFilter(() => {
+                setMakeFilter(value);
+                setModelFilter("");
+              });
             }}
             className="text-xs border border-gray-200 rounded px-2 py-1 text-gray-600 bg-white focus:outline-none focus:border-gray-400"
           >
@@ -427,7 +450,10 @@ export default function ImagesPanel() {
           </select>
           <select
             value={modelFilter}
-            onChange={(e) => { setModelFilter(e.target.value); setSelectedId(null); setCurrentPage(1); setLoadedImageIds(new Set()); setLoading(true); }}
+            onChange={(e) => {
+              const { value } = e.target;
+              changeFilter(() => setModelFilter(value));
+            }}
             disabled={!makeFilter}
             className="text-xs border border-gray-200 rounded px-2 py-1 text-gray-600 bg-white focus:outline-none focus:border-gray-400 disabled:opacity-40"
           >
@@ -438,7 +464,13 @@ export default function ImagesPanel() {
           </select>
           <select
             value={missingFieldFilter}
-            onChange={(e) => { setMissingFieldFilter(e.target.value); setSelectedId(null); }}
+            onChange={(e) => {
+              const { value } = e.target;
+              guard(() => {
+                setMissingFieldFilter(value);
+                setSelectedId(null);
+              });
+            }}
             className={`text-xs border rounded px-2 py-1 bg-white focus:outline-none focus:border-gray-400 ${
               missingFieldFilter
                 ? "border-orange-300 text-orange-700"
@@ -485,7 +517,9 @@ export default function ImagesPanel() {
                         : "border-transparent hover:border-gray-300"
                     }`}
                   >
-                    <div onClick={() => handleImageClick(img)}>
+                    <div onClick={() => {
+                      if (img.id !== selectedId) guard(() => handleImageClick(img));
+                    }}>
                       {loadedImageIds.has(img.id) ? (
                         <div className="relative w-full aspect-[4/3] bg-gray-100">
                           <Image
@@ -537,7 +571,13 @@ export default function ImagesPanel() {
             totalPages={totalPages}
             totalCount={totalCount}
             pageSize={pageSize}
-            onPageChange={(page) => { setCurrentPage(page); setLoading(true); }}
+            onPageChange={(page) =>
+              guard(() => {
+                setCurrentPage(page);
+                setSelectedId(null);
+                setLoading(true);
+              })
+            }
           />
         </div>
 
@@ -576,7 +616,7 @@ export default function ImagesPanel() {
                     value={editForm.make}
                     onChange={(v) => {
                       setSelectedMake(v);
-                      setEditForm((f) => f && { ...f, make: v });
+                      handleFormEdit((f) => f && { ...f, make: v });
                     }}
                     options={makeOptions}
                   />
@@ -589,7 +629,7 @@ export default function ImagesPanel() {
                     variant="admin"
                     value={editForm.model}
                     onChange={(v) =>
-                      setEditForm((f) => f && { ...f, model: v })
+                      handleFormEdit((f) => f && { ...f, model: v })
                     }
                     options={modelOptions}
                   />
@@ -601,7 +641,7 @@ export default function ImagesPanel() {
                   <Combobox
                     variant="admin"
                     value={editForm.trim}
-                    onChange={(v) => setEditForm((f) => f && { ...f, trim: v })}
+                    onChange={(v) => handleFormEdit((f) => f && { ...f, trim: v })}
                     options={trimOptions}
                   />
                 </div>
@@ -614,7 +654,7 @@ export default function ImagesPanel() {
                     type="number"
                     value={editForm.year}
                     onChange={(e) =>
-                      setEditForm((f) => f && { ...f, year: e.target.value })
+                      handleFormEdit((f) => f && { ...f, year: e.target.value })
                     }
                     className="w-full text-sm text-black border border-gray-200 rounded px-2 py-1.5 focus:outline-none focus:border-gray-400"
                     placeholder="e.g. 1994"
@@ -629,7 +669,7 @@ export default function ImagesPanel() {
                     <select
                       value={editForm.bodyStyle}
                       onChange={(e) =>
-                        setEditForm(
+                        handleFormEdit(
                           (f) => f && { ...f, bodyStyle: e.target.value },
                         )
                       }
@@ -650,7 +690,7 @@ export default function ImagesPanel() {
                     <select
                       value={editForm.era}
                       onChange={(e) =>
-                        setEditForm((f) => f && { ...f, era: e.target.value })
+                        handleFormEdit((f) => f && { ...f, era: e.target.value })
                       }
                       className="w-full text-sm text-black border border-gray-200 rounded px-2 py-1.5 focus:outline-none focus:border-gray-400 bg-white"
                     >
@@ -672,7 +712,7 @@ export default function ImagesPanel() {
                     <select
                       value={editForm.rarity}
                       onChange={(e) =>
-                        setEditForm(
+                        handleFormEdit(
                           (f) => f && { ...f, rarity: e.target.value },
                         )
                       }
@@ -694,7 +734,7 @@ export default function ImagesPanel() {
                       variant="admin"
                       value={editForm.regionSlug}
                       onChange={(v) =>
-                        setEditForm((f) => f && { ...f, regionSlug: v })
+                        handleFormEdit((f) => f && { ...f, regionSlug: v })
                       }
                       options={regionOptions}
                       placeholder="e.g. japan"
@@ -710,7 +750,7 @@ export default function ImagesPanel() {
                     variant="admin"
                     value={editForm.countryOfOrigin}
                     onChange={(v) =>
-                      setEditForm((f) => f && { ...f, countryOfOrigin: v })
+                      handleFormEdit((f) => f && { ...f, countryOfOrigin: v })
                     }
                     options={countryOptions}
                     placeholder="e.g. Japan"
@@ -752,7 +792,7 @@ export default function ImagesPanel() {
                     variant="admin"
                     value={editForm.copyrightHolder}
                     onChange={(v) =>
-                      setEditForm((f) => f && { ...f, copyrightHolder: v })
+                      handleFormEdit((f) => f && { ...f, copyrightHolder: v })
                     }
                     options={copyrightHolderOptions}
                     placeholder="e.g. Wikimedia Commons"
@@ -763,56 +803,56 @@ export default function ImagesPanel() {
                   label="Active"
                   checked={editForm.isActive}
                   onChange={(v) =>
-                    setEditForm((f) => f && { ...f, isActive: v })
+                    handleFormEdit((f) => f && { ...f, isActive: v })
                   }
                 />
                 <CheckboxField
                   label="Hardcore eligible"
                   checked={editForm.isHardcoreEligible}
                   onChange={(v) =>
-                    setEditForm((f) => f && { ...f, isHardcoreEligible: v })
+                    handleFormEdit((f) => f && { ...f, isHardcoreEligible: v })
                   }
                 />
                 <CheckboxField
                   label="Cropped (partial view)"
                   checked={editForm.isCropped}
                   onChange={(v) =>
-                    setEditForm((f) => f && { ...f, isCropped: v })
+                    handleFormEdit((f) => f && { ...f, isCropped: v })
                   }
                 />
                 <CheckboxField
                   label="Logo visible"
                   checked={editForm.isLogoVisible}
                   onChange={(v) =>
-                    setEditForm((f) => f && { ...f, isLogoVisible: v })
+                    handleFormEdit((f) => f && { ...f, isLogoVisible: v })
                   }
                 />
                 <CheckboxField
                   label="Model name visible"
                   checked={editForm.isModelNameVisible}
                   onChange={(v) =>
-                    setEditForm((f) => f && { ...f, isModelNameVisible: v })
+                    handleFormEdit((f) => f && { ...f, isModelNameVisible: v })
                   }
                 />
                 <CheckboxField
                   label="Multiple vehicles in image"
                   checked={editForm.hasMultipleVehicles}
                   onChange={(v) =>
-                    setEditForm((f) => f && { ...f, hasMultipleVehicles: v })
+                    handleFormEdit((f) => f && { ...f, hasMultipleVehicles: v })
                   }
                 />
                 <CheckboxField
                   label="Face visible"
                   checked={editForm.isFaceVisible}
                   onChange={(v) =>
-                    setEditForm((f) => f && { ...f, isFaceVisible: v })
+                    handleFormEdit((f) => f && { ...f, isFaceVisible: v })
                   }
                 />
                 <CheckboxField
                   label="Vehicle unmodified"
                   checked={editForm.isVehicleUnmodified}
                   onChange={(v) =>
-                    setEditForm((f) => f && { ...f, isVehicleUnmodified: v })
+                    handleFormEdit((f) => f && { ...f, isVehicleUnmodified: v })
                   }
                 />
               </div>
@@ -840,6 +880,15 @@ export default function ImagesPanel() {
           </div>
         )}
       </div>
+
+      {isAsking && (
+        <UnsavedChangesDialog
+          isSaving={saving}
+          onSave={handleSaveAndProceed}
+          onDiscard={handleDiscardAndProceed}
+          onCancel={cancel}
+        />
+      )}
     </div>
   );
 }

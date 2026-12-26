@@ -191,7 +191,7 @@ Sends untagged staging images to Gemini 2.5 Flash and writes `aiMake`, `aiModel`
 
 ### Step 4 — Review in the admin panel
 
-Go to `/admin`. Each staged image shows its AI-suggested tags and any community suggestions. From here you can edit the vehicle details, send images to community review, or publish directly.
+Go to `/admin/incoming`. Each staged image shows its AI-suggested tags and any community suggestions. From here you can edit the vehicle details, send images to community review, or publish directly.
 
 Publishing creates the `Vehicle` and `Image` DB records that make the image available in the game.
 
@@ -226,6 +226,8 @@ The answer-choice selection logic also deduplicates by `make+model` at query tim
 ## Admin panel
 
 Available at `/admin`. HTTP Basic Auth — username `admin`, password is `ADMIN_PASSWORD` from your environment.
+
+Pages are grouped in the sidebar. To add one, list it in `app/admin/_components/admin-pages.ts` and map it to its panel in `app/admin/[page]/page.tsx`.
 
 ## Cloudinary Image Delivery & Signing
 

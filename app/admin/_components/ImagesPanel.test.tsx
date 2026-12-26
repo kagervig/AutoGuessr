@@ -422,4 +422,37 @@ describe("ImagesPanel", () => {
       await waitFor(() => expect(screen.getByText("Deactivate failed")).toBeInTheDocument());
     });
   });
+
+  describe("unsaved changes", () => {
+    async function editThenOpenAnotherImage() {
+      render(<ImagesPanel />);
+      await waitForLoaded();
+      await userEvent.click(screen.getByText("Toyota Supra"));
+      await userEvent.type(screen.getByDisplayValue("1994"), "5");
+      await userEvent.click(screen.getByText("Honda Civic"));
+    }
+
+    it("asks before opening another image", async () => {
+      await editThenOpenAnotherImage();
+      expect(screen.getByRole("dialog", { name: "Save your changes?" })).toBeInTheDocument();
+    });
+
+    it("keeps the edit on Cancel", async () => {
+      await editThenOpenAnotherImage();
+      await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      expect(screen.getByDisplayValue("19945")).toBeInTheDocument();
+    });
+
+    it("opens the other image on Discard", async () => {
+      await editThenOpenAnotherImage();
+      await userEvent.click(screen.getByRole("button", { name: "Discard" }));
+      expect(screen.getByDisplayValue("Honda")).toBeInTheDocument();
+    });
+
+    it("opens the other image after Save", async () => {
+      await editThenOpenAnotherImage();
+      await userEvent.click(screen.getByRole("button", { name: "Save" }));
+      expect(await screen.findByDisplayValue("Honda")).toBeInTheDocument();
+    });
+  });
 });

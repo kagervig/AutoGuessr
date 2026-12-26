@@ -3,11 +3,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AdminShell } from "./AdminShell";
 import StagingImagePanel from "./StagingImagePanel";
 
 const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush }) }));
-vi.mock("./ImagesPanel", () => ({ default: () => <p>Images panel</p> }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/admin/incoming", useRouter: () => ({ push: mockPush }) }));
 
 const NO_AGREEMENT = { value: null, count: 0, confirmed: false };
 
@@ -49,8 +49,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 async function openFirstImage() {
-  render(<StagingImagePanel />);
-  await userEvent.click(screen.getByText("Staging"));
+  render(<AdminShell><StagingImagePanel /></AdminShell>);
   await userEvent.click(await screen.findByText("Toyota Supra"));
 }
 
@@ -66,8 +65,7 @@ async function editThenOpenSecondImage() {
 
 describe("StagingImagePanel checkboxes", () => {
   it("shows the ticked image's own details when nothing else is selected", async () => {
-    render(<StagingImagePanel />);
-    await userEvent.click(screen.getByText("Staging"));
+    render(<AdminShell><StagingImagePanel /></AdminShell>);
     await screen.findByText("Toyota Celica");
     fireEvent.click(screen.getAllByRole("checkbox")[1]);
     expect(screen.getByDisplayValue("Celica notes")).toBeInTheDocument();
@@ -131,18 +129,17 @@ describe("StagingImagePanel unsaved edits", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
-  it("asks before switching admin tab", async () => {
+  it("asks before opening another admin page", async () => {
     await editFirstImage();
-    await userEvent.click(screen.getByText("Images"));
+    await userEvent.click(screen.getByText("Published"));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
-  it("restores the saved details after Discard when the image stays selected", async () => {
+  it("opens the other admin page on Discard", async () => {
     await editFirstImage();
-    await userEvent.click(screen.getByText("Images"));
+    await userEvent.click(screen.getByText("Published"));
     await userEvent.click(screen.getByText("Discard"));
-    await userEvent.click(screen.getByText("Staging"));
-    expect(screen.getByDisplayValue("Supra notes")).toBeInTheDocument();
+    expect(mockPush).toHaveBeenCalledWith("/admin/published");
   });
 
   it("asks before following the link to the game", async () => {

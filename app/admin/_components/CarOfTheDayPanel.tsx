@@ -4,6 +4,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Sparkles, Edit2, Check, X, RefreshCw, Dices, List } from "lucide-react";
+import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
+import { useUnsavedGuard } from "./useUnsavedGuard";
 
 interface TriviaData {
   displayModel: string | null;
@@ -54,6 +56,7 @@ function triviaToEditState(t: TriviaData): TriviaEditState {
 }
 
 export default function CarOfTheDayPanel() {
+  const { setIsDirty, isAsking, guard, proceed, cancel } = useUnsavedGuard();
   const [entries, setEntries] = useState<DayEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -129,14 +132,20 @@ export default function CarOfTheDayPanel() {
     setSaveError(null);
   }
 
+  function handleTriviaEdit(form: TriviaEditState) {
+    setIsDirty(true);
+    setTriviaForm(form);
+  }
+
   function cancelEditTrivia() {
+    setIsDirty(false);
     setEditingTrivia(false);
     setTriviaForm(null);
     setSaveError(null);
   }
 
-  async function saveTrivia() {
-    if (!selected?.vehicleId || !triviaForm) return;
+  async function saveTrivia(): Promise<boolean> {
+    if (!selected?.vehicleId || !triviaForm) return false;
     setSaving(true);
     setSaveError(null);
     const res = await fetch(`/api/admin/trivia/${selected.vehicleId}`, {
@@ -155,11 +164,21 @@ export default function CarOfTheDayPanel() {
     if (!res.ok) {
       const err = await res.json();
       setSaveError(err.error ?? "Save failed");
-      return;
+      return false;
     }
-    setEditingTrivia(false);
-    setTriviaForm(null);
+    cancelEditTrivia();
     load();
+    return true;
+  }
+
+  async function handleSaveAndProceed() {
+    if (await saveTrivia()) proceed();
+    else cancel();
+  }
+
+  function handleDiscardAndProceed() {
+    cancelEditTrivia();
+    proceed();
   }
 
   if (loading) {
@@ -173,7 +192,7 @@ export default function CarOfTheDayPanel() {
         {entries.map((e) => (
           <button
             key={e.date}
-            onClick={() => { setSelectedDate(e.date); setEditingTrivia(false); setTriviaForm(null); closePicker(); }}
+            onClick={() => guard(() => { setSelectedDate(e.date); cancelEditTrivia(); closePicker(); })}
             className={`w-full text-left px-4 py-3 text-sm border-b border-gray-100 transition-colors ${
               e.date === selectedDate ? "bg-gray-900 text-white" : "hover:bg-gray-50 text-gray-700"
             }`}
@@ -213,7 +232,7 @@ export default function CarOfTheDayPanel() {
               )}
               <div className="ml-auto flex gap-2">
                 <button
-                  onClick={reroll}
+                  onClick={() => guard(() => { cancelEditTrivia(); reroll(); })}
                   disabled={rerolling}
                   className="flex items-center gap-1 px-2.5 py-1 text-xs border border-gray-300 rounded-md text-gray-600 hover:bg-gray-100 disabled:opacity-50 transition-colors"
                 >
@@ -221,7 +240,7 @@ export default function CarOfTheDayPanel() {
                   Re-roll
                 </button>
                 <button
-                  onClick={picking ? closePicker : openPicker}
+                  onClick={picking ? closePicker : () => guard(() => { cancelEditTrivia(); openPicker(); })}
                   className="flex items-center gap-1 px-2.5 py-1 text-xs border border-gray-300 rounded-md text-gray-600 hover:bg-gray-100 transition-colors"
                 >
                   {picking ? <X className="w-3 h-3" /> : <List className="w-3 h-3" />}
@@ -344,21 +363,21 @@ export default function CarOfTheDayPanel() {
               <div className="bg-gray-50 rounded-xl p-4 space-y-3 text-sm">
                 <p className="font-bold text-gray-700 uppercase tracking-wider text-xs mb-3">Edit Trivia</p>
                 <Field label="Display model (optional override)" value={triviaForm.displayModel}
-                  onChange={(v) => setTriviaForm({ ...triviaForm, displayModel: v })} />
+                  onChange={(v) => handleTriviaEdit({ ...triviaForm, displayModel: v })} />
                 <Field label="Production years *" value={triviaForm.productionYears}
-                  onChange={(v) => setTriviaForm({ ...triviaForm, productionYears: v })} />
+                  onChange={(v) => handleTriviaEdit({ ...triviaForm, productionYears: v })} />
                 <Field label="Engine" value={triviaForm.engine}
-                  onChange={(v) => setTriviaForm({ ...triviaForm, engine: v })} />
+                  onChange={(v) => handleTriviaEdit({ ...triviaForm, engine: v })} />
                 <Field label="Layout" value={triviaForm.layout}
-                  onChange={(v) => setTriviaForm({ ...triviaForm, layout: v })} />
+                  onChange={(v) => handleTriviaEdit({ ...triviaForm, layout: v })} />
                 <Field label="Regional names" value={triviaForm.regionalNames}
-                  onChange={(v) => setTriviaForm({ ...triviaForm, regionalNames: v })} />
+                  onChange={(v) => handleTriviaEdit({ ...triviaForm, regionalNames: v })} />
                 {([0, 1, 2] as const).map((i) => (
                   <Field key={i} label={`Fun fact ${i + 1}`} value={triviaForm.funFacts[i]}
                     onChange={(v) => {
                       const facts = [...triviaForm.funFacts] as [string, string, string];
                       facts[i] = v;
-                      setTriviaForm({ ...triviaForm, funFacts: facts });
+                      handleTriviaEdit({ ...triviaForm, funFacts: facts });
                     }} />
                 ))}
                 {saveError && <p className="text-red-500 text-xs">{saveError}</p>}
@@ -391,6 +410,15 @@ export default function CarOfTheDayPanel() {
           </div>
         )}
       </div>
+
+      {isAsking && (
+        <UnsavedChangesDialog
+          isSaving={saving}
+          onSave={handleSaveAndProceed}
+          onDiscard={handleDiscardAndProceed}
+          onCancel={cancel}
+        />
+      )}
     </div>
   );
 }

@@ -5,7 +5,10 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import StagingEditFields from "./StagingEditFields";
+import { useAdmin } from "./AdminContext";
+import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { useStagingAutocomplete } from "./useStagingAutocomplete";
+import { useUnsavedGuard } from "./useUnsavedGuard";
 import {
   emptyForm,
   formFromImage,
@@ -34,7 +37,21 @@ function validateForm(form: EditForm): Partial<Record<RequiredField, string>> | 
   return Object.keys(errors).length > 0 ? errors : null;
 }
 
+async function saveCard(cardId: string, form: EditForm) {
+  const res = await fetch(`/api/admin/staging/${cardId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(formToPayload(form)),
+  });
+  if (res.ok) return;
+  const d = await res.json().catch(() => ({}));
+  throw new Error(d.error ?? "Save failed");
+}
+
 export default function ReviewQueuePanel() {
+  const { setIsDirty, isAsking, guard, proceed, cancel } = useUnsavedGuard();
+  const { refreshTodoCounts } = useAdmin();
+  const [isSaving, setIsSaving] = useState(false);
   const [statusFilter, setStatusFilter] = useState<StagingStatus>("PENDING_REVIEW");
   const [queue, setQueue] = useState<StagingImage[]>([]);
   const [index, setIndex] = useState(0);
@@ -117,15 +134,7 @@ export default function ReviewQueuePanel() {
   async function doPublish(cardId: string, form: EditForm) {
     setInflightCount((c) => c + 1);
     try {
-      const saveRes = await fetch(`/api/admin/staging/${cardId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formToPayload(form)),
-      });
-      if (!saveRes.ok) {
-        const d = await saveRes.json().catch(() => ({}));
-        throw new Error(d.error ?? "Save failed");
-      }
+      await saveCard(cardId, form);
       const pubRes = await fetch(`/api/admin/staging/${cardId}/publish`, { method: "POST" });
       if (!pubRes.ok) {
         const d = await pubRes.json().catch(() => ({}));
@@ -136,6 +145,7 @@ export default function ReviewQueuePanel() {
         }
         throw new Error(d.error ?? "Publish failed");
       }
+      refreshTodoCounts();
     } catch (err) {
       const message = err instanceof Error ? err.message : "Publish failed";
       const card = queueRef.current.find((c) => c.id === cardId);
@@ -155,7 +165,29 @@ export default function ReviewQueuePanel() {
     }
   }
 
+  const handleFormEdit: typeof setEditForm = (update) => {
+    setIsDirty(true);
+    setEditForm(update);
+  };
+
+  async function handleSaveAndProceed() {
+    setIsSaving(true);
+    try {
+      await saveCard(queue[index].id, editForm);
+      proceed();
+    } catch (err) {
+      addToast({ message: err instanceof Error ? err.message : "Save failed" });
+      cancel();
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   function handleSkip() {
+    guard(showNextCard);
+  }
+
+  function showNextCard() {
     const nextIndex = index + 1;
     setIndex(nextIndex);
     const nextCard = queue[nextIndex];
@@ -175,6 +207,8 @@ export default function ReviewQueuePanel() {
     const capturedForm = { ...editForm };
     const capturedId = card.id;
 
+    setIsDirty(false);
+
     // Optimistic advance — next card paints immediately
     const nextIndex = index + 1;
     setIndex(nextIndex);
@@ -185,8 +219,8 @@ export default function ReviewQueuePanel() {
   }
 
   // Keyboard handler — uses refs to avoid stale closures in a stable listener
-  const handlersRef = useRef({ handlePublish, handleSkip, inputFocused });
-  handlersRef.current = { handlePublish, handleSkip, inputFocused };
+  const handlersRef = useRef({ handlePublish, handleSkip, areKeysOff: inputFocused || isAsking });
+  handlersRef.current = { handlePublish, handleSkip, areKeysOff: inputFocused || isAsking };
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -194,7 +228,7 @@ export default function ReviewQueuePanel() {
         (document.activeElement as HTMLElement)?.blur();
         return;
       }
-      if (handlersRef.current.inputFocused) return;
+      if (handlersRef.current.areKeysOff) return;
       if (e.key === "ArrowRight") { e.preventDefault(); handlersRef.current.handlePublish(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); handlersRef.current.handleSkip(); }
     }
@@ -208,14 +242,14 @@ export default function ReviewQueuePanel() {
   const total = queue.length;
 
   return (
-    <div className="flex flex-col h-[calc(100vh-57px)]">
+    <div className="flex flex-col h-full">
       {/* Status filter tabs */}
       <div className="border-b border-gray-200 bg-white px-6 flex-shrink-0">
         <nav className="flex gap-1 -mb-px">
           {REVIEW_STATUSES.map((s) => (
             <button
               key={s}
-              onClick={() => setStatusFilter(s)}
+              onClick={() => guard(() => setStatusFilter(s))}
               className={`px-3 py-2.5 text-sm border-b-2 transition-colors ${
                 statusFilter === s
                   ? "border-gray-900 text-gray-900 font-medium"
@@ -316,7 +350,7 @@ export default function ReviewQueuePanel() {
               <StagingEditFields
                 key={card.id}
                 form={editForm}
-                setForm={setEditForm}
+                setForm={handleFormEdit}
                 makeOptions={autocomplete.makeOptions}
                 modelOptions={autocomplete.modelOptions}
                 trimOptions={autocomplete.trimOptions}
@@ -359,6 +393,18 @@ export default function ReviewQueuePanel() {
             Publish & Next →
           </button>
         </div>
+      )}
+
+      {isAsking && (
+        <UnsavedChangesDialog
+          isSaving={isSaving}
+          onSave={handleSaveAndProceed}
+          onDiscard={() => {
+            setEditForm(formFromImage(queue[index]));
+            proceed();
+          }}
+          onCancel={cancel}
+        />
       )}
     </div>
   );

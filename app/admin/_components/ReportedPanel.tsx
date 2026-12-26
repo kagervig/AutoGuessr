@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { useAdmin } from "./AdminContext";
 
 interface Report {
   id: string;
@@ -317,6 +318,7 @@ function ReportedImageRow({
 }
 
 export default function ReportedPanel() {
+  const { refreshTodoCounts } = useAdmin();
   const [items, setItems] = useState<ReportedImage[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -354,7 +356,10 @@ export default function ReportedPanel() {
           <ReportedImageRow
             key={item.id}
             item={item}
-            onUpdate={fetchReported}
+            onUpdate={() => {
+              fetchReported();
+              refreshTodoCounts();
+            }}
           />
         ))}
       </div>

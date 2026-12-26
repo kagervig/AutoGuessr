@@ -196,7 +196,7 @@ export default function MakesModelsPanel() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-57px)]">
+    <div className="flex h-full">
       {/* Makes list */}
       <div className="w-72 border-r border-gray-200 bg-white overflow-y-auto flex-shrink-0 flex flex-col">
         <div className="px-4 py-3 border-b border-gray-100">

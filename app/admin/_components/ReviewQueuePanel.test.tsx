@@ -217,4 +217,31 @@ describe("ReviewQueuePanel", () => {
     await waitFor(() => expect(screen.getByText("All caught up")).toBeInTheDocument());
     expect(screen.getByRole("button", { name: /Refresh/i })).toBeInTheDocument();
   });
+
+  describe("unsaved changes", () => {
+    async function editThenSkip() {
+      render(<ReviewQueuePanel />);
+      fireEvent.change(await screen.findByDisplayValue("1994"), { target: { value: "1995" } });
+      fireEvent.click(screen.getByRole("button", { name: /← Skip/i }));
+    }
+
+    it("asks before skipping an edited card", async () => {
+      await editThenSkip();
+      expect(screen.getByRole("dialog", { name: "Save your changes?" })).toBeInTheDocument();
+    });
+
+    it("shows the next card on Discard", async () => {
+      await editThenSkip();
+      fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+      expect(await screen.findByAltText("cars/img2")).toBeInTheDocument();
+    });
+
+    it("does not ask after publishing an edited card", async () => {
+      render(<ReviewQueuePanel />);
+      fireEvent.change(await screen.findByDisplayValue("1994"), { target: { value: "1995" } });
+      fireEvent.click(screen.getByRole("button", { name: /Publish & Next/i }));
+      fireEvent.click(screen.getByRole("button", { name: /← Skip/i }));
+      expect(await screen.findByText("All caught up")).toBeInTheDocument();
+    });
+  });
 });

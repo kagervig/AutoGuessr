@@ -1,28 +1,11 @@
 "use client";
+// Admin page for tagging, editing and publishing incoming photos.
 
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import type { Dispatch, SetStateAction } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import ImagesPanel from "./ImagesPanel";
-import MakesModelsPanel from "./MakesModelsPanel";
-import CategoriesPanel from "./CategoriesPanel";
-import RegionsPanel from "./RegionsPanel";
-import StatsPanel from "./StatsPanel";
-import DuplicatesPanel from "./DuplicatesPanel";
-import ReportsPanel from "./ReportsPanel";
-import ReportedPanel from "./ReportedPanel";
-import FlagsPanel from "./FlagsPanel";
-import CoveragePanel from "./CoveragePanel";
 import { StagingDetailPanel } from "./StagingDetailPanel";
 import { StagingImageCard } from "./StagingImageCard";
 import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
-import ReviewQueuePanel from "./ReviewQueuePanel";
-import CropReviewPanel from "./CropReviewPanel";
-import CarOfTheDayPanel from "./CarOfTheDayPanel";
-import DailyChallengePanel from "./DailyChallengePanel";
-import FeatureFlagsPanel from "./FeatureFlagsPanel";
-import HardcoreRevealsPanel from "./HardcoreRevealsPanel";
 import Pagination from "./Pagination";
 import { useStagingAutocomplete } from "./useStagingAutocomplete";
 import { useUnsavedGuard } from "./useUnsavedGuard";
@@ -33,7 +16,6 @@ import {
   STATUS_LABELS,
 } from "./staging-types";
 import type {
-  AdminPage,
   StagingImage,
   StagingStatus,
   EditForm,
@@ -42,9 +24,7 @@ import type {
 type SavedImage = Partial<StagingImage> & { id: string };
 
 export default function StagingImagePanel() {
-  const router = useRouter();
-  const { isDirty, setIsDirty, isAsking, guard, proceed, cancel } = useUnsavedGuard<SavedImage>();
-  const [activePage, setActivePage] = useState<AdminPage>("images");
+  const { setIsDirty, isAsking, guard, proceed, cancel } = useUnsavedGuard<SavedImage>();
   const [images, setImages] = useState<StagingImage[]>([]);
   const [counts, setCounts] = useState<Partial<Record<StagingStatus, number>>>(
     {},
@@ -495,301 +475,228 @@ export default function StagingImagePanel() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 font-[family-name:var(--font-geist-sans)]">
-      <header className="border-b border-gray-200 bg-white px-6 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <h1 className="text-lg font-semibold text-black">Admin</h1>
-          <nav className="flex gap-0.5">
-            {(
-              [
-                ["images", "Images"],
-                ["staging", "Staging"],
-                ["review", "Review"],
-                ["crop-review", "Crop Review"],
-                ["makes-models", "Makes & Models"],
-                ["categories", "Categories"],
-                ["regions", "Regions"],
-                ["stats", "Stats"],
-                ["duplicates", "Duplicates"],
-                ["flags", "Flags"],
-                ["coverage", "Coverage"],
-                ["reports", "Reports"],
-                ["reported", "Reported"],
-                ["car-of-the-day", "Car of the Day"],
-                ["daily-challenge", "Daily Challenge"],
-                ["feature-flags", "Feature Flags"],
-                ["hardcore-reveals", "Hardcore Reveals"],
-              ] as [AdminPage, string][]
-            ).map(([page, label]) => (
+    <div className="flex h-full flex-col">
+      {/* Status filter tabs */}
+      <div className="border-b border-gray-200 bg-white px-6 flex flex-wrap items-center justify-between">
+        <nav className="flex flex-wrap gap-1 -mb-px">
+          {(
+            [
+              "ALL",
+              "PENDING_REVIEW",
+              "COMMUNITY_REVIEW",
+              "READY",
+              "PUBLISHED",
+              "REJECTED",
+            ] as const
+          ).map((s) => (
+            <button
+              key={s}
+              onClick={() => {
+                guard(() => {
+                  setStatusFilter(s);
+                  clearSelection();
+                });
+              }}
+              className={`px-3 py-2.5 text-sm border-b-2 transition-colors ${
+                statusFilter === s
+                  ? "border-gray-900 text-gray-900 font-medium"
+                  : "border-transparent text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              {s === "ALL"
+                ? `All (${Object.values(counts).reduce((a, b) => a + b, 0)})`
+                : `${STATUS_LABELS[s]} (${counts[s] ?? 0})`}
+            </button>
+          ))}
+        </nav>
+        <div className="flex flex-wrap items-center gap-3 ml-auto py-2">
+          <button
+            onClick={loadAllVisible}
+            disabled={images.length === 0}
+            className="text-xs px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 disabled:opacity-50 transition-colors"
+          >
+            Load {images.length} images on page
+          </button>
+          {statusFilter === "REJECTED" && (
+            <div className="flex items-center gap-2">
               <button
-                key={page}
-                onClick={() => guard(() => setActivePage(page))}
-                className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
-                  activePage === page
-                    ? "bg-gray-900 text-white"
-                    : "text-gray-500 hover:text-gray-700 hover:bg-gray-100"
-                }`}
+                onClick={deleteUnusedRejected}
+                disabled={deletingUnused || (counts.REJECTED ?? 0) === 0}
+                className="text-xs px-3 py-1.5 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50 transition-colors"
               >
-                {label}
+                {deletingUnused ? "Deleting…" : "Delete unused rejected"}
               </button>
-            ))}
-          </nav>
-        </div>
-        <Link
-          href="/"
-          onClick={(e) => {
-            if (!isDirty) return;
-            e.preventDefault();
-            guard(() => router.push("/"));
-          }}
-          className="text-sm text-gray-400 hover:text-gray-600"
-        >
-          ← Game
-        </Link>
-      </header>
-
-      {activePage === "images" && <ImagesPanel />}
-      {activePage === "review" && <ReviewQueuePanel />}
-      {activePage === "crop-review" && <CropReviewPanel />}
-      {activePage === "makes-models" && <MakesModelsPanel />}
-      {activePage === "categories" && <CategoriesPanel />}
-      {activePage === "regions" && <RegionsPanel />}
-      {activePage === "stats" && <StatsPanel />}
-      {activePage === "duplicates" && <DuplicatesPanel />}
-      {activePage === "flags" && <FlagsPanel />}
-      {activePage === "coverage" && <CoveragePanel />}
-      {activePage === "reports" && <ReportsPanel />}
-      {activePage === "reported" && <ReportedPanel />}
-      {activePage === "car-of-the-day" && <CarOfTheDayPanel />}
-      {activePage === "daily-challenge" && <DailyChallengePanel />}
-      {activePage === "feature-flags" && <FeatureFlagsPanel />}
-      {activePage === "hardcore-reveals" && <HardcoreRevealsPanel />}
-
-      {activePage === "staging" && (
-        <>
-          {/* Status filter tabs */}
-          <div className="border-b border-gray-200 bg-white px-6 flex items-center justify-between">
-            <nav className="flex gap-1 -mb-px">
-              {(
-                [
-                  "ALL",
-                  "PENDING_REVIEW",
-                  "COMMUNITY_REVIEW",
-                  "READY",
-                  "PUBLISHED",
-                  "REJECTED",
-                ] as const
-              ).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => {
-                    guard(() => {
-                      setStatusFilter(s);
-                      clearSelection();
-                    });
-                  }}
-                  className={`px-3 py-2.5 text-sm border-b-2 transition-colors ${
-                    statusFilter === s
-                      ? "border-gray-900 text-gray-900 font-medium"
-                      : "border-transparent text-gray-500 hover:text-gray-700"
-                  }`}
-                >
-                  {s === "ALL"
-                    ? `All (${Object.values(counts).reduce((a, b) => a + b, 0)})`
-                    : `${STATUS_LABELS[s]} (${counts[s] ?? 0})`}
-                </button>
-              ))}
-            </nav>
-            <div className="flex items-center gap-3 ml-auto py-2">
-              <button
-                onClick={loadAllVisible}
-                disabled={images.length === 0}
-                className="text-xs px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 disabled:opacity-50 transition-colors"
-              >
-                Load {images.length} images on page
-              </button>
-              {statusFilter === "REJECTED" && (
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={deleteUnusedRejected}
-                    disabled={deletingUnused || (counts.REJECTED ?? 0) === 0}
-                    className="text-xs px-3 py-1.5 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50 transition-colors"
-                  >
-                    {deletingUnused ? "Deleting…" : "Delete unused rejected"}
-                  </button>
-                  {deleteResult && (
-                    <span className="text-xs text-gray-500">
-                      {deleteResult}
-                    </span>
-                  )}
-                </div>
-              )}
-              <button
-                onClick={() => {
-                  guard(() => {
-                    setFilterAiTagged((v) => !v);
-                    clearSelection();
-                  });
-                }}
-                className={`text-xs px-2.5 py-1.5 border rounded transition-colors ${
-                  filterAiTagged
-                    ? "bg-purple-100 border-purple-300 text-purple-700"
-                    : "border-gray-200 text-gray-500 hover:text-gray-700 hover:border-gray-400"
-                }`}
-              >
-                AI tagged
-              </button>
-              <button
-                onClick={() => {
-                  guard(() => {
-                    setFilterIncomplete((v) => !v);
-                    clearSelection();
-                  });
-                }}
-                className={`text-xs px-2.5 py-1.5 border rounded transition-colors ${
-                  filterIncomplete
-                    ? "bg-amber-100 border-amber-300 text-amber-700"
-                    : "border-gray-200 text-gray-500 hover:text-gray-700 hover:border-gray-400"
-                }`}
-              >
-                Incomplete
-              </button>
-              <select
-                value={missingFieldFilter}
-                onChange={(e) => {
-                  const { value } = e.target;
-                  guard(() => {
-                    setMissingFieldFilter(value);
-                    clearSelection();
-                  });
-                }}
-                className={`text-xs border rounded px-2 py-1 bg-white focus:outline-none focus:border-gray-400 ${
-                  missingFieldFilter
-                    ? "border-orange-300 text-orange-700"
-                    : "border-gray-200 text-gray-600 hover:border-gray-400"
-                }`}
-              >
-                <option value="">Missing field…</option>
-                <option value="categories">Missing categories</option>
-                <option value="make">Missing make</option>
-                <option value="model">Missing model</option>
-                <option value="year">Missing year</option>
-                <option value="era">Missing era</option>
-                <option value="region">Missing region</option>
-                <option value="country">Missing country</option>
-              </select>
-              <select
-                value={makeFilter}
-                onChange={(e) => {
-                  const { value } = e.target;
-                  guard(() => {
-                    setMakeFilter(value);
-                    setModelFilter("");
-                    clearSelection();
-                  });
-                }}
-                className="text-xs border border-gray-200 rounded px-2 py-1 text-gray-600 bg-white focus:outline-none focus:border-gray-400"
-              >
-                <option value="">All makes</option>
-                {filterMakeOptions.map((make) => (
-                  <option key={make} value={make}>
-                    {make}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={modelFilter}
-                onChange={(e) => {
-                  const { value } = e.target;
-                  guard(() => {
-                    setModelFilter(value);
-                    clearSelection();
-                  });
-                }}
-                disabled={!makeFilter}
-                className="text-xs border border-gray-200 rounded px-2 py-1 text-gray-600 bg-white focus:outline-none focus:border-gray-400 disabled:opacity-40"
-              >
-                <option value="">All models</option>
-                {filterModelOptions.map((model) => (
-                  <option key={model} value={model}>
-                    {model}
-                  </option>
-                ))}
-              </select>
-              {autoUpdateResult && (
+              {deleteResult && (
                 <span className="text-xs text-gray-500">
-                  {autoUpdateResult}
+                  {deleteResult}
                 </span>
               )}
-              <button
-                onClick={autoUpdate}
-                disabled={autoUpdating}
-                className="text-xs px-2.5 py-1.5 border border-gray-200 rounded text-gray-500 hover:text-gray-700 hover:border-gray-400 disabled:opacity-50"
-              >
-                {autoUpdating ? "Updating…" : "Auto update"}
-              </button>
             </div>
-          </div>
+          )}
+          <button
+            onClick={() => {
+              guard(() => {
+                setFilterAiTagged((v) => !v);
+                clearSelection();
+              });
+            }}
+            className={`text-xs px-2.5 py-1.5 border rounded transition-colors ${
+              filterAiTagged
+                ? "bg-purple-100 border-purple-300 text-purple-700"
+                : "border-gray-200 text-gray-500 hover:text-gray-700 hover:border-gray-400"
+            }`}
+          >
+            AI tagged
+          </button>
+          <button
+            onClick={() => {
+              guard(() => {
+                setFilterIncomplete((v) => !v);
+                clearSelection();
+              });
+            }}
+            className={`text-xs px-2.5 py-1.5 border rounded transition-colors ${
+              filterIncomplete
+                ? "bg-amber-100 border-amber-300 text-amber-700"
+                : "border-gray-200 text-gray-500 hover:text-gray-700 hover:border-gray-400"
+            }`}
+          >
+            Incomplete
+          </button>
+          <select
+            value={missingFieldFilter}
+            onChange={(e) => {
+              const { value } = e.target;
+              guard(() => {
+                setMissingFieldFilter(value);
+                clearSelection();
+              });
+            }}
+            className={`text-xs border rounded px-2 py-1 bg-white focus:outline-none focus:border-gray-400 ${
+              missingFieldFilter
+                ? "border-orange-300 text-orange-700"
+                : "border-gray-200 text-gray-600 hover:border-gray-400"
+            }`}
+          >
+            <option value="">Missing field…</option>
+            <option value="categories">Missing categories</option>
+            <option value="make">Missing make</option>
+            <option value="model">Missing model</option>
+            <option value="year">Missing year</option>
+            <option value="era">Missing era</option>
+            <option value="region">Missing region</option>
+            <option value="country">Missing country</option>
+          </select>
+          <select
+            value={makeFilter}
+            onChange={(e) => {
+              const { value } = e.target;
+              guard(() => {
+                setMakeFilter(value);
+                setModelFilter("");
+                clearSelection();
+              });
+            }}
+            className="text-xs border border-gray-200 rounded px-2 py-1 text-gray-600 bg-white focus:outline-none focus:border-gray-400"
+          >
+            <option value="">All makes</option>
+            {filterMakeOptions.map((make) => (
+              <option key={make} value={make}>
+                {make}
+              </option>
+            ))}
+          </select>
+          <select
+            value={modelFilter}
+            onChange={(e) => {
+              const { value } = e.target;
+              guard(() => {
+                setModelFilter(value);
+                clearSelection();
+              });
+            }}
+            disabled={!makeFilter}
+            className="text-xs border border-gray-200 rounded px-2 py-1 text-gray-600 bg-white focus:outline-none focus:border-gray-400 disabled:opacity-40"
+          >
+            <option value="">All models</option>
+            {filterModelOptions.map((model) => (
+              <option key={model} value={model}>
+                {model}
+              </option>
+            ))}
+          </select>
+          {autoUpdateResult && (
+            <span className="text-xs text-gray-500">
+              {autoUpdateResult}
+            </span>
+          )}
+          <button
+            onClick={autoUpdate}
+            disabled={autoUpdating}
+            className="text-xs px-2.5 py-1.5 border border-gray-200 rounded text-gray-500 hover:text-gray-700 hover:border-gray-400 disabled:opacity-50"
+          >
+            {autoUpdating ? "Updating…" : "Auto update"}
+          </button>
+        </div>
+      </div>
 
-          <div className="flex flex-col h-[calc(100vh-96px)]">
-            <div className="flex-1 flex min-h-0">
-              {/* Image grid */}
-              <div className="flex-1 overflow-y-auto p-4">
-                {loading ? (
-                  <p className="text-sm text-gray-400 p-4">Loading…</p>
-                ) : displayedImages.length === 0 ? (
-                  <p className="text-sm text-gray-400 p-4">No images.</p>
-                ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                    {displayedImages.map((img) => (
-                      <StagingImageCard
-                        key={img.id}
-                        image={img}
-                        isSelected={selectedIds.includes(img.id)}
-                        isLoaded={loadedImageIds.has(img.id)}
-                        onOpen={(shiftKey) => handleImageClick(img, shiftKey)}
-                        onToggle={() => toggleImageSelection(img.id)}
-                        onLoad={() => loadImage(img.id)}
-                      />
-                    ))}
-                  </div>
-                )}
+      <div className="flex flex-1 flex-col min-h-0">
+        <div className="flex-1 flex min-h-0">
+          {/* Image grid */}
+          <div className="flex-1 overflow-y-auto p-4">
+            {loading ? (
+              <p className="text-sm text-gray-400 p-4">Loading…</p>
+            ) : displayedImages.length === 0 ? (
+              <p className="text-sm text-gray-400 p-4">No images.</p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                {displayedImages.map((img) => (
+                  <StagingImageCard
+                    key={img.id}
+                    image={img}
+                    isSelected={selectedIds.includes(img.id)}
+                    isLoaded={loadedImageIds.has(img.id)}
+                    onOpen={(shiftKey) => handleImageClick(img, shiftKey)}
+                    onToggle={() => toggleImageSelection(img.id)}
+                    onLoad={() => loadImage(img.id)}
+                  />
+                ))}
               </div>
-
-              {/* Detail panel */}
-              {(selected || isMultiSelect) && (
-                <StagingDetailPanel
-                  images={images}
-                  selectedIds={selectedIds}
-                  selected={selected}
-                  form={editForm}
-                  setForm={handleFormEdit}
-                  autocomplete={autocomplete}
-                  error={error}
-                  isSaving={saving}
-                  isPublishing={publishing}
-                  onDeselect={toggleImageSelection}
-                  onSave={saveSelection}
-                  onSetStatus={(id, status) => guard(() => setStatus(id, status))}
-                  onPublish={publish}
-                />
-              )}
-            </div>
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalCount={totalCount}
-              pageSize={pageSize}
-              onPageChange={(page) =>
-                guard(() => {
-                  setCurrentPage(page);
-                  clearSelection();
-                })
-              }
-            />
+            )}
           </div>
-        </>
-      )}
+
+          {/* Detail panel */}
+          {(selected || isMultiSelect) && (
+            <StagingDetailPanel
+              images={images}
+              selectedIds={selectedIds}
+              selected={selected}
+              form={editForm}
+              setForm={handleFormEdit}
+              autocomplete={autocomplete}
+              error={error}
+              isSaving={saving}
+              isPublishing={publishing}
+              onDeselect={toggleImageSelection}
+              onSave={saveSelection}
+              onSetStatus={(id, status) => guard(() => setStatus(id, status))}
+              onPublish={publish}
+            />
+          )}
+        </div>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalCount={totalCount}
+          pageSize={pageSize}
+          onPageChange={(page) =>
+            guard(() => {
+              setCurrentPage(page);
+              clearSelection();
+            })
+          }
+        />
+      </div>
 
       {isAsking && (
         <UnsavedChangesDialog
