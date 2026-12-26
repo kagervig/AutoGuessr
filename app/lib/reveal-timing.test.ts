@@ -1,6 +1,6 @@
 // Tests for reveal timing and tile layout.
 import { describe, expect, it } from "vitest";
-import { getOpenTileCount, getProgress, getShuffledOrder, layoutTiles } from "./timing";
+import { getOpenTileCount, getProgress, getShuffledOrder, layoutTiles } from "./reveal-timing";
 
 describe("getProgress", () => {
   it("holds still between steps", () => {

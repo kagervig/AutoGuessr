@@ -1,11 +1,38 @@
 // Works out what Hardcore shows at each step and how much it is worth.
-import { HARDCORE_REVEAL, TILE_REVEAL } from "./mode-config";
+import { HARDCORE_REVEAL, HARDCORE_VARIANTS, TILE_RANKING, type RevealVariant } from "./mode-config";
+import { createSeededRandom } from "./seeded-random";
 
 const MAX_DETAIL = 60;
 const CHANNELS = 4;
 
-export function getRevealMultiplier(step: number): number {
-  const { stepCount, maxMultiplier, minMultiplier } = HARDCORE_REVEAL;
+/** How often the image changes, and how many looks it has from fully hidden to fully clear. */
+export function getRevealTiming(variant: RevealVariant): { stepSeconds: number; stepCount: number } {
+  if (variant === "tiles") {
+    const { start, every, total } = HARDCORE_VARIANTS.tiles;
+    return { stepSeconds: every, stepCount: total - start + 1 };
+  }
+  const { stepSeconds, stepCount } = HARDCORE_VARIANTS[variant];
+  return { stepSeconds, stepCount: stepCount + 1 };
+}
+
+/**
+ * Picks how a round hides its image. Every run of rounds uses each variant once, in a random order.
+ *
+ * It depends only on the game and round, so the browser and server agree without sending it.
+ */
+export function getRevealVariant(gameId: string, sequenceNumber: number): RevealVariant {
+  const variants = Object.keys(HARDCORE_VARIANTS) as RevealVariant[];
+  const index = sequenceNumber - 1;
+  const random = createSeededRandom(`${gameId}:${Math.floor(index / variants.length)}`);
+  const order = variants
+    .map((variant) => ({ variant, position: random() }))
+    .sort((a, b) => a.position - b.position);
+  return order[index % variants.length].variant;
+}
+
+export function getRevealMultiplier(step: number, variant: RevealVariant): number {
+  const { maxMultiplier, minMultiplier } = HARDCORE_REVEAL;
+  const { stepCount } = getRevealTiming(variant);
   const clamped = Math.max(1, Math.min(stepCount, step));
   return minMultiplier + ((maxMultiplier - minMultiplier) * (stepCount - clamped)) / (stepCount - 1);
 }
@@ -58,7 +85,7 @@ export function rankRegions(
   imageHeight: number,
   regions: Region[],
 ): number[] {
-  const { minDetail, minBrightness, centreBias } = TILE_REVEAL;
+  const { minDetail, minBrightness, centreBias } = TILE_RANKING;
   const tiles = regions.map((region, tile) => {
     const centreWeight = 1 - centreBias * getCentreDistance(region);
     if (!pixels) return { tile, isPlain: false, score: centreWeight };
@@ -72,20 +99,4 @@ export function rankRegions(
   return tiles
     .sort((a, b) => Number(a.isPlain) - Number(b.isPlain) || b.score - a.score)
     .map(({ tile }) => tile);
-}
-
-/**
- * Orders tiles so the ones most likely to show the car open first.
- *
- * @param pixels - RGBA pixels of the image shrunk to `tileSize` pixels per tile, or null if they can't be read.
- */
-export function rankTiles(pixels: Uint8ClampedArray | null, tileSize: number): number[] {
-  const { columns, rows } = TILE_REVEAL;
-  const regions = Array.from({ length: columns * rows }, (_, tile) => ({
-    x: (tile % columns) / columns,
-    y: Math.floor(tile / columns) / rows,
-    width: 1 / columns,
-    height: 1 / rows,
-  }));
-  return rankRegions(pixels, columns * tileSize, rows * tileSize, regions);
 }

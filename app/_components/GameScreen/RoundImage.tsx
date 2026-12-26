@@ -5,8 +5,7 @@ import { useState } from "react";
 import Image from "next/image";
 import type { RevealVariant } from "@/app/lib/mode-config";
 import { ROUND_IMAGE_SIZES, roundImageLoader } from "@/app/lib/round-image";
-import { MosaicReveal } from "./MosaicReveal";
-import { TileReveal } from "./TileReveal";
+import { RevealCanvas } from "./RevealCanvas";
 
 interface Props {
   imageUrl: string;
@@ -26,8 +25,6 @@ export function RoundImage({ imageUrl, currentIndex, roundState, reveal }: Props
     setHasError(false);
     setLoadedImage(null);
   }
-
-  const Reveal = reveal?.variant === "mosaic" ? MosaicReveal : TileReveal;
 
   return (
     <AnimatePresence mode="wait">
@@ -59,7 +56,7 @@ export function RoundImage({ imageUrl, currentIndex, roundState, reveal }: Props
 
         {reveal && roundState === "answering" && !hasError && (
           loadedImage
-            ? <Reveal image={loadedImage} step={reveal.step} />
+            ? <RevealCanvas image={loadedImage} variant={reveal.variant} step={reveal.step} />
             : <div data-testid="reveal-pending" className="absolute inset-0 bg-black" />
         )}
 

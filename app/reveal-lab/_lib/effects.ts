@@ -1,8 +1,19 @@
 // The ways the lab can hide a photo, each with its settings and how it draws at a given moment.
-import { rankRegions, type Region } from "@/app/lib/hardcore-reveal";
-import { getNoise, getOpenTileCount, getProgress, getShuffledOrder, layoutTiles } from "./timing";
-
-export type Settings = Record<string, number | string>;
+import { HARDCORE_VARIANTS } from "@/app/lib/mode-config";
+import {
+  CHANNELS,
+  blendSizes,
+  drawPhoto,
+  drawPixels,
+  drawScrambled,
+  drawTiles,
+  fillBlack,
+  getPixels,
+  readProgress,
+  type Frame,
+  type Settings,
+} from "@/app/lib/reveal-effects";
+import { getNoise } from "@/app/lib/reveal-timing";
 
 export interface NumberControl {
   key: string;
@@ -18,16 +29,6 @@ export interface ChoiceControl {
   options: Record<string, string>;
 }
 
-export interface Frame {
-  context: CanvasRenderingContext2D;
-  /** The clear photo, the same size as the canvas being drawn. */
-  photo: HTMLCanvasElement;
-  seconds: number;
-  settings: Settings;
-  /** Changes with each photo, so random effects differ between photos. */
-  seed: number;
-}
-
 export interface Effect {
   id: string;
   label: string;
@@ -39,12 +40,7 @@ export interface Effect {
   getFilter?: (seconds: number, settings: Settings) => string;
 }
 
-const CHANNELS = 4;
 const BLUR_SAMPLES = 32;
-const SAMPLE_WIDTH = 96;
-const SAMPLE_HEIGHT = 54;
-const COVERED_BLUR_WIDTH = 14;
-const PHOTO_RATIO = 16 / 9;
 
 const TIMING_CONTROLS = [
   { key: "stepSeconds", label: "Seconds per step", min: 1, max: 15 },
@@ -52,112 +48,6 @@ const TIMING_CONTROLS = [
   { key: "motion", label: "Change", options: { steps: "In steps", smooth: "Smoothly" } },
 ];
 const TIMING_DEFAULTS = { stepSeconds: 5, stepCount: 8, motion: "steps" };
-
-function readProgress(seconds: number, settings: Settings): number {
-  return getProgress(seconds, Number(settings.stepSeconds), Number(settings.stepCount), settings.motion === "smooth");
-}
-
-/** Moves between two sizes by equal ratios, so every step looks like a similar change. */
-function blendSizes(from: number, to: number, progress: number): number {
-  return from * (to / from) ** progress;
-}
-
-function createCanvas(width: number, height: number) {
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(width));
-  canvas.height = Math.max(1, Math.round(height));
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context) throw new Error("This browser can't draw to a canvas");
-  return { canvas, context };
-}
-
-/** Shrinks by halves, because one big jump skips pixels in some browsers. */
-function shrink(photo: HTMLCanvasElement, width: number, height: number): HTMLCanvasElement {
-  let current = photo;
-  while (current.width > width * 2 && current.height > height * 2) {
-    const { canvas, context } = createCanvas(current.width / 2, current.height / 2);
-    context.drawImage(current, 0, 0, canvas.width, canvas.height);
-    current = canvas;
-  }
-  const { canvas, context } = createCanvas(width, height);
-  context.drawImage(current, 0, 0, canvas.width, canvas.height);
-  return canvas;
-}
-
-function getPixels(canvas: HTMLCanvasElement): ImageData {
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("This browser can't draw to a canvas");
-  return context.getImageData(0, 0, canvas.width, canvas.height);
-}
-
-function drawPhoto({ context, photo }: Frame) {
-  context.drawImage(photo, 0, 0);
-}
-
-function fillBlack({ context, photo }: Frame) {
-  context.fillStyle = "black";
-  context.fillRect(0, 0, photo.width, photo.height);
-}
-
-function toPixels({ x, y, width, height }: Region, photo: HTMLCanvasElement) {
-  const left = Math.round(x * photo.width);
-  const top = Math.round(y * photo.height);
-  return {
-    left,
-    top,
-    width: Math.round((x + width) * photo.width) - left,
-    height: Math.round((y + height) * photo.height) - top,
-  };
-}
-
-function orderTiles({ photo, settings, seed }: Frame, tiles: Region[]): number[] {
-  if (settings.order === "random") return getShuffledOrder(tiles.length, seed);
-  const pixels = settings.order === "car" ? getPixels(shrink(photo, SAMPLE_WIDTH, SAMPLE_HEIGHT)).data : null;
-  return rankRegions(pixels, SAMPLE_WIDTH, SAMPLE_HEIGHT, tiles);
-}
-
-function drawTiles(frame: Frame) {
-  const { context, photo, seconds, settings } = frame;
-  if (settings.cover === "blurred") {
-    const small = shrink(photo, COVERED_BLUR_WIDTH, COVERED_BLUR_WIDTH / PHOTO_RATIO);
-    context.imageSmoothingEnabled = true;
-    context.drawImage(small, 0, 0, photo.width, photo.height);
-  } else {
-    fillBlack(frame);
-  }
-  const tiles = layoutTiles(Number(settings.total));
-  const openCount = getOpenTileCount(seconds, Number(settings.start), Number(settings.every), tiles.length);
-  for (const tile of orderTiles(frame, tiles).slice(0, openCount)) {
-    const { left, top, width, height } = toPixels(tiles[tile], photo);
-    context.drawImage(photo, left, top, width, height, left, top, width, height);
-  }
-}
-
-function drawPixels(frame: Frame) {
-  const { context, photo, seconds, settings } = frame;
-  const progress = readProgress(seconds, settings);
-  if (progress === 1) return drawPhoto(frame);
-  const columns = Math.round(blendSizes(Number(settings.startBlocks), Number(settings.endBlocks), progress));
-  const small = shrink(photo, columns, columns / PHOTO_RATIO);
-  if (settings.shape === "squares") {
-    context.imageSmoothingEnabled = false;
-    context.drawImage(small, 0, 0, photo.width, photo.height);
-    return;
-  }
-  fillBlack(frame);
-  const { data } = getPixels(small);
-  const blockWidth = photo.width / small.width;
-  const blockHeight = photo.height / small.height;
-  for (let i = 0; i < small.width * small.height; i++) {
-    const [red, green, blue] = data.subarray(i * CHANNELS);
-    context.fillStyle = `rgb(${red} ${green} ${blue})`;
-    context.beginPath();
-    const x = ((i % small.width) + 0.5) * blockWidth;
-    const y = (Math.floor(i / small.width) + 0.5) * blockHeight;
-    context.arc(x, y, Math.min(blockWidth, blockHeight) / 2, 0, Math.PI * 2);
-    context.fill();
-  }
-}
 
 /** Averages many slightly moved copies of the photo. */
 function drawAveraged({ context, photo }: Frame, placeCopy: (position: number) => void) {
@@ -230,25 +120,6 @@ function drawSpotlight(frame: Frame) {
   context.clip();
   drawPhoto(frame);
   context.restore();
-}
-
-function drawScrambled(frame: Frame) {
-  const { context, photo, seconds, settings, seed } = frame;
-  const across = Number(settings.across);
-  const tiles = layoutTiles(across * across);
-  const homeCount = Math.floor(tiles.length * readProgress(seconds, settings));
-  const order = getShuffledOrder(tiles.length, seed);
-  const misplaced = order.slice(homeCount);
-  const place = (from: number, to: number) => {
-    const source = toPixels(tiles[from], photo);
-    const target = toPixels(tiles[to], photo);
-    context.drawImage(
-      photo, source.left, source.top, source.width, source.height,
-      target.left, target.top, target.width, target.height,
-    );
-  };
-  order.slice(0, homeCount).forEach((tile) => place(tile, tile));
-  misplaced.forEach((tile, i) => place(misplaced[(i + 1) % misplaced.length], tile));
 }
 
 function drawBlinds(frame: Frame) {
@@ -337,7 +208,7 @@ export const EFFECTS: Effect[] = [
       { key: "order", label: "Opening order", options: { car: "Likely car first", centre: "Centre first", random: "Random" } },
       { key: "cover", label: "Covered tiles", options: { black: "Black", blurred: "Heavy blur" } },
     ],
-    defaults: { start: 3, every: 5, total: 9, order: "car", cover: "black" },
+    defaults: HARDCORE_VARIANTS.tiles,
     draw: drawTiles,
   },
   {
@@ -350,7 +221,7 @@ export const EFFECTS: Effect[] = [
       { key: "shape", label: "Block shape", options: { squares: "Squares", dots: "Dots" } },
       ...TIMING_CONTROLS,
     ],
-    defaults: { startBlocks: 16, endBlocks: 120, shape: "squares", ...TIMING_DEFAULTS },
+    defaults: HARDCORE_VARIANTS.pixels,
     draw: drawPixels,
   },
   {
@@ -407,7 +278,7 @@ export const EFFECTS: Effect[] = [
     label: "Scrambled",
     description: "Pieces of the photo are mixed up, then move home.",
     controls: [{ key: "across", label: "Pieces across and down", min: 2, max: 12 }, ...TIMING_CONTROLS],
-    defaults: { across: 5, ...TIMING_DEFAULTS },
+    defaults: HARDCORE_VARIANTS.scrambled,
     draw: drawScrambled,
   },
   {

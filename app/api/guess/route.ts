@@ -2,6 +2,7 @@ import { after } from "next/server";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { fuzzyMatch, scoreRound, scoreStreakRound, scoreTimeAttackRound } from "@/app/lib/game";
+import { getRevealVariant } from "@/app/lib/hardcore-reveal";
 import { recordImageResult } from "@/app/lib/image-stats";
 import { GameMode } from "@/app/lib/constants";
 import { DEFAULT_TIME_LIMIT_MS, MODE_CONFIG } from "@/app/lib/mode-config";
@@ -153,7 +154,7 @@ export async function POST(request: NextRequest) {
     !!round.session.featuredVehicleIdAtStart &&
     round.image.vehicleId === round.session.featuredVehicleIdAtStart;
 
-  const { sequenceNumber } = round;
+  const { gameId, sequenceNumber } = round;
   function getScoring() {
     if (isStreakGame) return scoreStreakRound(isCorrect, sequenceNumber);
     if (isTimeAttack) return scoreTimeAttackRound(isCorrect);
@@ -164,7 +165,7 @@ export async function POST(request: NextRequest) {
       elapsedMs: timeTakenMs ?? timeLimitMs,
       timeLimitMs,
       mode,
-      revealStep,
+      reveal: revealStep === undefined ? undefined : { variant: getRevealVariant(gameId, sequenceNumber), step: revealStep },
       isDailyDiscovery,
     });
   }

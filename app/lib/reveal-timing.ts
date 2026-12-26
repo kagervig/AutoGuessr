@@ -1,5 +1,5 @@
 // Timing and tile layout rules for the reveal effects.
-import type { Region } from "@/app/lib/hardcore-reveal";
+import type { Region } from "./hardcore-reveal";
 
 /** How far the reveal has got, from 0 to 1. In steps it holds still between changes. */
 export function getProgress(seconds: number, stepSeconds: number, stepCount: number, isSmooth: boolean): number {

@@ -1,14 +1,13 @@
 "use client";
 // Sticky right-column panel: tachometer score gauge and mode description card.
 import { Star } from "lucide-react";
-import { HARDCORE_REVEAL } from "@/app/lib/mode-config";
 import { Tachometer } from "@/app/components/ui/Tachometer";
 
 const MODE_DESCRIPTIONS: Record<string, string> = {
   easy: "Pick the right car from 4 choices.",
   custom: "Type make and model. Filtered to your chosen collection.",
   standard: "Type make, model, and year.",
-  hardcore: `Same as Standard, but the image gets clearer every ${HARDCORE_REVEAL.stepMs / 1000} seconds.`,
+  hardcore: "Same as Standard, but each image starts tiled, pixelated or scrambled, then clears.",
   time_attack: "One point per correct answer. Wrong answers cost nothing but time.",
   daily: "Pick the right car from 4 choices. One attempt per day.",
   higher_lower: "Pick the older car. One miss ends the game.",

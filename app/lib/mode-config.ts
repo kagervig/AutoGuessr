@@ -113,25 +113,25 @@ export function needsYear(mode: string): boolean {
   return getAnswerType(mode) === "typed_with_year";
 }
 
-export type RevealVariant = "mosaic" | "tiles";
-
-/** Hardcore's image clears in equal steps. Both variants share them, so their scores compare fairly. */
+/** Hardcore's multiplier falls evenly as the image clears. */
 export const HARDCORE_REVEAL = {
-  stepCount: 7,
-  stepMs: 6_000,
-  /** Multiplier for guessing during the first step; it falls evenly to the minimum at the last. */
+  /** For guessing before the image first changes. */
   maxMultiplier: 4.0,
+  /** Once the image is fully clear. */
   minMultiplier: 1.0,
 };
 
-/** Blocks across the image at each step. The last step shows the untouched image. */
-export const MOSAIC_COLUMNS = [12, 16, 22, 32, 48, 80, null];
+/** The ways Hardcore hides an image. Each takes settings copied from the reveal lab. */
+export const HARDCORE_VARIANTS = {
+  tiles: { start: 3, every: 4, total: 14, order: "car", cover: "black" },
+  pixels: { startBlocks: 45, endBlocks: 120, shape: "squares", stepSeconds: 2, stepCount: 10, motion: "steps" },
+  scrambled: { across: 5, stepSeconds: 2, stepCount: 10, motion: "steps" },
+};
 
-export const TILE_REVEAL = {
-  columns: 4,
-  rows: 3,
-  /** Tiles showing at each step. The last step shows them all. */
-  openTiles: [3, 4, 5, 6, 8, 10, 12],
+export type RevealVariant = keyof typeof HARDCORE_VARIANTS;
+
+/** Decides which tiles are likely to show the car. */
+export const TILE_RANKING = {
   /** Tiles whose brightness varies less than this (0-127) are plain floor, wall or sky. */
   minDetail: 12,
   /** Tiles darker than this on average (0-255) are mostly black. */

@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { GameMode } from "./constants";
-import { HARDCORE_REVEAL } from "./mode-config";
 import {
   levenshtein,
   normalise,
@@ -430,7 +429,7 @@ describe("scoreRound", () => {
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        revealStep: 1,
+        reveal: { variant: "pixels", step: 1 },
       });
       expect(result.modeMultiplier).toBeCloseTo(4.0, 5);
     });
@@ -442,7 +441,7 @@ describe("scoreRound", () => {
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        revealStep: HARDCORE_REVEAL.stepCount,
+        reveal: { variant: "pixels", step: 11 },
       });
       expect(result.modeMultiplier).toBeCloseTo(1.0, 5);
     });
@@ -454,7 +453,7 @@ describe("scoreRound", () => {
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        revealStep: 0,
+        reveal: { variant: "pixels", step: 0 },
       });
       expect(result.modeMultiplier).toBeCloseTo(4.0, 5);
     });
@@ -466,7 +465,7 @@ describe("scoreRound", () => {
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        revealStep: 12,
+        reveal: { variant: "pixels", step: 12 },
       });
       expect(result.modeMultiplier).toBeCloseTo(1.0, 5);
     });

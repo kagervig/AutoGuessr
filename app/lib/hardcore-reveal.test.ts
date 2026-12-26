@@ -1,10 +1,12 @@
 // Tests for the Hardcore reveal rules.
 import { describe, expect, it, vi } from "vitest";
-import { drawCover, getRevealMultiplier, rankTiles } from "./hardcore-reveal";
-import { HARDCORE_REVEAL, MOSAIC_COLUMNS, TILE_REVEAL } from "./mode-config";
+import { drawCover, getRevealMultiplier, getRevealTiming, getRevealVariant, rankRegions } from "./hardcore-reveal";
+import { MODE_CONFIG } from "./mode-config";
+import { layoutTiles } from "./reveal-timing";
 
 const TILE_SIZE = 4;
-const { columns, rows } = TILE_REVEAL;
+const columns = 4;
+const rows = 3;
 const CENTRE_TILES = [5, 6];
 const CORNER_TILES = [0, 3, 8, 11];
 
@@ -21,28 +23,48 @@ function drawTiles(getLevels: (tile: number) => [number, number]): Uint8ClampedA
   return pixels;
 }
 
+function rankTiles(pixels: Uint8ClampedArray | null, tileSize: number): number[] {
+  return rankRegions(pixels, columns * tileSize, rows * tileSize, layoutTiles(columns * rows));
+}
+
 describe("getRevealMultiplier", () => {
   it.each([
-    [1, 4],
-    [4, 2.5],
-    [7, 1],
-    [0, 4],
-    [99, 1],
-  ])("at step %i is ×%d", (step, expected) => {
-    expect(getRevealMultiplier(step)).toBeCloseTo(expected);
+    ["tiles", 1, 4],
+    ["tiles", 12, 1],
+    ["pixels", 1, 4],
+    ["pixels", 6, 2.5],
+    ["pixels", 11, 1],
+    ["scrambled", 11, 1],
+    ["scrambled", 0, 4],
+    ["scrambled", 99, 1],
+  ] as const)("for %s at step %i is ×%d", (variant, step, expected) => {
+    expect(getRevealMultiplier(step, variant)).toBeCloseTo(expected);
   });
 });
 
-describe("reveal settings", () => {
-  it.each([
-    ["mosaic", MOSAIC_COLUMNS],
-    ["tiles", TILE_REVEAL.openTiles],
-  ])("cover every step for %s", (_, steps) => {
-    expect(steps).toHaveLength(HARDCORE_REVEAL.stepCount);
+describe("getRevealTiming", () => {
+  it.each(["tiles", "pixels", "scrambled"] as const)("clears %s before the round ends", (variant) => {
+    const { stepSeconds, stepCount } = getRevealTiming(variant);
+    expect(stepSeconds * (stepCount - 1) * 1000).toBeLessThan(MODE_CONFIG.hardcore.timeLimitMs);
+  });
+});
+
+describe("getRevealVariant", () => {
+  function getVariants(gameId: string) {
+    return [1, 2, 3, 4, 5, 6].map((round) => getRevealVariant(gameId, round));
+  }
+
+  it.each([0, 3])("uses all three in the three rounds after round %i", (start) => {
+    expect(getVariants("game-1").slice(start, start + 3).sort()).toEqual(["pixels", "scrambled", "tiles"]);
   });
 
-  it("open every tile at the last step", () => {
-    expect(TILE_REVEAL.openTiles.at(-1)).toBe(columns * rows);
+  it("gives the same answer every time", () => {
+    expect(getVariants("game-1")).toEqual(getVariants("game-1"));
+  });
+
+  it("changes the order between games", () => {
+    const orders = new Set(Array.from({ length: 10 }, (_, i) => getVariants(`game-${i}`).join()));
+    expect(orders.size).toBeGreaterThan(1);
   });
 });
 
@@ -67,7 +89,7 @@ describe("drawCover", () => {
   });
 });
 
-describe("rankTiles", () => {
+describe("rankRegions", () => {
   it("starts at the centre when every tile has the same detail", () => {
     expect(rankTiles(drawTiles(() => [60, 180]), TILE_SIZE).slice(0, 2).sort()).toEqual(CENTRE_TILES);
   });

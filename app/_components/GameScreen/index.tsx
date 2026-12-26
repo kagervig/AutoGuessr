@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import { GameMode } from "@/app/lib/constants";
-import type { RevealVariant } from "@/app/lib/mode-config";
+import { getRevealVariant } from "@/app/lib/hardcore-reveal";
 import { getModeLabel } from "@/app/lib/modes";
 import {
   ScoringIntro,
@@ -33,7 +33,6 @@ interface Props {
   mode: string;
   username: string;
   filter: string;
-  revealVariant?: RevealVariant;
 }
 
 interface GameProps extends Props {
@@ -54,7 +53,7 @@ export default function GameScreen(props: Props) {
 
 // ─── Main Game component ───────────────────────────────────────────────────
 
-function Game({ mode, username, filter, revealVariant = "mosaic", cfToken, onReplay }: GameProps) {
+function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
   const router = useRouter();
   const playerId = usePlayerId();
 
@@ -182,7 +181,7 @@ function Game({ mode, username, filter, revealVariant = "mosaic", cfToken, onRep
               imageUrl={round.imageUrl}
               currentIndex={currentIndex}
               roundState={roundState}
-              reveal={mode === GameMode.Hardcore ? { variant: revealVariant, step: revealStep } : undefined}
+              reveal={mode === GameMode.Hardcore ? { variant: getRevealVariant(gameData.gameId, round.sequenceNumber), step: revealStep } : undefined}
             />
           )}
 

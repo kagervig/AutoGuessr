@@ -56,29 +56,14 @@ describe("RoundImage", () => {
       expect(screen.getByTestId("reveal-pending")).toBeInTheDocument();
     });
 
-    it("starts with three tiles open", async () => {
-      await renderLoaded({ variant: "tiles", step: 1 });
-      expect(screen.getAllByTestId("open-tile")).toHaveLength(3);
-    });
-
-    it("opens every tile at the last step", async () => {
-      await renderLoaded({ variant: "tiles", step: 7 });
-      expect(screen.queryByTestId("covered-tile")).not.toBeInTheDocument();
-    });
-
-    it("covers the image with a mosaic", async () => {
-      await renderLoaded({ variant: "mosaic", step: 1 });
-      expect(screen.getByTestId("mosaic")).toBeInTheDocument();
-    });
-
-    it("shows the untouched image at the last mosaic step", async () => {
-      await renderLoaded({ variant: "mosaic", step: 7 });
-      expect(screen.queryByTestId("mosaic")).not.toBeInTheDocument();
+    it.each(["tiles", "pixels", "scrambled"] as const)("covers the image with %s", async (variant) => {
+      await renderLoaded({ variant, step: 1 });
+      expect(screen.getByTestId("reveal")).toBeInTheDocument();
     });
 
     it("uncovers the image once the round is over", async () => {
       await renderLoaded({ variant: "tiles", step: 1 }, "revealed");
-      expect(screen.queryByTestId("covered-tile")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("reveal")).not.toBeInTheDocument();
     });
   });
 });

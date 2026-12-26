@@ -1,6 +1,7 @@
 "use client";
 // Sliders and choices for one effect's settings.
-import type { Effect, Settings } from "../_lib/effects";
+import type { Settings } from "@/app/lib/reveal-effects";
+import type { Effect } from "../_lib/effects";
 
 interface Props {
   effect: Effect;

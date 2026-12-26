@@ -1,8 +1,8 @@
 "use client";
 // Plays every way of hiding a photo, with settings to tune and a side-by-side view.
 import { useEffect, useState } from "react";
-import { drawCover } from "@/app/lib/hardcore-reveal";
-import { EFFECTS, type Settings } from "../_lib/effects";
+import { createPhotoCanvas, type Settings } from "@/app/lib/reveal-effects";
+import { EFFECTS } from "../_lib/effects";
 import { EffectCanvas } from "./EffectCanvas";
 import { EffectControls } from "./EffectControls";
 
@@ -22,18 +22,6 @@ interface LoadedPhoto {
   url: string;
   large: HTMLCanvasElement;
   small: HTMLCanvasElement;
-}
-
-function toCanvas(image: HTMLImageElement, width: number): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = Math.round((width * 9) / 16);
-  const context = canvas.getContext("2d");
-  if (context) {
-    context.imageSmoothingQuality = "high";
-    drawCover(context, image);
-  }
-  return canvas;
 }
 
 export function RevealLab({ photos }: { photos: Photo[] }) {
@@ -61,7 +49,7 @@ export function RevealLab({ photos }: { photos: Photo[] }) {
     if (!url) return;
     const image = new Image();
     image.crossOrigin = "anonymous";
-    image.onload = () => setLoaded({ url, large: toCanvas(image, LARGE_WIDTH), small: toCanvas(image, SMALL_WIDTH) });
+    image.onload = () => setLoaded({ url, large: createPhotoCanvas(image, LARGE_WIDTH), small: createPhotoCanvas(image, SMALL_WIDTH) });
     image.onerror = () => setFailedUrl(url);
     image.src = url;
     return () => {

@@ -1,7 +1,7 @@
 import type { Vehicle, CropMethod } from "../generated/prisma/client";
 import { GameMode, DAILY_DISCOVERY_BONUS } from "./constants";
 import { getRevealMultiplier } from "./hardcore-reveal";
-import { DEFAULT_TIME_LIMIT_MS, HIGHER_LOWER, MODE_CONFIG, TIME_ATTACK, needsYear } from "./mode-config";
+import { DEFAULT_TIME_LIMIT_MS, HIGHER_LOWER, MODE_CONFIG, TIME_ATTACK, needsYear, type RevealVariant } from "./mode-config";
 
 /**
  * Calculates the Levenshtein distance between two strings using dynamic programming.
@@ -240,7 +240,7 @@ export function scoreRound({
   elapsedMs,
   timeLimitMs,
   mode,
-  revealStep,
+  reveal,
   isDailyDiscovery = false,
 }: {
   makeCorrect: boolean;
@@ -249,7 +249,8 @@ export function scoreRound({
   elapsedMs: number;
   timeLimitMs: number;
   mode: GameMode;
-  revealStep?: number;
+  /** Hardcore only: how the image was hidden, and how far it had cleared. */
+  reveal?: { variant: RevealVariant; step: number };
   isDailyDiscovery?: boolean;
 }): {
   makePoints: number;
@@ -278,8 +279,8 @@ export function scoreRound({
       : 0;
 
   const modeMultiplier =
-    mode === GameMode.Hardcore && revealStep !== undefined
-      ? getRevealMultiplier(revealStep)
+    mode === GameMode.Hardcore && reveal
+      ? getRevealMultiplier(reveal.step, reveal.variant)
       : MODE_CONFIG[mode].multiplier;
 
   const base = makePoints + modelPoints + (yearBonus ?? 0) + timeBonus;
@@ -334,7 +335,7 @@ export function maxGameScore(mode: GameMode, rounds: number): number {
     elapsedMs: 0,
     timeLimitMs: MODE_CONFIG[mode].timeLimitMs ?? DEFAULT_TIME_LIMIT_MS,
     mode,
-    revealStep: 1,
+    reveal: { variant: "tiles", step: 1 },
   });
   return perfectRound.pointsEarned * rounds;
 }

@@ -2,6 +2,8 @@
 // Tests for useRoundTimer.
 import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { getRevealVariant } from "@/app/lib/hardcore-reveal";
+import type { RevealVariant } from "@/app/lib/mode-config";
 import { useRoundTimer } from "./useRoundTimer";
 import type { GameData } from "./useGameLoader";
 
@@ -92,18 +94,26 @@ describe("useRoundTimer", () => {
   });
 
   describe("Hardcore reveal", () => {
-    function renderHardcore() {
-      const props = { mode: "hardcore", gameData: { ...GAME_DATA, timeLimitMs: 45_000 }, introVisible: false, onTimeout: { current: vi.fn() } };
+    /** Finds a game whose first round uses the given variant. */
+    function getGameId(variant: RevealVariant): string {
+      const gameIds = Array.from({ length: 50 }, (_, i) => `game-${i}`);
+      return gameIds.find((id) => getRevealVariant(id, 1) === variant)!;
+    }
+
+    function renderHardcore(variant: RevealVariant = "pixels") {
+      const props = { mode: "hardcore", gameData: { ...GAME_DATA, gameId: getGameId(variant), timeLimitMs: 45_000 }, introVisible: false, onTimeout: { current: vi.fn() } };
       return renderHook(({ currentIndex }) => useRoundTimer({ ...props, currentIndex }), { initialProps: { currentIndex: 0 } });
     }
 
     it.each([
-      [0, 1],
-      [6_000, 2],
-      [36_000, 7],
-      [44_000, 7],
-    ])("after %i ms is at step %i", (elapsedMs, step) => {
-      const { result } = renderHardcore();
+      ["tiles", 0, 1],
+      ["tiles", 4_000, 2],
+      ["tiles", 44_000, 12],
+      ["pixels", 2_000, 2],
+      ["pixels", 30_000, 11],
+      ["scrambled", 20_000, 11],
+    ] as const)("%s after %i ms is at step %i", (variant, elapsedMs, step) => {
+      const { result } = renderHardcore(variant);
       act(() => { vi.advanceTimersByTime(elapsedMs); });
       expect(result.current.revealStep).toBe(step);
     });

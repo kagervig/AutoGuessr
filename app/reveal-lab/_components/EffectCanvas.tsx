@@ -1,7 +1,8 @@
 "use client";
 // Draws one effect over a photo at a given moment.
 import { useEffect, useRef } from "react";
-import type { Effect, Settings } from "../_lib/effects";
+import type { Settings } from "@/app/lib/reveal-effects";
+import type { Effect } from "../_lib/effects";
 
 interface Props {
   effect: Effect;
