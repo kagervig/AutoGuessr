@@ -1,0 +1,1 @@
+Read docs/daily-pack/HANDOFF.md, then open the prototype in docs/daily-pack/prototype to see the design. Plan part 1 only: the pack opening, draggable cards, flip, zoom and shuffle, inside the existing daily challenge screen. Show me the plan before you write code. Don't change the database, and don't push anything.
