@@ -682,3 +682,45 @@ Get guess statistics for all active images.
   }
 ]
 ```
+
+---
+
+### Card editor
+
+> Used by the card editor at `/admin/card-editor`. `settings` is a card in the format the editor exports, always with a numeric `v`.
+
+#### `GET /api/admin/cards`
+
+List saved cards, newest first, as `{ "cards": [{ "id", "name", "settings", "updatedAt" }] }`.
+
+#### `POST /api/admin/cards`, `PUT /api/admin/cards/[id]`, `DELETE /api/admin/cards/[id]`
+
+Add, replace or delete a card. `POST` and `PUT` take `{ "name", "settings" }` and return `{ "id", "updatedAt" }`. `PUT` answers `404` when the card was deleted.
+
+#### `GET /api/admin/card-reviews`
+
+List what was decided about each maker's card, as `{ "reviews": [{ "make", "edition", "status", "settings", "note", "updatedAt" }] }`.
+
+#### `PUT /api/admin/card-reviews`, `DELETE /api/admin/card-reviews`
+
+Save or remove one review. `PUT` takes `{ "make", "edition", "status", "settings", "note" }` and `DELETE` takes `{ "make", "edition" }`.
+
+- `edition`: `std`, `holo`, `sup`, `vin`, `sec`
+- `status`: `approved`, `edited`, `needs_changes`
+
+#### `GET /api/admin/card-photos`
+
+Search active photos, 24 to a page. Every word in `q` has to match the make, the model or the year.
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `q`       | No       | For example `porsche 911 1973` |
+| `page`    | No       | Starts at 1 |
+
+#### `POST /api/admin/card-photos`
+
+Upload a JPG, PNG or WebP of up to 4 MB, as the form field `file`. It goes to the `autoguessr/cards` folder in Cloudinary and returns `{ "publicId", "url" }`.
+
+#### `GET /api/admin/card-photos/url`
+
+Find the address of a photo kept on a card. `source` is `game:<image id>` or `upload:<Cloudinary id>`.

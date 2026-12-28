@@ -32,6 +32,7 @@ export const ADMIN_GROUPS = [
       { slug: "hardcore-reveals", label: "Hardcore reveals" },
       { slug: "daily-challenge", label: "Daily Challenge" },
       { slug: "car-of-the-day", label: "Car of the Day" },
+      { slug: "card-editor", label: "Card editor" },
     ],
   },
   {
