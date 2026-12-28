@@ -291,6 +291,33 @@ model RevealSettings {
   updatedAt DateTime @updatedAt
 }
 
+// A card saved in the admin card editor.
+model SavedCard {
+  id        String   @id @default(cuid())
+  name      String
+  settings  Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum CardReviewStatus {
+  approved
+  edited
+  needs_changes
+}
+
+// What an admin decided about one car maker's card in one edition.
+model CardReview {
+  make      String
+  edition   String
+  status    CardReviewStatus
+  settings  Json
+  note      String           @default("")
+  updatedAt DateTime         @updatedAt
+
+  @@id([make, edition])
+}
+
 model FeatureFlag {
   key         String   @id
   enabled     Boolean  @default(false)

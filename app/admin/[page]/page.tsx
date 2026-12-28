@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findAdminPage, type AdminPageSlug } from "../_components/admin-pages";
 import CarOfTheDayPanel from "../_components/CarOfTheDayPanel";
+import CardEditorPanel from "../_components/CardEditorPanel";
 import CategoriesPanel from "../_components/CategoriesPanel";
 import CropReviewPanel from "../_components/CropReviewPanel";
 import DailyChallengePanel from "../_components/DailyChallengePanel";
@@ -33,6 +34,7 @@ const PANELS: Record<AdminPageSlug, ComponentType> = {
   "hardcore-reveals": HardcoreRevealsPanel,
   "daily-challenge": DailyChallengePanel,
   "car-of-the-day": CarOfTheDayPanel,
+  "card-editor": CardEditorPanel,
   "photo-performance": StatsPanel,
   "library-health": LibraryHealthPanel,
 };

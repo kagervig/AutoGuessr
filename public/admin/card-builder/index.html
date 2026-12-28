@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- The card editor, shown inside the admin panel by CardEditorPanel. -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Card editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="top">
+  <input id="cardname" aria-label="Card name" maxlength="60" autocomplete="off" spellcheck="false">
+  <div class="tools">
+    <button id="undo" class="ic" aria-label="Undo" title="Undo"></button>
+    <button id="redo" class="ic" aria-label="Redo" title="Redo"></button>
+    <button id="random" title="Random card, keeping locked parts">Random</button>
+    <button id="export" title="Settings, pictures and import">Export</button>
+    <button id="save" class="main">Save</button>
+  </div>
+</header>
+<main>
+  <section id="stage" aria-label="Card preview">
+    <div id="fit"><div id="live"></div></div>
+    <div id="views">
+      <button id="flip" title="Show the back">Back</button>
+      <button id="small" title="See it at 180 pixels">Small</button>
+      <button id="compare" title="Compare with another card">Compare</button>
+      <button id="tiltbtn" hidden title="Tilt with the phone">Phone tilt</button>
+      <button id="grow" title="More room for the card">Larger</button>
+    </div>
+    <p id="say" role="status" aria-live="polite"></p>
+  </section>
+  <nav id="nav" aria-label="Parts of the card"><div id="tabs"></div></nav>
+  <section id="panel" aria-label="Settings">
+    <div id="rev" role="group" aria-label="Review" hidden>
+      <p><b id="revn"></b> <span id="revs" role="status"></span></p>
+      <div class="ra">
+        <button id="revprev" class="ic" aria-label="Previous maker" title="Previous maker"></button>
+        <button id="revnext" class="ic" aria-label="Next maker" title="Next maker"></button>
+        <button id="revok" class="main">Approve</button>
+        <button id="revfix" title="Mark it for changes and say what to change">Needs changes</button>
+        <button id="revorig" title="Throw away the edits to this maker">Undo edits</button>
+        <button id="revx" class="ic" aria-label="Stop reviewing" title="Stop reviewing"></button>
+      </div>
+      <input id="revnote" type="text" maxlength="300" placeholder="What should change?" aria-label="What should change?" autocomplete="off" hidden>
+    </div>
+    <div id="find"><input id="search" type="search" placeholder="Search every setting" aria-label="Search every setting" autocomplete="off"></div>
+    <div id="body"></div>
+  </section>
+</main>
+<dialog id="dlg"><div class="dh"><h2 id="dt"></h2><button id="dx" class="ic" aria-label="Close"></button></div><div id="db"></div></dialog>
+<script src="lib.js"></script>
+<script src="makers.js"></script>
+<script src="fonts.js"></script>
+<script src="patterns.js"></script>
+<script src="frames.js"></script>
+<script src="schema.js"></script>
+<script src="render.js"></script>
+<script src="presets.js"></script>
+<script src="live.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
