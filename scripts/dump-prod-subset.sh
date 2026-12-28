@@ -55,7 +55,7 @@ dump_table "Vehicle"         "SELECT * FROM \"Vehicle\" WHERE id IN (${VEHICLE_I
 dump_table "VehicleAlias"    "SELECT * FROM \"VehicleAlias\" WHERE \"vehicleId\" IN (${VEHICLE_IDS})"
 dump_table "VehicleCategory" "SELECT * FROM \"VehicleCategory\" WHERE \"vehicleId\" IN (${VEHICLE_IDS})"
 dump_table "Image"           "SELECT * FROM \"Image\" WHERE \"vehicleId\" IN (${VEHICLE_IDS}) AND \"isActive\" = true"
-dump_table "ImageStats"      "SELECT s.* FROM \"ImageStats\" s JOIN \"Image\" i ON i.id = s.\"imageId\" WHERE i.\"vehicleId\" IN (${VEHICLE_IDS})"
+dump_table "ImageStats"      "SELECT s.* FROM \"ImageStats\" s JOIN \"Image\" i ON i.id = s.\"imageId\" WHERE i.\"vehicleId\" IN (${VEHICLE_IDS}) AND i.\"isActive\" = true"
 
 echo "Loading into local DB (container: ${CONTAINER})..."
 
@@ -68,8 +68,31 @@ docker exec "$CONTAINER" psql -U postgres autoguessr_local -c "
 load_table() {
   local table="$1"
   local file="${TMPDIR_HOST}/${table}.csv"
-  docker exec -i "$CONTAINER" psql -U postgres autoguessr_local \
-    -c "COPY \"${table}\" FROM STDIN WITH CSV HEADER" < "$file"
+  local header columns extra extra_names shared
+  header="$(head -n 1 "$file" | tr -d '\r"')"
+  columns="\"${header//,/\",\"}\""
+
+  # Match columns by name: prod can have columns that this branch's schema lacks.
+  extra="$(docker exec "$CONTAINER" psql -U postgres autoguessr_local -v ON_ERROR_STOP=1 -t -A -c "
+    SELECT string_agg(format('ADD COLUMN %I text', c), ', ')
+    FROM unnest(string_to_array('${header}', ',')) c
+    WHERE c NOT IN (SELECT column_name FROM information_schema.columns
+                    WHERE table_schema = 'public' AND table_name = '${table}')")"
+  shared="$(docker exec "$CONTAINER" psql -U postgres autoguessr_local -v ON_ERROR_STOP=1 -t -A -c "
+    SELECT string_agg(format('%I', column_name), ',')
+    FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = '${table}'
+      AND column_name = ANY(string_to_array('${header}', ','))")"
+  if [[ -n "$extra" ]]; then
+    extra_names="${extra//ADD COLUMN /}"
+    echo "  ! ${table}: skipping prod-only columns (${extra_names// text/})"
+  fi
+
+  docker exec -i "$CONTAINER" psql -q -U postgres autoguessr_local -v ON_ERROR_STOP=1 \
+    -c "CREATE TEMP TABLE incoming (LIKE \"${table}\" INCLUDING DEFAULTS)" \
+    -c "${extra:+ALTER TABLE incoming ${extra}}" \
+    -c "COPY incoming (${columns}) FROM STDIN WITH CSV HEADER" \
+    -c "INSERT INTO \"${table}\" (${shared}) SELECT ${shared} FROM incoming" < "$file"
   echo "  ✓ ${table}"
 }
 
