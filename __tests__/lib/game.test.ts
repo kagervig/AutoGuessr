@@ -90,8 +90,7 @@ describe("fuzzyMatch", () => {
     expect(fuzzyMatch("MR2", "MR2 Spyder", ["MR2"])).toBe(true);
   });
 
-  it("should return true when Levenshtein distance is exactly 2", () => {
-    // "suppa" vs "supra" → distance 2 (two edits)
+  it("should forgive one typo in a five-letter name", () => {
     expect(fuzzyMatch("suppa", "supra", [])).toBe(true);
   });
 

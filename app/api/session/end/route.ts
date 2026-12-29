@@ -3,7 +3,7 @@ import { prisma } from "@/app/lib/prisma";
 
 export async function POST(request: NextRequest) {
   const body = await request.json();
-  const { gameId, finalScore } = body as { gameId: string; finalScore: number };
+  const { gameId } = body as { gameId: string };
 
   if (!gameId) {
     return Response.json({ error: "gameId is required" }, { status: 400 });
@@ -15,6 +15,7 @@ export async function POST(request: NextRequest) {
       id: true,
       endedAt: true,
       sessionToken: true,
+      rounds: { select: { guess: { select: { pointsEarned: true } } } },
     },
   });
 
@@ -31,10 +32,13 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Session already ended" }, { status: 409 });
   }
 
+  // Added up here because a score sent by the browser could be made up.
+  const finalScore = session.rounds.reduce((sum, round) => sum + (round.guess?.pointsEarned ?? 0), 0);
+
   const endedSession = await prisma.gameSession.update({
     where: { id: gameId },
-    data: { endedAt: new Date(), finalScore: finalScore ?? 0 },
+    data: { endedAt: new Date(), finalScore },
   });
 
-  return Response.json({ gameId, finalScore: finalScore ?? 0, endedAt: endedSession.endedAt });
+  return Response.json({ gameId, finalScore, endedAt: endedSession.endedAt });
 }

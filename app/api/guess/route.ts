@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     where: { id: roundId },
     include: {
       guess: true,
-      session: { select: { mode: true, sessionToken: true, featuredVehicleIdAtStart: true } },
+      session: { select: { mode: true, sessionToken: true, endedAt: true, featuredVehicleIdAtStart: true } },
       image: {
         select: {
           id: true,
@@ -65,6 +65,11 @@ export async function POST(request: NextRequest) {
   const cookie = request.cookies.get(`st_${round.gameId}`)?.value;
   if (!cookie || cookie !== round.session.sessionToken) {
     return Response.json({ error: "Unauthorised" }, { status: 401 });
+  }
+
+  // The answers can be seen once a game has ended
+  if (round.session.endedAt) {
+    return Response.json({ error: "This game is already over" }, { status: 409 });
   }
 
   const vehicle = round.image.vehicle;
