@@ -1,9 +1,10 @@
-// The avatars players can pick: helmets, steering wheels and car keys, drawn as enamel pins to match the badges.
+// The avatars players can pick: helmets, wheels, steering wheels and car keys, drawn as enamel pins to match the badges.
 import { useId, type ReactNode } from "react";
 
 const INK = "#17130a";
 const CREAM = "#f6ecd2";
 const STEEL = "#cfd5dc";
+const RIM_SPOKE_ANGLES = [0, 72, 144, 216, 288];
 const outline = { stroke: INK, strokeWidth: 3.5, strokeLinejoin: "round", strokeLinecap: "round" } as const;
 
 interface Avatar {
@@ -13,19 +14,22 @@ interface Avatar {
 }
 
 export const AVATARS = {
-  "goggles-helmet": {
-    name: "Goggles",
+  "alloy-rim": {
+    name: "Alloy Rim",
     enamel: "#0f6b45",
     art: (
       <>
-        <path d="M24 62h34l-3 14c-1 7-5 11-11 11-8 0-16-10-20-25Z" fill="#7a431d" {...outline} />
-        <circle cx={45} cy={79} r={2.6} fill={STEEL} />
-        <path d="M17 57C15 32 33 17 54 18c18 1 29 13 30 29l-24 3-3 21-27 2c-8-2-12-8-13-16Z" fill={CREAM} {...outline} />
-        <path d="M43 19c7-2 15-2 21 1l-2 27-17 3Z" fill="#d8102f" />
-        <path d="M17 49 62 38v11L18 60Z" fill="#7a431d" {...outline} strokeWidth={2.5} />
-        <path d="M60 33h23c5 0 8 4 8 9s-4 12-10 12H67c-6 0-9-4-9-10 0-5 0-8 2-11Z" fill={STEEL} {...outline} />
-        <path d="M66 39h16c2 0 3 2 3 4 0 3-2 6-5 6H69c-3 0-4-2-4-5Z" fill="#4db4e0" />
-        <path d="m69 47 6-8h4l-6 8Z" fill="#fff" opacity={0.75} />
+        <circle cx={50} cy={50} r={41} fill="#30343d" {...outline} />
+        <circle cx={50} cy={50} r={36} fill="none" stroke="#fff" strokeWidth={1.8} strokeDasharray="20 36.5" opacity={0.6} />
+        <circle cx={50} cy={50} r={30} fill={INK} />
+        <circle cx={50} cy={50} r={21} fill="#7d858f" />
+        <path d="M67 33a24 24 0 0 1 0 34l-8-8a13 13 0 0 0 0-18Z" fill="#e2453b" />
+        {RIM_SPOKE_ANGLES.map((angle) => (
+          <path key={angle} d="M45 48 42 22h16l-3 26Z" fill={STEEL} stroke={INK} strokeWidth={2} transform={`rotate(${angle} 50 50)`} />
+        ))}
+        <circle cx={50} cy={50} r={29} fill="none" stroke={STEEL} strokeWidth={5} />
+        <circle cx={50} cy={50} r={9.5} fill={STEEL} stroke={INK} strokeWidth={2} />
+        <circle cx={50} cy={50} r={4.5} fill="#ffc400" stroke={INK} strokeWidth={2} />
       </>
     ),
   },
