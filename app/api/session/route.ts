@@ -44,12 +44,13 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Session not found" }, { status: 404 });
   }
 
-  // These games prepare more rounds than anyone plays, so the unanswered ones were never shown
+  // These games prepare more rounds than anyone plays, so the unanswered ones were never shown.
+  // In the others an unanswered round holds its answer, so it stays hidden until the game is over.
   const hasSpareRounds = session.mode === GameMode.HigherLower || session.mode === GameMode.TimeAttack;
-  const playedRounds = hasSpareRounds ? session.rounds.filter((r) => r.guess) : session.rounds;
+  const visibleRounds = session.endedAt && !hasSpareRounds ? session.rounds : session.rounds.filter((r) => r.guess);
 
   // Enrich rounds with imageUrl
-  const rounds = playedRounds.map((r) => ({
+  const rounds = visibleRounds.map((r) => ({
     ...r,
     imageUrl: imageUrl(r.image.filename, r.image.vehicleId),
   }));
