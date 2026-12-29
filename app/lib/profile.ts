@@ -3,6 +3,7 @@ import { Prisma } from "@/app/generated/prisma/client";
 import { prisma } from "@/app/lib/prisma";
 import { toAvatarId, type AvatarId } from "./avatars";
 import type { BadgeTier, EarnedBadge } from "./badges";
+import { anonymizeInCommunity, renameInCommunity } from "./community-names";
 import { getCover, type CoverId } from "./covers";
 import { canSignIn } from "./google";
 import { getLevelProgress, type LevelProgress } from "./levels";
@@ -56,11 +57,10 @@ export async function setUsername(playerId: string, username: string): Promise<v
   if (problem) throw new UsernameError(problem);
   if (await isUsedInCommunity(playerId, username)) throw new UsernameError("That name is taken.");
   try {
-    await prisma.$transaction([
-      prisma.player.update({ where: { id: playerId }, data: { username, usernameKey: toUsernameKey(username) } }),
-      prisma.communityIdentification.updateMany({ where: { playerId }, data: { username } }),
-      prisma.communityVote.updateMany({ where: { playerId }, data: { username } }),
-    ]);
+    await prisma.$transaction(async (tx) => {
+      await tx.player.update({ where: { id: playerId }, data: { username, usernameKey: toUsernameKey(username) } });
+      await renameInCommunity(tx, playerId, username);
+    });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       throw new UsernameError("That name is taken.");
@@ -94,14 +94,12 @@ export async function getCommunityName(player: CurrentPlayer | null, typed: stri
 
 /** Removes the player and everything that identifies them. Scores stay in the totals without a name. */
 export async function deletePlayer(playerId: string): Promise<void> {
-  const username = `deleted_${crypto.randomUUID().slice(0, 8)}`;
-  await prisma.$transaction([
-    prisma.communityIdentification.updateMany({ where: { playerId }, data: { username } }),
-    prisma.communityVote.updateMany({ where: { playerId }, data: { username } }),
-    prisma.gameSession.updateMany({ where: { playerId }, data: { initials: null } }),
-    prisma.playerStats.deleteMany({ where: { playerId } }),
-    prisma.playerDimensionStats.deleteMany({ where: { playerId } }),
+  await prisma.$transaction(async (tx) => {
+    await anonymizeInCommunity(tx, playerId);
+    await tx.gameSession.updateMany({ where: { playerId }, data: { initials: null } });
+    await tx.playerStats.deleteMany({ where: { playerId } });
+    await tx.playerDimensionStats.deleteMany({ where: { playerId } });
     // Sign-ins, cards, XP and badges go with the player.
-    prisma.player.delete({ where: { id: playerId } }),
-  ]);
+    await tx.player.delete({ where: { id: playerId } });
+  });
 }

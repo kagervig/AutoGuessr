@@ -83,7 +83,7 @@ describe("normalise", () => {
 
 // ---------------------------------------------------------------------------
 // fuzzyMatch
-// If your answer is within 2 edits of the correct answer, it counts as a match
+// Long names forgive up to 2 typos. Short names, and names with a number, have to be exact.
 // ---------------------------------------------------------------------------
 
 describe("fuzzyMatch", () => {
@@ -118,6 +118,27 @@ describe("fuzzyMatch", () => {
 
   it("should return false when guess matches no alias", () => {
     expect(fuzzyMatch("Chevy", "Chevrolet", ["Chev"])).toBe(false);
+  });
+
+  it.each([
+    ["944", "911"], ["911", "928"], ["F40", "F50"], ["M5", "M3"], ["A4", "Q7"], ["Golf 3", "Golf 4"],
+    ["Golf", "Polo"], ["Fiat", "Seat"], ["VW", "MG"], ["Corsa", "Corsair"],
+  ])("should not accept %s for %s, which is a different name", (guess, target) => {
+    expect(fuzzyMatch(guess, target, [])).toBe(false);
+  });
+
+  it.each([["", "M3"], ["", "Ford"], ["--", "M3"], ["", "红旗"]])("should not accept %j for %s", (guess, target) => {
+    expect(fuzzyMatch(guess, target, [])).toBe(false);
+  });
+
+  it("should match a name written in another script", () => {
+    expect(fuzzyMatch("红旗", "红旗", [])).toBe(true);
+  });
+
+  it.each([
+    ["Lamborgini", "Lamborghini"], ["Porshe", "Porsche"], ["Mitsibushi", "Mitsubishi"], ["Suprra", "Supra"],
+  ])("should forgive the typo in %s for %s", (guess, target) => {
+    expect(fuzzyMatch(guess, target, [])).toBe(true);
   });
 });
 
@@ -307,6 +328,14 @@ const BASE_PARAMS = {
 };
 
 describe("scoreRound", () => {
+  // The browser reports the time, so it can be anything.
+  it.each([-1, -300_000_000, Number.NaN, Number.POSITIVE_INFINITY])("should keep the time bonus between 0 and 100 for %d ms", (elapsedMs) => {
+    const { timeBonus } = scoreRound({
+      elapsedMs, timeLimitMs: 30_000, makeCorrect: true, modelCorrect: true, yearDelta: 0, mode: GameMode.Standard,
+    });
+    expect(timeBonus).toBe(elapsedMs < 0 ? 100 : 0);
+  });
+
   describe("easy mode", () => {
     it("should award make + model points with 1.0 multiplier", () => {
       const result = scoreRound({

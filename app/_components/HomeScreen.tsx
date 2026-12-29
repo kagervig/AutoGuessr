@@ -50,8 +50,8 @@ export default function HomeScreen({ startError, initialMode, cotdSlot, enabledM
   }
 
   function getDailyState() {
-    if (deckStatus?.today === "waiting") return "waiting";
-    return isDailyFinished || deckStatus?.today === "done" ? "done" : "open";
+    // The browser remembers its last player, who may be someone else, so it only fills in until the server answers.
+    return deckStatus?.today ?? (isDailyFinished ? "done" : "open");
   }
 
   return (

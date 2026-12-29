@@ -287,6 +287,24 @@ describe("GET /api/daily-challenge/session", () => {
     expect(rounds[0].imageId).toBe("img-1");
   });
 
+  describe("when someone else played in this browser", () => {
+    const cookies = { [`dc_played_${CHALLENGE.id}`]: "their-session", ag_player: PLAYER_ID };
+
+    it.each([
+      ["finished", new Date()],
+      ["left unfinished", null],
+    ])("starts a new session after they %s theirs", async (_, completedAt) => {
+      vi.mocked(prisma.dailyChallengeSession.findUnique).mockImplementation((({ where }: { where: { id?: string } }) =>
+        Promise.resolve(where.id ? { ...SAVED_SESSION, id: "their-session", playerId: "someone-else", completedAt } : null)) as never);
+      const res = await GET(makeRequest({ date: "2025-01-01" }, cookies));
+      expect(res.status).toBe(200);
+      expect((await res.json()).sessionId).not.toBe("their-session");
+      expect(prisma.dailyChallengeSession.create).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ playerId: PLAYER_ID }) }),
+      );
+    });
+  });
+
   it("starts a session when the played cookie names one that no longer exists", async () => {
     const res = await GET(makeRequest({ date: "2025-01-01" }, { [`dc_played_${CHALLENGE.id}`]: "gone" }));
     expect(res.status).toBe(200);

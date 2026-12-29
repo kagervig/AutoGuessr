@@ -46,7 +46,7 @@ export function normalise(s: string): string {
  * A match is successful if the normalised guess:
  * 1. Exactly matches the normalised target.
  * 2. Matches any of the provided aliases.
- * 3. Has a Levenshtein distance of 2 or less from the target.
+ * 3. Is close enough to be a typo of the target. See `getAllowedTypos`.
  * 
  * @param guess - The user's input string.
  * @param target - The correct answer to compare against.
@@ -56,9 +56,22 @@ export function normalise(s: string): string {
 export function fuzzyMatch(guess: string, target: string, aliases: string[]): boolean {
   const g = normalise(guess);
   const t = normalise(target);
+  // Nothing is left of a name in another script, such as 红旗, so it has to match as it was typed.
+  if (!g) return guess.trim() !== "" && guess.trim() === target.trim();
   if (g === t) return true;
   if (aliases.some((a) => normalise(a) === g)) return true;
-  return levenshtein(g, t) <= 2;
+  return levenshtein(g, t) <= getAllowedTypos(g, t);
+}
+
+/**
+ * Short names and names with a number are often one edit away from another car, such as M3 and M5 or 911 and 944,
+ * so those have to be exact.
+ */
+function getAllowedTypos(guess: string, target: string): number {
+  if (/\d/.test(guess + target)) return 0;
+  const length = Math.min(guess.length, target.length);
+  if (length < 5) return 0;
+  return length < 8 ? 1 : 2;
 }
 
 export interface Choice {
@@ -270,10 +283,14 @@ export function scoreRound({
       ? Math.max(0, Math.round(200 * (1 - yearDelta / 5)))
       : null;
 
+  // The browser reports the time, so it can be anything. A missing or meaningless one earns no bonus.
+  const reportedMs = Number.isFinite(elapsedMs) ? elapsedMs : timeLimitMs;
+  const countedMs = Math.min(Math.max(reportedMs, 0), timeLimitMs);
+
   // Time bonus only applies when at least the make is correct
   const timeBonus =
     MODE_CONFIG[mode].hasSpeedPoints && makeCorrect
-      ? Math.max(0, Math.round(100 * (1 - elapsedMs / timeLimitMs)))
+      ? Math.max(0, Math.round(100 * (1 - countedMs / timeLimitMs)))
       : 0;
 
   const modeMultiplier =

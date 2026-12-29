@@ -1,6 +1,7 @@
 // Adds what a guest has earned to a player's account, then removes the guest.
 import type { Prisma } from "@/app/generated/prisma/client";
 import { XpReason } from "@/app/generated/prisma/enums";
+import { renameInCommunity } from "./community-names";
 import { getCardsSource, getDailySource, limitGameXp, toDay } from "./xp-rules";
 
 type Transaction = Prisma.TransactionClient;
@@ -14,6 +15,8 @@ export async function mergePlayers(tx: Transaction, guestId: string, playerId: s
   await tx.gameSession.updateMany({ where: { playerId: guestId }, data: { playerId } });
   await tx.communityIdentification.updateMany({ where: { playerId: guestId }, data: { playerId } });
   await tx.communityVote.updateMany({ where: { playerId: guestId }, data: { playerId } });
+  const account = await tx.player.findUnique({ where: { id: playerId }, select: { username: true, usernameKey: true } });
+  if (account?.usernameKey && account.username) await renameInCommunity(tx, playerId, account.username);
   await tx.playerStats.deleteMany({ where: { playerId: guestId } });
   await tx.playerDimensionStats.deleteMany({ where: { playerId: guestId } });
   await tx.player.deleteMany({ where: { id: guestId } });

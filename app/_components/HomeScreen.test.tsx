@@ -47,6 +47,12 @@ describe("HomeScreen", () => {
     expect(getStrip(new RegExp(`^${label}`))).toBeInTheDocument();
   });
 
+  it("offers today's pack when the browser remembers someone else finishing it", async () => {
+    finishToday();
+    renderHome();
+    expect(await screen.findByRole("button", { name: "Open today's pack" })).toBeInTheDocument();
+  });
+
   it("leaves out a mode that is switched off", () => {
     renderHome({ enabledModes: ["easy"] });
     expect(screen.queryByRole("button", { name: /^Hardcore/ })).not.toBeInTheDocument();
