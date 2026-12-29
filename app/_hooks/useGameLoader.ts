@@ -2,6 +2,7 @@
 // Fetches game data for a game session.
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useGameStart } from "@/app/components/GameStart/GameStartProvider";
 import { GameMode } from "@/app/lib/constants";
 import type { PairCar } from "@/app/_components/GameScreen/PairPicker";
 import type { Reveal } from "@/app/lib/reveal-types";
@@ -47,6 +48,7 @@ interface Result {
 
 export function useGameLoader({ mode, username, cfToken, playerId }: Params): Result {
   const router = useRouter();
+  const { finish, cancel } = useGameStart();
   const [gameData, setGameData] = useState<GameData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -72,12 +74,14 @@ export function useGameLoader({ mode, username, cfToken, playerId }: Params): Re
             typeof game.error === "string" &&
             game.error.toLowerCase().includes("not enough")
           ) {
+            cancel();
             router.replace(`/?${new URLSearchParams({ startError: game.error, mode })}`);
           } else if (canAutoRetry) {
             setRetrying(true);
             setAttempt(1);
           } else {
             setRetrying(false);
+            cancel();
             setError(game.error);
             setLoading(false);
           }
@@ -85,7 +89,9 @@ export function useGameLoader({ mode, username, cfToken, playerId }: Params): Re
           const crossOrigin = mode === GameMode.Hardcore ? "anonymous" : undefined;
           const firstUrl = game.rounds[0]?.imageUrl;
 
-          const reveal = () => {
+          const reveal = async () => {
+            if (cancelled) return;
+            await finish();
             if (cancelled) return;
             setRetrying(false);
             setGameData(game);
@@ -106,7 +112,7 @@ export function useGameLoader({ mode, username, cfToken, playerId }: Params): Re
             return;
           }
 
-          preloadRefs.current.push(preloadRoundImage(firstUrl, reveal, crossOrigin));
+          preloadRefs.current.push(preloadRoundImage(firstUrl, () => { reveal(); }, crossOrigin));
         }
       })
       .catch((err) => {
@@ -117,6 +123,7 @@ export function useGameLoader({ mode, username, cfToken, playerId }: Params): Re
             setAttempt(1);
           } else {
             setRetrying(false);
+            cancel();
             setError("Failed to load game. Please try again.");
             setLoading(false);
           }
@@ -131,7 +138,7 @@ export function useGameLoader({ mode, username, cfToken, playerId }: Params): Re
     };
     // NOTE: cfToken intentionally omitted — adding it would re-fetch and restart the game
     // after Turnstile verification. It is only needed on the initial load.
-  }, [mode, username, router, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mode, username, router, attempt, finish, cancel]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return { gameData, loading, error, retrying };
 }

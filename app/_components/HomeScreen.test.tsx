@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
-// Tests for HomeScreen: choosing a mode and starting a game.
-import { render, screen } from "@testing-library/react";
+// Tests for HomeScreen: today's challenge, choosing a mode and starting a game.
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import HomeScreen from "./HomeScreen";
-import { MODES } from "@/app/lib/constants";
+import { MODES, type ModeId } from "@/app/lib/constants";
 
 const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -12,42 +12,98 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/",
 }));
 
+const TODAY = "2026-12-28";
+const ALL_MODES: ModeId[] = MODES.map((m) => m.id);
+
+function renderHome(props: Partial<React.ComponentProps<typeof HomeScreen>> = {}) {
+  return render(<HomeScreen enabledModes={ALL_MODES} packColor="silver" cardCount={10} today={TODAY} {...props} />);
+}
+
+function finishToday() {
+  localStorage.setItem("ag_daily_history", JSON.stringify({ [TODAY]: "s-1" }));
+}
+
+const getStrip = (name: RegExp) => within(screen.getByRole("region", { name: "Pick a mode" })).getByRole("button", { name });
+
 beforeEach(() => {
   mockPush.mockReset();
   localStorage.clear();
+  Element.prototype.scrollIntoView = vi.fn();
 });
 
 describe("HomeScreen", () => {
-  it.each([...MODES])("renders the $label mode card", ({ label }) => {
-    render(<HomeScreen enabledModes={MODES.map((m) => m.id)} />);
-    expect(screen.getByText(label)).toBeInTheDocument();
+  it.each([...MODES])("lists $label", ({ label }) => {
+    renderHome();
+    expect(getStrip(new RegExp(`^${label}`))).toBeInTheDocument();
   });
 
-  const ALL_MODES = MODES.map((m) => m.id);
-
-  it("announces which mode is selected", async () => {
-    render(<HomeScreen enabledModes={ALL_MODES} />);
-    await userEvent.click(screen.getByRole("button", { name: /Rookie/ }));
-    expect(screen.getByRole("button", { name: /Rookie/ })).toHaveAttribute("aria-pressed", "true");
+  it("leaves out a mode that is switched off", () => {
+    renderHome({ enabledModes: ["easy"] });
+    expect(screen.queryByRole("button", { name: /^Hardcore/ })).not.toBeInTheDocument();
   });
 
-  it("starts the selected mode", async () => {
-    render(<HomeScreen enabledModes={ALL_MODES} />);
-    await userEvent.click(screen.getByRole("button", { name: /Rookie/ }));
+  it("starts with every mode closed", () => {
+    renderHome();
+    expect(screen.queryByRole("button", { name: "Start Engine" })).not.toBeInTheDocument();
+  });
+
+  it("announces which mode is open", async () => {
+    renderHome();
+    await userEvent.click(getStrip(/^Rookie/));
+    expect(getStrip(/^Rookie/)).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("closes the open mode when another is opened", async () => {
+    renderHome();
+    await userEvent.click(getStrip(/^Rookie/));
+    await userEvent.click(getStrip(/^Hardcore/));
+    expect(getStrip(/^Rookie/)).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("starts the open mode", async () => {
+    renderHome();
+    await userEvent.click(getStrip(/^Rookie/));
     await userEvent.click(screen.getByRole("button", { name: "Start Engine" }));
-    expect(mockPush.mock.calls[0][0]).toMatch(/^\/game\?mode=easy/);
+    expect(mockPush).toHaveBeenCalledWith("/game?mode=easy");
   });
 
-  it("offers today's result once the Daily Challenge is finished", async () => {
-    localStorage.setItem("ag_daily_history", JSON.stringify({ [new Date().toISOString().slice(0, 10)]: "s-1" }));
-    render(<HomeScreen enabledModes={ALL_MODES} />);
-    await userEvent.click(screen.getByRole("button", { name: /Daily Challenge/ }));
-    await userEvent.click(screen.getByRole("button", { name: "View Results" }));
-    expect(mockPush).toHaveBeenCalledWith("/game?mode=daily");
+  it("opens the mode a player came back from", () => {
+    renderHome({ initialMode: "easy" });
+    expect(getStrip(/^Rookie/)).toHaveAttribute("aria-expanded", "true");
   });
 
   it("shows why a game could not start", () => {
-    render(<HomeScreen enabledModes={ALL_MODES} initialMode="easy" startError="Not enough cars available." />);
+    renderHome({ initialMode: "easy", startError: "Not enough cars available." });
     expect(screen.getByRole("alert")).toHaveTextContent("Not enough cars available.");
+  });
+
+  describe("today's challenge", () => {
+    it.each(["Open today's pack", "Play today's challenge"])("starts from %s", async (name) => {
+      renderHome();
+      await userEvent.click(screen.getByRole("button", { name }));
+      expect(mockPush).toHaveBeenCalledWith("/game?mode=daily");
+    });
+
+    it("says how many cars there are", () => {
+      renderHome({ cardCount: 7 });
+      expect(screen.getByText(/^7 cars\./)).toBeInTheDocument();
+    });
+
+    it("offers today's result once it is finished", async () => {
+      finishToday();
+      renderHome();
+      await userEvent.click(screen.getByRole("button", { name: "View Results" }));
+      expect(mockPush).toHaveBeenCalledWith("/game?mode=daily");
+    });
+
+    it("is left out when the daily is switched off", () => {
+      renderHome({ enabledModes: ["easy"] });
+      expect(screen.queryByRole("button", { name: /today/ })).not.toBeInTheDocument();
+    });
+  });
+
+  it("keeps the drifting cards away from screen readers", () => {
+    renderHome();
+    expect(screen.queryByRole("button", { name: /Twingo/ })).not.toBeInTheDocument();
   });
 });

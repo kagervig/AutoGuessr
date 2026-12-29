@@ -26,7 +26,7 @@ export const MODES = [
   {
     id: GameMode.Daily,
     label: "Daily Challenge",
-    description: "One challenge, every day. Shared with the world.",
+    description: "The same cars for everyone. One try a day.",
   },
   {
     id: GameMode.Easy,

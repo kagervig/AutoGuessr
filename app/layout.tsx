@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Manrope, Outfit } from "next/font/google";
+import { Anton, Manrope, Outfit } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { GameStartProvider } from "@/app/components/GameStart/GameStartProvider";
 import { MotionPreferences } from "@/app/components/ui/MotionPreferences";
 import "./globals.css";
 
@@ -11,6 +12,12 @@ const manrope = Manrope({
 
 const outfit = Outfit({
   variable: "--font-outfit",
+  subsets: ["latin"],
+});
+
+const anton = Anton({
+  variable: "--font-anton",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -44,10 +51,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${outfit.variable} h-full antialiased`}
+      className={`${manrope.variable} ${outfit.variable} ${anton.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <MotionPreferences>{children}</MotionPreferences>
+        <MotionPreferences>
+          <GameStartProvider>{children}</GameStartProvider>
+        </MotionPreferences>
         <Analytics />
       </body>
     </html>

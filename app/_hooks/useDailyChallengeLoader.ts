@@ -1,6 +1,7 @@
 "use client";
 // Fetches and bootstraps a daily challenge game session.
 import { useEffect, useState } from "react";
+import { useGameStart } from "@/app/components/GameStart/GameStartProvider";
 import { preloadRoundImage } from "@/app/lib/round-image";
 
 export interface DailyChallengeRound {
@@ -39,6 +40,8 @@ export function useDailyChallengeLoader({ date, playerId }: Params): Result {
   const [error, setError] = useState<string | null>(null);
   const [existingSessionId, setExistingSessionId] = useState<string | null>(null);
 
+  const { finish, cancel } = useGameStart();
+
   useEffect(() => {
     const controller = new AbortController();
     const params = new URLSearchParams();
@@ -50,11 +53,14 @@ export function useDailyChallengeLoader({ date, playerId }: Params): Result {
       signal: controller.signal,
     })
       .then((r) => r.json())
-      .then((json: DailyChallengeData & { error?: string; existingSessionId?: string }) => {
+      .then(async (json: DailyChallengeData & { error?: string; existingSessionId?: string }) => {
         if (json.error) {
+          cancel();
           setError(json.error);
           setExistingSessionId(json.existingSessionId ?? null);
         } else {
+          await finish();
+          if (controller.signal.aborted) return;
           setData(json);
           json.rounds.slice(json.roundScores.length + 1).forEach((round) => preloadRoundImage(round.imageUrl));
         }
@@ -62,13 +68,14 @@ export function useDailyChallengeLoader({ date, playerId }: Params): Result {
       })
       .catch((err: unknown) => {
         if (err instanceof Error && err.name !== "AbortError") {
+          cancel();
           setError("Failed to load daily challenge. Please try again.");
           setLoading(false);
         }
       });
 
     return () => controller.abort();
-  }, [date, playerId]);
+  }, [date, playerId, finish, cancel]);
 
   return { data, loading, error, existingSessionId };
 }

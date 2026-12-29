@@ -85,8 +85,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Spinners keep turning: they are the only sign that something is loading */
-  *:not(.animate-spin),
+  /* Spinners keep turning: they are the only sign that something is loading. The homepage's cards slow down instead. */
+  *:not(.animate-spin, .storm-drift),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Flag, Trophy, TrendingUp, Search, Menu, X } from "lucide-react";
+import { cn } from "@/app/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/identify", label: "COMMUNITY", Icon: Search },
@@ -11,11 +12,22 @@ const NAV_ITEMS = [
   { href: "/leaderboard", label: "LEADERBOARD", Icon: Trophy },
 ];
 
-export function Navbar() {
+interface Props {
+  /** See-through, for a page whose own artwork runs underneath. */
+  isClear?: boolean;
+}
+
+export function Navbar({ isClear = false }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <nav className="fixed top-0 inset-x-0 z-50 glass-panel border-b border-white/5">
+    <nav
+      className={cn(
+        "top-0 inset-x-0 z-50",
+        isClear ? "absolute" : "fixed glass-panel border-b border-white/5",
+        isClear && (menuOpen ? "bg-background" : "bg-gradient-to-b from-background via-background/70 to-transparent"),
+      )}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2 group cursor-pointer">
@@ -32,7 +44,10 @@ export function Navbar() {
               <Link
                 key={href}
                 href={href}
-                className="text-sm font-semibold tracking-wider text-muted-foreground hover:text-white transition-colors flex items-center gap-2"
+                className={cn(
+                  "text-sm font-semibold tracking-wider hover:text-white transition-colors flex items-center gap-2",
+                  isClear ? "text-white" : "text-muted-foreground",
+                )}
               >
                 <Icon className="w-4 h-4" />
                 <span>{label}</span>
@@ -46,7 +61,7 @@ export function Navbar() {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="sm:hidden p-2 -mr-2 text-muted-foreground hover:text-white transition-colors"
+            className={cn("sm:hidden p-2.5 -mr-2.5 hover:text-white transition-colors", isClear ? "text-white" : "text-muted-foreground")}
           >
             {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>

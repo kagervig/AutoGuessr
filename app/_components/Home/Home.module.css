@@ -1,0 +1,236 @@
+/* The homepage: a storm of cards behind the title, today's pack, and a strip for each mode. */
+
+.page {
+  --page: #0a0a0b;
+  --gold: #ffc400;
+  --content: 1180px;
+  --gutter: 16px;
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--page);
+  color: #fafafa;
+}
+
+/* Hero */
+.hero { position: relative; isolation: isolate; overflow: hidden; }
+.front {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: max(620px, calc(100svh - 40px));
+  padding: 76px var(--gutter) 28px;
+  text-align: center;
+  pointer-events: none;
+}
+.front button { pointer-events: auto; }
+.front h1,
+.today h2,
+.modes h2,
+.stripName,
+.start,
+.viewerTitle {
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+}
+/* The last letter leans past its own box, so the title is moved back to look centred. */
+.front h1 { font-size: 19.4vw; transform: translateX(-0.03em); }
+.tagline { margin-top: 8px; font-size: 17px; font-weight: 800; }
+.offers { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; margin-top: 18px; }
+
+/* Storm */
+.storm { position: absolute; inset: 0; overflow: hidden; }
+.lanes {
+  --card: 104px;
+  --gap: 12px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gap);
+  width: 150%;
+  height: 150%;
+  transform: translate(-50%, -50%) rotate(-13deg);
+}
+.lane { flex: none; height: calc(var(--card) * 1.4); }
+.belt { display: flex; gap: var(--gap); width: max-content; animation: drift var(--loop) linear infinite; will-change: transform; }
+.lane:nth-child(even) .belt { animation-direction: reverse; }
+.storm[data-paused="true"] .belt { animation-play-state: paused; }
+@keyframes drift { to { transform: translateX(calc(-50% - var(--gap) / 2)); } }
+.stormCard {
+  flex: none;
+  width: var(--card);
+  height: calc(var(--card) * 1.4);
+  border-radius: 5.5% / 4%;
+  background: #1d1d21 center / cover;
+  cursor: pointer;
+}
+.dusk {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(72% 52% at 50% 62%, rgba(10, 10, 11, 0.94), rgba(10, 10, 11, 0.76) 55%, rgba(10, 10, 11, 0.25)),
+    linear-gradient(transparent 82%, var(--page));
+}
+@media (prefers-reduced-motion: reduce) {
+  .belt { animation-duration: 160s; }
+}
+@media (max-width: 759px) {
+  .stormCard[data-position="7"],
+  .stormCard[data-position="8"],
+  .stormCard[data-position="9"] { display: none; }
+}
+
+/* Today's pack */
+.pack {
+  --wrapper-width: clamp(150px, 23svh, 216px);
+  position: relative;
+  flex: none;
+  width: var(--wrapper-width);
+  height: calc(var(--wrapper-width) * 1.42);
+  border-radius: 3px;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.65);
+  transform: rotate(-5deg);
+  transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+  cursor: pointer;
+}
+.pack:hover { transform: rotate(-2deg) scale(1.03); }
+.today { max-width: 400px; }
+.today h2 { font-size: 34px; }
+.today p { margin-top: 8px; font-size: 16px; font-weight: 600; line-height: 1.45; }
+.today .countdown { font-weight: 800; }
+.countdown span { font-variant-numeric: tabular-nums; }
+.today .start { margin-top: 16px; }
+
+.start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 0 28px;
+  border-radius: 14px;
+  background: var(--mode-color);
+  box-shadow: 0 6px 0 var(--mode-deep);
+  color: var(--mode-ink);
+  font-size: 24px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: transform 0.12s;
+  cursor: pointer;
+}
+.start:hover { transform: translateY(-2px); }
+.start:active { transform: translateY(4px); }
+
+/* Modes */
+.modes { position: relative; padding-top: 26px; }
+.modes h2 { padding: 0 var(--gutter) 16px; font-size: 40px; }
+.strip { scroll-margin-block: 20px; }
+.strip + .strip { border-top: 3px solid var(--page); }
+.stripHead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 84px;
+  overflow: hidden;
+  padding-left: var(--gutter);
+  background: var(--mode-color);
+  color: var(--mode-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.stripName { position: relative; z-index: 1; font-size: 36px; white-space: nowrap; }
+.stripSummary { display: none; }
+.stripArt {
+  position: absolute;
+  inset: 0 -14px 0 auto;
+  width: 142px;
+  clip-path: polygon(24px 0, 100% 0, 100% 100%, 0 100%);
+}
+.stripArt img { object-fit: cover; object-position: 50% var(--mode-art-position); transition: transform 0.3s; }
+.stripHead:hover img,
+.stripHead[aria-expanded="true"] img { transform: scale(1.08); }
+.stripPanel { display: grid; justify-items: stretch; gap: 16px; padding: 20px var(--gutter) 30px; background: #151518; animation: open 0.25s ease-out; }
+@keyframes open { from { opacity: 0; } }
+.panelSummary { font-size: 17px; font-weight: 600; line-height: 1.45; }
+.rules { display: flex; flex-wrap: wrap; gap: 8px; }
+.rules li { padding: 8px 14px; border-left: 4px solid var(--mode-color); background: #242428; font-size: 15px; font-weight: 700; }
+.error { padding: 12px 16px; border-radius: 10px; background: #b3132f; color: #fff; font-weight: 700; }
+.modes > .error { margin: 0 var(--gutter) 16px; }
+.page :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+/* Inside the strip, because its neighbours would cover an outline around it. */
+.page .stripHead:focus-visible { outline-color: var(--mode-ink); outline-offset: -7px; }
+
+.legal { display: flex; justify-content: center; gap: 8px; padding: 14px var(--gutter) calc(20px + env(safe-area-inset-bottom)); color: #b9b9c0; font-size: 14px; }
+.legal a { display: flex; align-items: center; min-height: 44px; padding: 0 10px; }
+.legal a:hover { color: #fff; text-decoration: underline; }
+
+/* A storm card held up close */
+.viewer { position: relative; display: grid; justify-items: center; gap: 28px; }
+.heldCard {
+  position: relative;
+  z-index: 1;
+  width: min(300px, 74vw);
+  aspect-ratio: 1 / 1.4;
+  border-radius: 5.5% / 4%;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  will-change: transform;
+}
+.heldCard:active { cursor: grabbing; }
+.heldFront,
+.heldBack { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.heldFront { background: center / cover; }
+.heldFront::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent calc(var(--glare-x, 50%) - 26%), rgba(255, 255, 255, 0.34) var(--glare-x, 50%), transparent calc(var(--glare-x, 50%) + 22%));
+}
+.heldBack { display: grid; place-items: center; background: #141416; box-shadow: inset 0 0 0 4px #f22a4a; color: #f22a4a; }
+.heldBack svg { width: 46%; }
+.heldCard[data-side="back"] .heldFront,
+.heldCard[data-side="front"] .heldBack { display: none; }
+.viewerTitle { font-size: 34px; text-align: center; }
+.close { position: absolute; right: -8px; top: -64px; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #0a0a0b; cursor: pointer; }
+
+@media (min-width: 760px) {
+  .page { --gutter: max(32px, calc((100% - var(--content)) / 2)); }
+  .front { padding: 84px 32px 40px; }
+  .front h1 { font-size: min(16.5vw, 27.5svh); }
+  .tagline { margin-top: 2px; font-size: 21px; }
+  .offers { flex-direction: row; justify-content: center; gap: 44px; max-width: 1120px; text-align: left; }
+  .lanes { --card: max(168px, 11.5vw); --gap: 18px; width: 130%; }
+  .lane:last-child { display: none; }
+  .pack { --wrapper-width: clamp(180px, 27svh, 252px); }
+  .today { flex: 0 1 380px; }
+  .today h2 { font-size: 46px; }
+  .modes { padding-top: 44px; }
+  .modes h2 { padding-bottom: 22px; font-size: 60px; }
+  .stripHead { height: 112px; }
+  .stripName { flex: 0 0 440px; font-size: 58px; }
+  .stripSummary { position: relative; z-index: 1; display: block; flex: 0 1 330px; font-family: var(--font-manrope), sans-serif; font-size: 17px; letter-spacing: normal; font-weight: 700; line-height: 1.4; }
+  .stripArt { right: 0; width: min(34%, 430px); clip-path: polygon(34px 0, 100% 0, 100% 100%, 0 100%); }
+  .stripPanel { justify-items: start; padding-block: 26px 36px; }
+  .panelSummary { display: none; }
+  .panelStart { min-width: 240px; }
+}
+@media (min-width: 760px) and (max-width: 1099px) {
+  .offers { gap: 28px; }
+  .stripName { flex-basis: auto; }
+  .stripSummary { display: none; }
+  .panelSummary { display: block; }
+}

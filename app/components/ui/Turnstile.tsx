@@ -14,16 +14,18 @@ interface Props {
   siteKey: string;
   onToken: (token: string) => void;
   onError: () => void;
+  /** The visitor has to do something, such as tick a box. */
+  onNeedsVisitor: () => void;
 }
 
-export function Turnstile({ siteKey, onToken, onError }: Props) {
+export function Turnstile({ siteKey, onToken, onError, onNeedsVisitor }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isReady, setIsReady] = useState(false);
 
   // Keeps the widget from being rendered again when a parent passes different functions.
-  const callbacksRef = useRef({ onToken, onError });
+  const callbacksRef = useRef({ onToken, onError, onNeedsVisitor });
   useEffect(() => {
-    callbacksRef.current = { onToken, onError };
+    callbacksRef.current = { onToken, onError, onNeedsVisitor };
   });
 
   useEffect(() => {
@@ -33,6 +35,7 @@ export function Turnstile({ siteKey, onToken, onError }: Props) {
       sitekey: siteKey,
       theme: "dark",
       callback: (token: string) => callbacksRef.current.onToken(token),
+      "before-interactive-callback": () => callbacksRef.current.onNeedsVisitor(),
       "error-callback": () => {
         callbacksRef.current.onError();
         return true;
