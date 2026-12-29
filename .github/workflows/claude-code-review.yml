@@ -1,21 +1,19 @@
+# On-demand Claude review: add the "claude-review" label to a PR to run it.
+# The label is removed when the review ends, so add it again to re-run.
 name: Code Review
 on:
   pull_request:
-    types: [opened, synchronize, ready_for_review, reopened]
-
-concurrency:
-  group: review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+    types: [labeled]
 
 jobs:
   review:
-    if: github.event.pull_request.draft == false
+    if: github.event.label.name == 'claude-review'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-      pull-requests: read
-      issues: read
+      pull-requests: write
+      issues: write
       id-token: write
     steps:
       - uses: actions/checkout@v6
@@ -34,3 +32,8 @@ jobs:
             summary with gh pr comment.
           claude_args: >-
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*)"
+      - name: Remove the label so it can be added again
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method DELETE "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/claude-review" || true
