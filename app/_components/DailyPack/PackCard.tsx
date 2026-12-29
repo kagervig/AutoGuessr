@@ -192,6 +192,7 @@ function FinishedFace({ faceRef, reveal, imageUrl, cardNumber, cardCount }: Fini
         <span>{cardNumber}/{cardCount}</span>
       </footer>
       <i className={styles.glare} />
+      <div className={styles.design} data-design />
     </div>
   );
 }

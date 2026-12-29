@@ -28,9 +28,13 @@ const STEP_UP_STAGGER_MS = 26;
 
 const NEARLY_FACE_UP_DEGREES = 26;
 
+type Glare = ReturnType<typeof getGlare>;
+
 interface Card {
   body: CardBody;
   element: HTMLElement | null;
+  /** Told where the light falls each time the card moves. */
+  onLight: ((glare: Glare) => void) | null;
 }
 
 interface Watcher {
@@ -56,7 +60,7 @@ export class Deck {
     this.layout = getTableLayout(FALLBACK_SIZE.width, FALLBACK_SIZE.height, cardCount);
     this.stage = answeredCount > 0 ? "stacked" : "wrapped";
     this.order = Array.from({ length: cardCount }, (_, i) => (i + answeredCount) % cardCount);
-    this.cards = Array.from({ length: cardCount }, () => ({ body: new CardBody({ rotateY: FACE_DOWN }), element: null }));
+    this.cards = Array.from({ length: cardCount }, () => ({ body: new CardBody({ rotateY: FACE_DOWN }), element: null, onLight: null }));
     this.settle();
   }
 
@@ -91,6 +95,11 @@ export class Deck {
   onFrontTap(listener: () => void): () => void {
     this.tapListeners.add(listener);
     return () => this.tapListeners.delete(listener);
+  }
+
+  lightCard(index: number, onLight: (glare: Glare) => void) {
+    this.cards[index].onLight = onLight;
+    this.paint(this.cards[index]);
   }
 
   setLayout(layout: TableLayout) {
@@ -304,7 +313,7 @@ export class Deck {
     this.frameId = isMoving ? requestAnimationFrame(this.advance) : 0;
   };
 
-  private paint({ body, element }: Card) {
+  private paint({ body, element, onLight }: Card) {
     if (!element) return;
     const { x, y, scale, rotateX, rotateY, rotateZ } = body.pose;
     element.style.transform =
@@ -315,6 +324,7 @@ export class Deck {
     element.style.setProperty("--glare-x", `${glare.x.toFixed(1)}%`);
     element.style.setProperty("--glare-y", `${glare.y.toFixed(1)}%`);
     element.style.setProperty("--glare", glare.strength.toFixed(2));
+    onLight?.(glare);
   }
 }
 

@@ -19,7 +19,9 @@ import { LeaveGameDialog } from "../GameScreen/LeaveGameDialog";
 import { SubmitError } from "../GameScreen/SubmitError";
 import { ImageFeedbackButtons } from "../ImageFeedbackButtons";
 import { AnswerButtons } from "./AnswerButtons";
+import { loadCardEngine } from "./card-engine";
 import { Deck, waitFor } from "./deck";
+import { drawCard } from "./draw-card";
 import { getTableLayout } from "./layout";
 import { playKeyframes, prefersCalmMotion, toMs, wait } from "./motion";
 import { OPENING_HINTS, pickOpening } from "./openings";
@@ -28,6 +30,8 @@ import { SealedPack } from "./SealedPack";
 import styles from "./DailyPack.module.css";
 
 const MISS_PAUSE_MS = 420;
+const DRAW_LIMIT_MS = 1500;
+const DESIGN_WIDTH = 360;
 const FILL_EASING = "cubic-bezier(.3,.1,.2,1)";
 
 interface Props {
@@ -96,6 +100,10 @@ export function DailyPackGame({ data, username }: Props) {
   }, [deck, cardCount]);
 
   useEffect(() => {
+    loadCardEngine().catch(reportDrawingError);
+  }, []);
+
+  useEffect(() => {
     if (phase !== "dealing") return;
     let isLive = true;
     async function deal() {
@@ -134,7 +142,14 @@ export function DailyPackGame({ data, username }: Props) {
     }
     async function showFinishedCard(isStillLive: () => boolean) {
       setBurstRound(currentIndex);
-      if (finishedFaceRef.current) await playFill(finishedFaceRef.current, deck.isCalm);
+      const face = finishedFaceRef.current;
+      if (face) {
+        face.style.visibility = "hidden";
+        await showDesign(face);
+        face.style.visibility = "";
+        if (!isStillLive()) return;
+        await playFill(face, deck.isCalm);
+      }
       if (!isStillLive()) return;
       await waitFor("beat", deck.isCalm);
       if (!isStillLive()) return;
@@ -142,9 +157,21 @@ export function DailyPackGame({ data, username }: Props) {
       setZoomedRound(currentIndex);
       deck.presentFront();
     }
+    // Without a design, or when one takes too long, the plain finished card stays.
+    async function showDesign(face: HTMLElement) {
+      const host = face.querySelector<HTMLElement>("[data-design]");
+      const photo = face.querySelector("img");
+      if (!host || !photo || !reveal?.vehicle) return;
+      const drawing = drawCard(host, { vehicle: reveal.vehicle, photo, cardNumber: currentIndex + 1, cardCount })
+        .catch(reportDrawingError);
+      const card = await Promise.race([drawing, wait(DRAW_LIMIT_MS)]);
+      if (!card) return;
+      face.dataset.drawn = "";
+      deck.lightCard(currentIndex, ({ x, y, strength }) => card.target(x / 100 - 0.5, y / 100 - 0.5, strength));
+    }
     showResult(reveal.correct);
     return () => { isLive = false; };
-  }, [deck, reveal, currentIndex]);
+  }, [deck, reveal, currentIndex, cardCount]);
 
   useEffect(() => {
     if (canContinue && !isLeaving) continueRef.current?.focus({ preventScroll: true });
@@ -359,9 +386,14 @@ const CONTROL_BUTTON_CLASS =
 function setLayoutVariables(root: HTMLElement, deck: Deck) {
   const { cardWidth, wrapper } = deck.layout;
   root.style.setProperty("--card-width", `${cardWidth}px`);
+  root.style.setProperty("--design-scale", String(cardWidth / DESIGN_WIDTH));
   root.style.setProperty("--wrapper-width", `${wrapper.width}px`);
   root.style.setProperty("--wrapper-height", `${wrapper.height}px`);
   root.style.setProperty("--wrapper-y", `${wrapper.y}px`);
+}
+
+function reportDrawingError(error: unknown) {
+  console.warn("[DailyPack] Couldn't draw a finished card, so the plain one is used.", error);
 }
 
 function playFill(face: HTMLElement, isCalm: boolean): Promise<void> {

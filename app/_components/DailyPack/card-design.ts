@@ -1,0 +1,39 @@
+// Turns an answered car into a card design: the car maker's own look, with this car's details on it.
+import type { CardVehicle } from "@/app/_hooks/useDailyChallengeSession";
+import { RARITIES } from "@/app/lib/constants";
+import type { CardDesign, CardEdition, CardEngine } from "./card-engine";
+
+const CARD_EDITION: CardEdition = "std";
+const SET_NAME = "AUTOGUESSR DAILY PACK";
+const ACCENTS_AND_PUNCTUATION = /[^\p{L}\p{N}]/gu;
+
+interface PackPosition {
+  cardNumber: number;
+  cardCount: number;
+}
+
+function toMakeKey(make: string): string {
+  return make.normalize("NFD").replace(ACCENTS_AND_PUNCTUATION, "").toLowerCase();
+}
+
+/** Returns null when there is no design for the car's maker. */
+export function createCardDesign(
+  engine: CardEngine, vehicle: CardVehicle, { cardNumber, cardCount }: PackPosition,
+): CardDesign | null {
+  const makeKey = toMakeKey(vehicle.make);
+  const maker = engine.makers.find(({ n }) => toMakeKey(n) === makeKey);
+  if (!maker) return null;
+
+  const design = engine.presets.maker(maker, CARD_EDITION);
+  return {
+    ...design,
+    title: { ...design.title, text: vehicle.model, year: String(vehicle.year) },
+    // The stats in a maker's design are for its sample car, not for the car in the photo.
+    stats: { ...design.stats, on: false },
+    layout: { ...design.layout, spare: "photo" },
+    rare: { ...design.rare, n: RARITIES.indexOf(vehicle.rarity) + 1, of: RARITIES.length },
+    foot: { ...design.foot, set: SET_NAME, no: `${cardNumber}/${cardCount}`, right: "" },
+    // The deck tilts the card and casts its shadow.
+    move: { ...design.move, x: 0, y: 0, sh: 0, halo: 0, idle: "none" },
+  };
+}

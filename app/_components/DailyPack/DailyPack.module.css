@@ -119,6 +119,11 @@
   mix-blend-mode: overlay;
   opacity: calc(0.12 + 0.5 * var(--glare, 0));
 }
+/* The engine draws at a fixed size, so it is scaled to the card. */
+.design { position: absolute; inset: 0 auto auto 0; visibility: hidden; transform: scale(var(--design-scale)); transform-origin: 0 0; }
+.finished[data-drawn] { background: none; box-shadow: none; }
+.finished[data-drawn] > * { visibility: hidden; }
+.finished[data-drawn] > .design { visibility: visible; }
 .burst {
   position: absolute;
   right: -14px;

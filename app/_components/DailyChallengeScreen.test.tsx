@@ -9,6 +9,8 @@ const { mockPush, mockRouter } = vi.hoisted(() => {
   return { mockPush, mockRouter: { push: mockPush } };
 });
 vi.mock("next/navigation", () => ({ useRouter: () => mockRouter }));
+// The page can't load scripts here, so the card designs never arrive and the plain finished cards are used.
+vi.mock("./DailyPack/card-engine", () => ({ loadCardEngine: () => new Promise(() => {}) }));
 
 const SESSION = {
   sessionId: "s-1",
