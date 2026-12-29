@@ -1,0 +1,58 @@
+/* Styles and fonts for a live card, used by the card editor and the Daily Pack. */
+@font-face{font-family:'ag-inter';font-weight:500;src:url(fonts/inter-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-inter';font-weight:800;src:url(fonts/inter-800.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-barlow';font-weight:500;src:url(fonts/barlow-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-barlow';font-weight:800;src:url(fonts/barlow-800.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-jost';font-weight:500;src:url(fonts/jost-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-jost';font-weight:700;src:url(fonts/jost-700.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-outfit';font-weight:500;src:url(fonts/outfit-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-outfit';font-weight:700;src:url(fonts/outfit-700.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-space-grotesk';font-weight:500;src:url(fonts/space-grotesk-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-space-grotesk';font-weight:700;src:url(fonts/space-grotesk-700.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-saira-condensed';font-weight:600;src:url(fonts/saira-condensed-600.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-saira-condensed';font-weight:800;src:url(fonts/saira-condensed-800.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-oswald';font-weight:500;src:url(fonts/oswald-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-oswald';font-weight:700;src:url(fonts/oswald-700.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-cormorant-garamond';font-weight:600;src:url(fonts/cormorant-garamond-600.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-cormorant-garamond';font-weight:700;src:url(fonts/cormorant-garamond-700.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-playfair-display';font-weight:500;src:url(fonts/playfair-display-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-playfair-display';font-weight:800;src:url(fonts/playfair-display-800.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-fredoka';font-weight:500;src:url(fonts/fredoka-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-fredoka';font-weight:700;src:url(fonts/fredoka-700.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-orbitron';font-weight:500;src:url(fonts/orbitron-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-orbitron';font-weight:800;src:url(fonts/orbitron-800.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-cinzel';font-weight:500;src:url(fonts/cinzel-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-cinzel';font-weight:700;src:url(fonts/cinzel-700.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-alfa-slab-one';font-weight:400;src:url(fonts/alfa-slab-one-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-anton';font-weight:400;src:url(fonts/anton-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-dm-serif-display';font-weight:400;src:url(fonts/dm-serif-display-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-michroma';font-weight:400;src:url(fonts/michroma-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-russo-one';font-weight:400;src:url(fonts/russo-one-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-saira-stencil-one';font-weight:400;src:url(fonts/saira-stencil-one-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-rozha-one';font-weight:400;src:url(fonts/rozha-one-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-caveat';font-weight:600;src:url(fonts/caveat-600.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-bebas-neue';font-weight:400;src:url(fonts/bebas-neue-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-monoton';font-weight:400;src:url(fonts/monoton-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-audiowide';font-weight:400;src:url(fonts/audiowide-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-righteous';font-weight:400;src:url(fonts/righteous-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-black-ops-one';font-weight:400;src:url(fonts/black-ops-one-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-limelight';font-weight:400;src:url(fonts/limelight-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-racing-sans-one';font-weight:400;src:url(fonts/racing-sans-one-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-faster-one';font-weight:400;src:url(fonts/faster-one-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-share-tech-mono';font-weight:400;src:url(fonts/share-tech-mono-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-bungee';font-weight:400;src:url(fonts/bungee-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-abril-fatface';font-weight:400;src:url(fonts/abril-fatface-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'ag-pacifico';font-weight:400;src:url(fonts/pacifico-400.woff2) format('woff2');font-display:swap}
+.agl{position:relative;perspective:1100px}
+.agl-t{position:absolute;inset:0;will-change:transform}
+.agl-sh,.agl-sh svg{position:absolute;inset:0;overflow:visible}
+.agl-sh .mv{transform:translate(var(--sx),var(--sy))}
+.agl-c{position:absolute;inset:0;isolation:isolate;overflow:hidden}
+.agl-l{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;overflow:hidden}
+.agl-l>canvas,.agl-l>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.agl-l>i{position:absolute;inset:0;display:block}
+.agl-l>.pt,.agl-l>.b{inset:auto;left:-40%;top:-40%;width:180%;height:180%;background:var(--paint) 0 0/100% 100% no-repeat}
+.agl-l>.pt{transform:translate(calc(var(--dx)*var(--r)),calc(var(--dy)*var(--r)))}
+.agl-l>.b{background-image:var(--bars);transform:translate(calc(var(--dx)*-1.3),calc(var(--dy)*-1.3))}
+.agl-l>.h{background:radial-gradient(circle calc(var(--W)*.62) at calc(var(--lx)*var(--W)) calc(var(--ly)*var(--H)),#fff,#fff0)}
+.lite .agl-l[data-id=gl3],.lite .agl-l[data-id=gl4],.lite .agl-l[data-id=sheen],.lite .agl-l>.b{display:none!important}
