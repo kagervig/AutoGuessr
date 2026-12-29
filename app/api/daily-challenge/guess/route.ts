@@ -73,6 +73,15 @@ export async function POST(request: NextRequest) {
   const bonusFlags = (session.roundBonuses as RoundBonus[])[roundIndex];
   const isFinal = roundIndex === session.answerVehicleIds.length - 1;
 
+  if (roundIndex > session.roundScores.length) {
+    return Response.json({ error: "Rounds must be guessed in order" }, { status: 400 });
+  }
+
+  const vehicle = await prisma.vehicle.findUnique({
+    where: { id: correctVehicleId },
+    select: { make: true, model: true, year: true, countryOfOrigin: true, rarity: true },
+  });
+
   if (roundIndex < session.roundScores.length) {
     const savedScore = session.roundScores[roundIndex];
     const savedCorrect = savedScore > 0;
@@ -80,6 +89,7 @@ export async function POST(request: NextRequest) {
     return Response.json({
       correct: savedCorrect,
       correctVehicleId,
+      vehicle,
       score: savedScore,
       bonusesEarned: savedCorrect ? getBonusesEarned(bonusFlags) : [],
       isFinal,
@@ -87,10 +97,6 @@ export async function POST(request: NextRequest) {
         ? { totalScore: savedTotal, ...(await getDailyStanding(session.challengeId, savedTotal, session.timeRemainingMs)) }
         : {}),
     });
-  }
-
-  if (roundIndex > session.roundScores.length) {
-    return Response.json({ error: "Rounds must be guessed in order" }, { status: 400 });
   }
 
   // 2. Score the round
@@ -131,7 +137,7 @@ export async function POST(request: NextRequest) {
 
   // 3A. Return mid-game result
   if (!isFinal) {
-    return Response.json({ correct: isCorrect, correctVehicleId, score, bonusesEarned, isFinal: false });
+    return Response.json({ correct: isCorrect, correctVehicleId, vehicle, score, bonusesEarned, isFinal: false });
   }
 
   // 3B. Calculate final score and leaderboard position
@@ -140,6 +146,7 @@ export async function POST(request: NextRequest) {
   return Response.json({
     correct: isCorrect,
     correctVehicleId,
+    vehicle,
     score,
     bonusesEarned,
     isFinal: true,

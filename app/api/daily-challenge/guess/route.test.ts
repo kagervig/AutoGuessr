@@ -18,6 +18,7 @@ vi.mock("@/app/lib/prisma", () => ({
       findUnique: vi.fn(),
       upsert: vi.fn(),
     },
+    vehicle: { findUnique: vi.fn() },
   },
 }));
 
@@ -36,6 +37,8 @@ const SCORING = {
   dailyDiscoveryBonus: 0,
   pointsEarned: 1190,
 };
+
+const VEHICLE = { make: "Toyota", model: "Supra", year: 1993, countryOfOrigin: "Japan", rarity: "rare" };
 
 const NO_BONUSES = { isHardcore: false, isCotd: false, isRareFind: false };
 
@@ -62,6 +65,7 @@ beforeEach(() => {
   vi.mocked(prisma.dailyChallengeSession.update).mockResolvedValue({} as never);
   vi.mocked(prisma.dailyChallengeSession.count).mockResolvedValue(0);
   vi.mocked(scoreRound).mockReturnValue(SCORING as never);
+  vi.mocked(prisma.vehicle.findUnique).mockResolvedValue(VEHICLE as never);
 });
 
 describe("POST /api/daily-challenge/guess", () => {
@@ -148,6 +152,27 @@ describe("POST /api/daily-challenge/guess", () => {
     const body = await res.json();
     expect(body.correct).toBe(false);
     expect(body.correctVehicleId).toBe("v-1");
+  });
+
+  it.each([
+    ["a mid-game round", { roundIndex: 0, vehicleId: "v-1" }, []],
+    ["an incorrect guess", { roundIndex: 0, vehicleId: "v-wrong" }, []],
+    ["the final round", { roundIndex: 9, vehicleId: "v-10" }, Array.from({ length: 9 }, () => 1000)],
+    ["a round sent again", { roundIndex: 0, vehicleId: "v-1" }, [1190]],
+  ])("returns the details of the correct car for %s", async (_name, guess, roundScores) => {
+    vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue({ ...SESSION, roundScores } as never);
+    const res = await POST(makeRequest({ sessionId: "s-1", ...guess }));
+    expect((await res.json()).vehicle).toEqual(VEHICLE);
+  });
+
+  it("looks up the correct car, not the guessed one", async () => {
+    await POST(makeRequest({ sessionId: "s-1", roundIndex: 0, vehicleId: "v-wrong" }));
+    expect(prisma.vehicle.findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "v-1" } }));
+  });
+
+  it("keeps the car's details out of an out-of-order response", async () => {
+    const res = await POST(makeRequest({ sessionId: "s-1", roundIndex: 2, vehicleId: "v-3" }));
+    expect(await res.json()).not.toHaveProperty("vehicle");
   });
 
   it("returns no bonuses on an incorrect guess even when flags are set", async () => {
