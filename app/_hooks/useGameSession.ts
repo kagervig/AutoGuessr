@@ -400,7 +400,7 @@ export function useGameSession({
         const endRes = await fetch("/api/session/end", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ gameId: gameData!.gameId, finalScore: score }),
+          body: JSON.stringify({ gameId: gameData!.gameId }),
         });
         if (endRes.status === 401) {
           router.push("/");

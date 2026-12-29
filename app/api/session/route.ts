@@ -42,12 +42,22 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Session not found" }, { status: 404 });
   }
 
+  // An unanswered round holds its answer, so it stays hidden until the game is over
+  const visibleRounds = session.endedAt ? session.rounds : session.rounds.filter((r) => r.guess);
+
   // Enrich rounds with imageUrl
-  const rounds = session.rounds.map((r) => ({
+  const rounds = visibleRounds.map((r) => ({
     ...r,
     imageUrl: imageUrl(r.image.filename, r.image.vehicleId),
   }));
 
-  return Response.json({ ...session, rounds, personalBest: null });
+  return Response.json({
+    ...session,
+    rounds,
+    personalBest: null,
+    // Anyone with the results link can read this response.
+    sessionToken: undefined,
+    playerId: undefined,
+  });
 }
 

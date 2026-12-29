@@ -98,6 +98,13 @@ describe("POST /api/guess", () => {
     expect(res.status).toBe(401);
   });
 
+  it("should return 409 once the game has ended, when its answers can be seen", async () => {
+    mockRound({ session: { mode: "standard", sessionToken: TOKEN, endedAt: new Date() } });
+    const res = await POST(makeRequest({ roundId: ROUND_ID, guessedMake: "Toyota", guessedModel: "Supra" }, `st_${GAME_ID}=${TOKEN}`));
+    expect(res.status).toBe(409);
+    expect(prisma.guess.create).not.toHaveBeenCalled();
+  });
+
   it("should proceed past auth with a valid cookie", async () => {
     mockRound();
     vi.mocked(prisma.guess.create).mockResolvedValue({ id: "guess-1" } as never);
