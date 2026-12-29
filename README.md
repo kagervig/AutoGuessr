@@ -43,6 +43,11 @@ npm install
 
 Copy `.env.local.example` to `.env.local` and fill in your values:
 
+Signing in is hidden until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. To get them, create an OAuth client of type "Web application" in the Google Cloud console, with these authorized redirect URIs:
+
+- `http://localhost:3000/api/auth/google/callback`
+- `https://<production domain>/api/auth/google/callback`
+
 **4. Start the local database**
 
 ```bash

@@ -8,6 +8,7 @@
 import { after } from "next/server";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
+import { awardDaily, tryAward } from "@/app/lib/awards";
 import { scoreRound } from "@/app/lib/game";
 import { MODE_CONFIG } from "@/app/lib/mode-config";
 import { recordImageResult } from "@/app/lib/image-stats";
@@ -141,6 +142,7 @@ export async function POST(request: NextRequest) {
   }
 
   // 3B. Calculate final score and leaderboard position
+  await tryAward(() => awardDaily(sessionId));
   const standing = await getDailyStanding(session.challengeId, totalScore, timeRemainingMs);
 
   return Response.json({

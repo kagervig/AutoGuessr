@@ -1,11 +1,15 @@
 // My deck: the cards a player has kept from their dailies.
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { addBadgePages } from "@/app/_components/Deck/badge-pages";
 import { DeckScreen } from "@/app/_components/Deck/DeckScreen";
+import { describeCardRewards } from "@/app/lib/awards";
+import { getCover } from "@/app/lib/covers";
 import { FEATURE_FLAG_KEY } from "@/app/lib/feature-flags";
 import { isFeatureEnabled } from "@/app/lib/feature-flags-server";
-import { readPlayerId } from "@/app/lib/player";
+import { getPlayer } from "@/app/lib/player";
 import { getDeckBook, getDeckStatus } from "@/app/lib/player-cards";
+import { getProfile, loadBadges } from "@/app/lib/profile";
 
 export const metadata: Metadata = {
   title: "My deck — Autoguessr",
@@ -18,19 +22,26 @@ interface Props {
 
 export default async function DeckPage({ searchParams }: Props) {
   const { arrived } = await searchParams;
-  const playerId = readPlayerId(await cookies());
-  const [book, status, isDailyOn] = await Promise.all([
+  const player = await getPlayer(await cookies());
+  const playerId = player?.id ?? null;
+  const [book, status, isDailyOn, profile, badges, arrivalNote] = await Promise.all([
     getDeckBook(playerId),
     getDeckStatus(playerId),
     isFeatureEnabled(FEATURE_FLAG_KEY.DailyChallenge),
+    getProfile(player),
+    playerId ? loadBadges(playerId) : [],
+    playerId && arrived !== undefined ? describeCardRewards(playerId) : null,
   ]);
   return (
     <DeckScreen
-      book={book}
+      book={addBadgePages(book, badges)}
       daily={status.today}
       isDailyOn={isDailyOn}
       today={new Date().toISOString().slice(0, 10)}
       hasArrivals={arrived !== undefined}
+      cover={getCover(profile.coverId, profile.progress.level)}
+      arrivalNote={arrivalNote}
+      canSave={profile.canSignIn && !profile.isSignedIn}
     />
   );
 }

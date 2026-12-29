@@ -63,7 +63,15 @@ PostgreSQL, accessed via Prisma ORM.
 
 ### Players
 
-**`Player`** — optional username (@unique), createdAt, lastSeenAt. A row is saved when someone starts a daily. The `ag_player` cookie holds its id, so clearing cookies starts a new deck.
+**`Player`** — optional username (@unique), usernameKey (the name in lower case, null until the player chooses one), cover, createdAt, lastSeenAt. A row is saved when someone starts a game. A guest's id is in the `ag_player` cookie, so clearing cookies starts a new deck.
+
+**`Account`** — links a player to a Google account by googleId (@unique). No email, name or photo is stored.
+
+**`SignIn`** — one browser that is signed in: a SHA-256 hash of its cookie's token, playerId and expiresAt (90 days).
+
+**`XpEvent`** — XP a player was given: reason, amount, and the source it came from. Unique on `[playerId, source]`, so nothing pays twice. A player's level is worked out from the total (`app/lib/levels.ts`).
+
+**`PlayerBadge`** — a badge tier the player has earned. The badges themselves are in `app/lib/badges.ts`.
 
 **`PlayerCard`** — a car the player kept from a daily: playerId, vehicleId, the photo they saw, the daily session it came from, and earnedAt. A player has each car at most once.
 

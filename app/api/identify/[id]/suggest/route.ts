@@ -1,5 +1,7 @@
 import type { NextRequest } from "next/server";
+import { getPlayer } from "@/app/lib/player";
 import { prisma } from "@/app/lib/prisma";
+import { getCommunityName } from "@/app/lib/profile";
 import { computeAgreements, confirmedFromAgreements } from "@/app/lib/staging";
 
 interface Params {
@@ -31,9 +33,15 @@ export async function POST(request: NextRequest, { params }: Params) {
     return Response.json({ error: "This image is not open for community identification" }, { status: 400 });
   }
 
+  const player = await getPlayer(request.cookies);
+  const name = await getCommunityName(player, username);
+  if (!name) {
+    return Response.json({ error: "That name belongs to another player. Please choose a different one." }, { status: 409 });
+  }
+
   // Upsert the user's suggestion (one record per user per image)
   await prisma.communityIdentification.upsert({
-    where: { stagingImageId_username: { stagingImageId: id, username: username.trim() } },
+    where: { stagingImageId_username: { stagingImageId: id, username: name } },
     update: {
       suggestedMake: make ?? null,
       suggestedModel: model ?? null,
@@ -42,7 +50,8 @@ export async function POST(request: NextRequest, { params }: Params) {
     },
     create: {
       stagingImageId: id,
-      username: username.trim(),
+      username: name,
+      playerId: player?.id,
       suggestedMake: make ?? null,
       suggestedModel: model ?? null,
       suggestedYear: year ? parseInt(year, 10) : null,

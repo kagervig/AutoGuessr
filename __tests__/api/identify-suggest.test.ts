@@ -4,6 +4,7 @@ import { POST } from "@/app/api/identify/[id]/suggest/route";
 
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
+    player: { findUnique: vi.fn() },
     stagingImage: { findUnique: vi.fn(), update: vi.fn() },
     communityIdentification: { upsert: vi.fn(), findMany: vi.fn() },
   },
@@ -66,6 +67,13 @@ describe("POST /api/identify/[id]/suggest", () => {
     mockStagingImage({ status: "PENDING_REVIEW" });
     const res = await POST(makeRequest({ username: "user1", make: "Toyota" }), makeParams());
     expect(res.status).toBe(400);
+  });
+
+  it("should refuse a name that belongs to a player", async () => {
+    mockStagingImage();
+    vi.mocked(prisma.player.findUnique).mockResolvedValueOnce({ id: "player-1" } as never);
+    const res = await POST(makeRequest({ username: "User1", make: "Toyota" }), makeParams());
+    expect(res.status).toBe(409);
   });
 
   it("should return agreements on a successful suggestion", async () => {

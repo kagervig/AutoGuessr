@@ -14,7 +14,7 @@ import {
   getChallengeByDate,
 } from "@/app/lib/daily-challenge";
 import { getOrCreateTodaysFeatured } from "@/app/lib/car-of-the-day";
-import { createPlayerCookie, savePlayer, toPlayerId } from "@/app/lib/player";
+import { getOrCreatePlayer, rememberPlayer, savePlayer } from "@/app/lib/player";
 import { createSeededRandom } from "@/app/lib/seeded-random";
 
 const PLAYED_COOKIE_MAX_AGE = 60 * 60 * 24 * 366; // 366 days
@@ -49,7 +49,8 @@ function findSessionByPlayer(playerId: string, challengeId: number) {
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const dateParam = searchParams.get("date");
-  const playerId = toPlayerId(request.cookies, searchParams.get("playerId"));
+  const player = await getOrCreatePlayer(request.cookies, searchParams.get("playerId"));
+  const playerId = player.id;
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const targetDate = dateParam ?? todayStr;
@@ -211,6 +212,6 @@ export async function GET(request: NextRequest) {
     "Set-Cookie",
     `${cookieName}=${sessionId}; HttpOnly; SameSite=Strict; Max-Age=${PLAYED_COOKIE_MAX_AGE}; Path=/${isProduction ? "; Secure" : ""}`,
   );
-  response.headers.append("Set-Cookie", createPlayerCookie(playerId));
+  rememberPlayer(response, player);
   return response;
 }

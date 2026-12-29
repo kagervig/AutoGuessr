@@ -11,7 +11,10 @@ vi.mock("@/app/lib/prisma", () => ({
       findMany: vi.fn(),
     },
     player: {
-      upsert: vi.fn(),
+      createMany: vi.fn(),
+    },
+    account: {
+      findUnique: vi.fn(),
     },
     gameSession: {
       create: vi.fn(),

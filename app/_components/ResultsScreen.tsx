@@ -7,11 +7,15 @@ import { Flag, RotateCcw, ArrowLeft, Trophy, CheckCircle, Share2 } from "lucide-
 import { ErrorScreen } from "@/app/components/ui/ErrorScreen";
 import { LoadingScreen } from "@/app/components/ui/LoadingScreen";
 import { ScoringNudge } from "@/app/components/ui/ScoringNudge";
+import { useProfile } from "@/app/_hooks/useProfile";
+import { useShare } from "@/app/_hooks/useShare";
 import type { DailyPack } from "@/app/_hooks/useStartGame";
 import { calcGrade } from "@/app/lib/grade";
 import { LEADERBOARD_MODES, getModeLabel } from "@/app/lib/modes";
 import { DailyPrompt } from "./Deck/DailyPrompt";
+import { RewardPanel } from "./Profile/RewardPanel";
 import { InitialsEntry } from "./results/InitialsEntry";
+import { NameEntry } from "./results/NameEntry";
 import { ScorePanel } from "./results/ScorePanel";
 import { RoundBreakdown } from "./results/RoundBreakdown";
 import type { SessionData } from "./results/types";
@@ -31,8 +35,8 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, showRe
   const [session, setSession] = useState<SessionData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [initialsSubmitted, setInitialsSubmitted] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [shareError, setShareError] = useState<string | null>(null);
+  const { isCopied, error: shareError, share } = useShare();
+  const playerName = useProfile()?.username ?? null;
 
   useEffect(() => {
     fetch(`/api/session?gameId=${gameId}`)
@@ -61,19 +65,7 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, showRe
   async function handleShare() {
     const url = window.location.href;
     const text = `I scored ${score.toLocaleString()} pts (Grade ${grade}) on Autoguessr — can you beat it?`;
-    setShareError(null);
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: "Autoguessr", text, url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }
-    } catch (err) {
-      const isCancelled = err instanceof DOMException && err.name === "AbortError";
-      if (!isCancelled) setShareError("Couldn't share. Copy the link from your address bar instead.");
-    }
+    await share(text, url);
   }
 
   return (
@@ -106,10 +98,11 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, showRe
 
           {/* Initials entry or confirmation */}
           {showLeaderboard && hasToken && !initialsSubmitted && (
-            <InitialsEntry
-              gameId={gameId}
-              onSubmitted={() => setInitialsSubmitted(true)}
-            />
+            playerName ? (
+              <NameEntry gameId={gameId} username={playerName} onSubmitted={() => setInitialsSubmitted(true)} />
+            ) : (
+              <InitialsEntry gameId={gameId} onSubmitted={() => setInitialsSubmitted(true)} />
+            )
           )}
 
           {showLeaderboard && initialsSubmitted && (
@@ -154,7 +147,7 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, showRe
                   className="flex-1 inline-flex items-center justify-center gap-2 border border-white/20 text-white font-bold tracking-widest uppercase px-5 py-3 rounded-full hover:bg-white/10 transition-all text-xs sm:text-sm"
                 >
                   <Share2 className="w-4 h-4 shrink-0" />
-                  {copied ? "Copied!" : "Share Results"}
+                  {isCopied ? "Copied!" : "Share Results"}
                 </button>
                 <button
                   onClick={() => router.push("/")}
@@ -167,6 +160,8 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, showRe
           </div>
           {shareError && <p role="alert" className="px-6 pb-5 text-center text-sm text-red-400">{shareError}</p>}
         </motion.div>
+
+        {hasToken && <RewardPanel gameId={gameId} />}
 
         {/* Scoring nudge */}
         {hasToken && dailyPack && <DailyPrompt pack={dailyPack} />}

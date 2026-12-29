@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { getLevelProgress } from "@/app/lib/levels";
 import { prisma } from "@/app/lib/prisma";
 import { GameMode } from "@/app/lib/constants";
 import { TIME_ATTACK } from "@/app/lib/mode-config";
@@ -51,12 +52,20 @@ export async function GET(request: NextRequest) {
       finalScore: true,
       mode: true,
       startedAt: true,
+      player: { select: { id: true, username: true, usernameKey: true } },
     },
   });
+  const named = sessions.flatMap(({ player }) => (player?.usernameKey ? [player.id] : []));
+  const xpTotals = await prisma.xpEvent.groupBy({ by: ["playerId"], where: { playerId: { in: named } }, _sum: { amount: true } });
+  const xpByPlayer = new Map(xpTotals.map(({ playerId, _sum }) => [playerId, _sum.amount ?? 0]));
 
   const entries = sessions.map((s, i) => ({
     rank: i + 1,
     initials: s.initials as string,
+    // Null for a guest, who is known only by their initials.
+    player: s.player?.usernameKey
+      ? { username: s.player.username, level: getLevelProgress(xpByPlayer.get(s.player.id) ?? 0).level }
+      : null,
     score: s.finalScore as number,
     mode: s.mode,
     date: s.startedAt.toISOString(),

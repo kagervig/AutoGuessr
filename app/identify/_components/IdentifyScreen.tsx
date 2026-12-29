@@ -4,6 +4,7 @@
 import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { useProfile } from "@/app/_hooks/useProfile";
 import { Navbar } from "@/app/components/layout/Navbar";
 
 const CONFIRMATION_THRESHOLD = 5;
@@ -178,7 +179,8 @@ export default function IdentifyScreen() {
   const [hasLoadError, setHasLoadError] = useState(false);
   const savedUsername = useSyncExternalStore(subscribeToStorage, () => localStorage.getItem(USERNAME_KEY) ?? "", () => "");
   const [typedUsername, setTypedUsername] = useState<string | null>(null);
-  const username = typedUsername ?? savedUsername;
+  const playerName = useProfile()?.username ?? null;
+  const username = playerName ?? typedUsername ?? savedUsername;
   const [forms, setForms] = useState<Record<string, SuggestForm>>({});
   const [submitting, setSubmitting] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<Set<string>>(new Set());
@@ -287,6 +289,7 @@ export default function IdentifyScreen() {
             id="driver-tag"
             type="text"
             value={username}
+            readOnly={playerName !== null}
             onChange={(e) => setTypedUsername(e.target.value)}
             placeholder="ENTER ALIAS"
             className="w-full sm:w-72 bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-sm font-bold uppercase tracking-wider text-white placeholder:text-white/50 focus:outline-none focus:border-primary transition-colors"

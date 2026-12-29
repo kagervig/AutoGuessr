@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Navbar } from "@/app/components/layout/Navbar";
 import { useMediaQuery } from "@/app/_hooks/useMediaQuery";
 import { GameMode } from "@/app/lib/constants";
+import type { Cover } from "@/app/lib/covers";
 import { POCKETS_PER_PAGE, type DeckBook, type DeckPocket } from "@/app/lib/deck-book";
 import { getModeStyle } from "@/app/lib/mode-theme";
 import type { DeckStatus } from "@/app/lib/player-cards";
@@ -34,9 +35,14 @@ interface Props {
   today: string;
   /** The player has just chosen their cards, which fly into their pockets. */
   hasArrivals: boolean;
+  cover: Cover;
+  /** What the cards that just arrived gave the player. */
+  arrivalNote: string | null;
+  /** The player is a guest who could sign in to keep their cards. */
+  canSave: boolean;
 }
 
-export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals }: Props) {
+export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals, cover, arrivalNote, canSave }: Props) {
   const step = useMediaQuery(PAIR_QUERY) ? 2 : 1;
   const binderRef = useRef<BinderHandle>(null);
   const setsRef = useRef<HTMLDivElement>(null);
@@ -54,6 +60,8 @@ export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals }: Props
   const shownPages = [at, at + 1].slice(0, step).filter((index) => index < pageCount);
   const shownSets = new Set(shownPages.map((index) => book.pages[index].setIndex));
   const firstSet = Math.min(...shownSets);
+
+  const notice = isEmpty ? null : findNotice(daily, arrivalNote, canSave);
 
   const flying = arrivals.filter(({ car }) => !landedIds.has(car.id));
   const awayIds = new Set([...flying.map(({ car }) => car.id), ...(opened ? [opened.pocket.car.id] : [])]);
@@ -102,15 +110,15 @@ export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals }: Props
   return (
     <div className={cn(styles.page, styles.deck)} style={getModeStyle(GameMode.Daily)}>
       <Navbar />
-      <main className={styles.binder} data-waiting={daily === "waiting" && !isEmpty} onKeyDown={handleKeyDown}>
+      <main className={styles.binder} data-waiting={notice !== null} onKeyDown={handleKeyDown}>
         <header className={styles.deckHeader}>
           <h1>My deck</h1>
           <p><b>{book.owned}</b> of {book.total} cards</p>
           <progress className={styles.progress} value={book.owned} max={Math.max(1, book.total)} aria-hidden="true" />
         </header>
-        {daily === "waiting" && !isEmpty && (
-          <Link href="/deck/choose" className={styles.waiting}>
-            <span>Your new cards are waiting</span> <b>Choose them</b>
+        {notice && (
+          <Link href={notice.href} className={styles.waiting}>
+            <span>{notice.text}</span> <b>{notice.action}</b>
           </Link>
         )}
         <div ref={setsRef} role="group" aria-label="Go to a set" className={styles.sets}>
@@ -134,6 +142,7 @@ export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals }: Props
             step={step}
             page={page}
             hasCover={!isEmpty}
+            cover={cover}
             awayIds={awayIds}
             newIds={newIds}
             onPageChange={setPage}
@@ -167,6 +176,14 @@ export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals }: Props
       )}
     </div>
   );
+}
+
+/** There is room for one, so the cards the player still has to choose come first. */
+function findNotice(daily: Props["daily"], arrivalNote: string | null, canSave: boolean) {
+  if (daily === "waiting") return { href: "/deck/choose", text: "Your new cards are waiting", action: "Choose them" };
+  if (arrivalNote) return { href: "/profile", text: arrivalNote, action: "See your profile" };
+  if (canSave) return { href: "/profile", text: "Your deck only lives in this browser", action: "Keep it" };
+  return null;
 }
 
 function describePages(pages: number[], pageCount: number): string {

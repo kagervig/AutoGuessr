@@ -26,6 +26,7 @@ const RANK_COLORS: Record<number, string> = {
 interface LeaderboardEntry {
   rank: number;
   initials: string;
+  player: { username: string; level: number } | null;
   score: number;
   mode: string;
   date: string;
@@ -171,9 +172,17 @@ export default function LeaderboardScreen({ initialMode, enabledModes }: Props) 
                     {entry.rank}
                   </span>
                   {/* Initials — prominent, monospace arcade style */}
-                  <span className="w-14 shrink-0 font-mono text-xl font-black tracking-widest text-white">
-                    {entry.initials}
+                  <span
+                    className={cn(
+                      "font-black text-white",
+                      entry.player ? "min-w-0 text-lg truncate" : "w-14 shrink-0 font-mono text-xl tracking-widest",
+                    )}
+                  >
+                    {entry.player?.username ?? entry.initials}
                   </span>
+                  {entry.player && (
+                    <span className="shrink-0 text-sm font-bold text-gold">Level {entry.player.level}</span>
+                  )}
                   <div className="flex-1 min-w-0">
                     {!mode && entryMode && (
                       <p className="text-xs text-muted-foreground uppercase tracking-widest">

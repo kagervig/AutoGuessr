@@ -21,6 +21,7 @@ vi.mock("@/app/lib/game", () => ({
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     player: { createMany: vi.fn() },
+    account: { findUnique: vi.fn() },
     dailyChallengeSession: {
       findUnique: vi.fn(),
       create: vi.fn(),

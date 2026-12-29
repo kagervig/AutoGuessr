@@ -3,16 +3,19 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Flag, GalleryVerticalEnd, Trophy, TrendingUp, Search, Menu, X } from "lucide-react";
+import { Flag, GalleryVerticalEnd, Trophy, TrendingUp, Search, Menu, X, CircleUser } from "lucide-react";
 import { useDeckStatus } from "@/app/_hooks/useDeckStatus";
+import { useProfile } from "@/app/_hooks/useProfile";
 import { cn } from "@/app/lib/utils";
 
 const DECK_HREF = "/deck";
+const PROFILE_HREF = "/profile";
 const NAV_ITEMS = [
   { href: DECK_HREF, label: "MY DECK", Icon: GalleryVerticalEnd },
   { href: "/identify", label: "COMMUNITY", Icon: Search },
   { href: "/scoring", label: "SCORING", Icon: TrendingUp },
   { href: "/leaderboard", label: "LEADERBOARD", Icon: Trophy },
+  { href: PROFILE_HREF, label: "PROFILE", Icon: CircleUser },
 ];
 
 interface Props {
@@ -23,6 +26,7 @@ interface Props {
 export function Navbar({ isClear = false }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const cardCount = useDeckStatus()?.count ?? null;
+  const level = useProfile()?.progress.level ?? null;
 
   return (
     <nav
@@ -56,6 +60,7 @@ export function Navbar({ isClear = false }: Props) {
                 <Icon className="w-4 h-4" />
                 <span>{label}</span>
                 {href === DECK_HREF && <CardCount count={cardCount} />}
+                {href === PROFILE_HREF && <Level level={level} />}
               </Link>
             ))}
           </div>
@@ -92,6 +97,7 @@ export function Navbar({ isClear = false }: Props) {
                 <Icon className="w-4 h-4" />
                 <span>{label}</span>
                 {href === DECK_HREF && <CardCount count={cardCount} />}
+                {href === PROFILE_HREF && <Level level={level} />}
               </Link>
             ))}
           </div>
@@ -99,6 +105,10 @@ export function Navbar({ isClear = false }: Props) {
       </div>
     </nav>
   );
+}
+
+function Level({ level }: { level: number | null }) {
+  return <span className={cn("min-w-14 text-gold tabular-nums", level === null && "invisible")}>Level {level ?? 1}</span>;
 }
 
 /** Keeps its width while the count loads, so the links beside it don't move. */

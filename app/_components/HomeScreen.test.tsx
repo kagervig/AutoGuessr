@@ -7,6 +7,8 @@ import HomeScreen from "./HomeScreen";
 import { MODES, type ModeId } from "@/app/lib/constants";
 import type { DeckStatus } from "@/app/lib/player-cards";
 
+vi.mock("@/app/_hooks/useProfile", () => ({ useProfile: () => null }));
+
 const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush, back: vi.fn() }),

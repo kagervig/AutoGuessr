@@ -15,6 +15,7 @@ const RESULT = { sessionId: "s-1", totalScore: 9190, rank: 18, totalPlayers: 212
 
 function mockPicks(picks: Partial<PickState> | null) {
   global.fetch = vi.fn((input: string) => {
+    if (input.startsWith("/api/player")) return Promise.resolve({ ok: false } as Response);
     const body = input.startsWith("/api/deck/status")
       ? { count: 0, today: "done", newest: [] }
       : { sessionId: "s-1", rounds: [], pickCount: 0, picked: null, ...picks };

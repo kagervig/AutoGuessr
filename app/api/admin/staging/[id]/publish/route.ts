@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import type { BodyStyle, Era, Rarity } from "../../../../../generated/prisma/client";
+import { awardIdentifications, tryAward } from "@/app/lib/awards";
 import { prisma } from "@/app/lib/prisma";
 import { BODY_STYLES, ERAS, RARITIES } from "@/app/lib/constants";
 
@@ -116,6 +117,8 @@ export async function POST(_request: NextRequest, { params }: Params) {
       create: { make, name: model },
       update: {},
     });
+
+    await tryAward(() => awardIdentifications(id, { make, model }));
 
     return Response.json({ vehicleId: vehicle.id, imageId: image.id });
   } catch (err: unknown) {

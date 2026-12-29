@@ -45,8 +45,10 @@ export default function PrivacyPage() {
                   all users.
                 </li>
                 <li>
-                  Account data (if applicable): email address and password if account creation is
-                  introduced in the future.
+                  Account data, if you sign in with Google: your Google account&apos;s ID number and the
+                  username you choose, linked to your games, cards, XP and badges. We do not ask Google for
+                  your email address, name or photo, and we never see your password. You can delete your
+                  account from your profile.
                 </li>
                 <li>
                   User-submitted images (future feature): photographs you upload, along with any associated

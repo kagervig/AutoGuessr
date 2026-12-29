@@ -83,7 +83,7 @@ type Session = Prisma.DailyChallengeSessionGetPayload<{ select: typeof SESSION_S
 const CARD_SELECT = { vehicle: { select: VEHICLE_SELECT }, image: { select: PHOTO_SELECT } } as const;
 
 /** Only a daily started on its own day gives cards, so nobody can fill a deck from the archive. */
-function isOnItsOwnDay({ startedAt, challenge }: Pick<Session, "startedAt" | "challenge">): boolean {
+export function isOnItsOwnDay({ startedAt, challenge }: { startedAt: Date; challenge: { date: Date } }): boolean {
   return startedAt.toISOString().slice(0, 10) === challenge.date.toISOString().slice(0, 10);
 }
 

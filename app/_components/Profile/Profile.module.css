@@ -1,0 +1,115 @@
+/* A player's profile: the licence, badges, binder covers and account, and the XP shown after a game. */
+
+.page { min-height: 100svh; background: #0a0a0b; color: #fafafa; }
+.page :focus-visible,
+.rewards :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.profile { display: grid; gap: 36px; max-width: 880px; margin: 0 auto; padding: 92px 18px 60px; }
+.heading,
+.driver,
+.licence dd,
+.gauge p,
+.xp,
+.swatch b { font-family: var(--font-anton), Impact, sans-serif; font-weight: 400; font-style: italic; line-height: 1.1; text-transform: uppercase; }
+.heading { font-size: 32px; }
+.heading small { margin-left: 8px; color: #c9c9d0; font: 700 16px var(--font-manrope), sans-serif; text-transform: none; }
+.small { color: #c9c9d0; font-size: 15px; }
+.small a { display: inline-block; padding: 12px 4px; margin: -12px -4px; text-decoration: underline; text-underline-offset: 3px; }
+.note { padding: 12px 16px; border-radius: 10px; background: #fafafa; color: #0a0a0b; font-weight: 700; }
+.error { color: #ff9aa9; font-weight: 700; }
+
+/* The licence. Its colour follows the player's rank. */
+.licence {
+  --paper: #f3ead2;
+  --band: #a50d2a;
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 58px 22px 20px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: repeating-linear-gradient(115deg, transparent 0 9px, rgba(0, 0, 0, 0.035) 9px 10px), var(--paper);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  color: #17130a;
+}
+.licence[data-rank="Club Racer"] { --band: #0b4a31; }
+.licence[data-rank="Rally"] { --band: #123a8c; }
+.licence[data-rank="GT"] { --band: #7a4a00; }
+.licence[data-rank="Le Mans"] { --paper: #dcebf5; --band: #1f4e63; }
+.licence[data-rank="Legend"] { --paper: #f0d690; --band: #17171a; }
+.licenceTitle { position: absolute; inset: 0 0 auto; padding: 9px 22px; background: var(--band); color: #fff; font-weight: 800; }
+.driver { font-size: clamp(34px, 9vw, 48px); overflow-wrap: anywhere; }
+.licence dl { display: flex; flex-wrap: wrap; gap: 8px 30px; margin: 12px 0 16px; }
+.licence dt { font-size: 14px; font-weight: 700; }
+.licence dd { font-size: 28px; font-variant-numeric: tabular-nums; }
+.bar { position: relative; height: 12px; overflow: hidden; border-radius: 6px; background: rgba(0, 0, 0, 0.16); }
+.bar::after { content: ""; position: absolute; inset: 0; background: var(--band); transform: scaleX(var(--share)); transform-origin: 0 0; }
+.toNext { margin-top: 6px; font-size: 15px; font-weight: 700; }
+.streak { margin-top: 12px; font-weight: 700; }
+.streak b { font-size: 20px; }
+.share { position: absolute; right: 14px; bottom: 12px; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-weight: 800; cursor: pointer; }
+.share:hover { background: rgba(0, 0, 0, 0.08); }
+.share svg { width: 18px; }
+.page .share:focus-visible { outline-color: #17130a; }
+
+.save,
+.welcome,
+.account { display: grid; justify-items: start; gap: 14px; }
+.save,
+.welcome { padding: 22px; border-radius: 16px; background: #1d1d21; }
+.google { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 20px 0 16px; border-radius: 10px; background: #fff; color: #1f1f1f; font-weight: 700; }
+.google:hover { background: #ececef; }
+.google svg { width: 20px; height: 20px; }
+
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 28px 16px; margin-top: 18px; }
+.badges li { text-align: center; font-size: 15px; line-height: 1.35; color: #c9c9d0; }
+.badges li > div { width: 92px; height: 92px; margin: 0 auto 10px; }
+.badges h3 { color: #fafafa; font-family: inherit; font-size: 16px; font-weight: 800; letter-spacing: 0; text-transform: none; }
+.badges .tier { color: var(--color-gold); font-weight: 700; }
+
+.covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 18px; margin: 18px 0 10px; }
+.covers button { width: 100%; font-weight: 700; line-height: 1.3; cursor: pointer; }
+.covers button:disabled { cursor: default; }
+.covers small { display: block; color: #c9c9d0; font-size: 14px; }
+.swatch { position: relative; display: block; height: 142px; margin-bottom: 8px; padding: 14px 12px 0 24px; border-radius: 8px; background: linear-gradient(90deg, var(--cover-spine), var(--cover-edge) 12px, var(--cover)); box-shadow: inset 0 0 0 2px var(--cover-rim); color: var(--cover-ink); text-align: left; }
+.swatch b { display: block; width: min-content; font-size: 28px; }
+.swatch svg { position: absolute; right: 8px; bottom: 8px; width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: #0a0a0b; color: #fff; }
+.swatch[data-locked="true"] b { opacity: 0.45; }
+.covers [aria-pressed="true"] .swatch { outline: 3px solid #fafafa; outline-offset: 3px; }
+
+.nameForm { display: grid; gap: 6px; width: 100%; max-width: 420px; }
+.nameForm label { font-weight: 800; }
+.nameForm > div { display: flex; gap: 8px; }
+.nameForm input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 2px solid #76767f; border-radius: 10px; background: #0a0a0b; font-size: 17px; }
+.nameForm > p { color: #c9c9d0; font-size: 15px; }
+.nameForm > .error { color: #ff9aa9; }
+.nameForm button,
+.actions button { min-height: 48px; padding: 0 18px; border-radius: 10px; background: #fafafa; color: #0a0a0b; font-weight: 800; cursor: pointer; }
+.nameForm button:disabled { opacity: 0.5; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.actions a { display: flex; align-items: center; min-height: 48px; padding: 0 8px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.actions button { background: #2a2a2e; color: #fafafa; }
+.actions .danger { background: #c4102d; }
+.confirm { display: grid; gap: 12px; padding: 18px; border-radius: 14px; box-shadow: inset 0 0 0 2px #c4102d; }
+
+/* The XP a game gave */
+.rewards { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 22px; width: 100%; max-width: 560px; margin: 8px auto; padding: 18px; border-radius: 20px; background: #1d1d21; color: #fafafa; text-align: left; }
+.gauge { position: relative; width: 132px; }
+.gauge path { fill: none; stroke-width: 10; }
+.redLine { stroke: #6e1020; }
+.revs { stroke: var(--color-gold); stroke-linecap: round; }
+.gauge p { position: absolute; inset: 0; display: grid; place-content: center; font-size: 42px; text-align: center; }
+.gauge small { font: 700 14px var(--font-manrope), sans-serif; text-transform: none; }
+.gained p { color: #c9c9d0; font-weight: 700; }
+.gained .xp { color: var(--color-gold); font-size: 42px; font-weight: 400; }
+.newLicence { width: 100%; animation: licence 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+@keyframes licence { from { opacity: 0; transform: perspective(900px) rotateX(-85deg); } }
+.newBadges { display: grid; gap: 12px; width: 100%; }
+.newBadges li { display: flex; align-items: center; gap: 14px; }
+.newBadges li > div { flex: none; width: 64px; height: 64px; }
+.newBadges p { color: #c9c9d0; font-size: 15px; }
+.newBadges b { color: #fafafa; font-size: 17px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .newLicence { animation: none; }
+}

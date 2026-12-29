@@ -5,6 +5,7 @@ import { GET } from "@/app/api/leaderboard/route";
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
     gameSession: { findMany: vi.fn() },
+    xpEvent: { groupBy: vi.fn() },
   },
 }));
 
@@ -29,6 +30,7 @@ function makeSession(overrides: object = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(prisma.xpEvent.groupBy).mockResolvedValue([]);
 });
 
 describe("GET /api/leaderboard", () => {
@@ -44,6 +46,25 @@ describe("GET /api/leaderboard", () => {
     expect(data[0].rank).toBe(1);
     expect(data[0].score).toBe(2000);
     expect(data[1].rank).toBe(2);
+  });
+
+  it("should give the name and level of a player who chose a name", async () => {
+    vi.mocked(prisma.gameSession.findMany).mockResolvedValue([
+      makeSession({ player: { id: "p-1", username: "Kris", usernameKey: "kris" } }),
+    ] as never);
+    vi.mocked(prisma.xpEvent.groupBy).mockResolvedValue([{ playerId: "p-1", _sum: { amount: 400 } }] as never);
+
+    const [entry] = await (await GET(makeRequest())).json();
+    expect(entry.player).toEqual({ username: "Kris", level: 3 });
+  });
+
+  it("should not give away the id of a player without a name", async () => {
+    vi.mocked(prisma.gameSession.findMany).mockResolvedValue([
+      makeSession({ player: { id: "p-1", username: "p-1", usernameKey: null } }),
+    ] as never);
+
+    const [entry] = await (await GET(makeRequest())).json();
+    expect(entry.player).toBeNull();
   });
 
   it("should return an empty array when no sessions qualify", async () => {

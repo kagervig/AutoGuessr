@@ -1,5 +1,6 @@
 // One page of the binder: nine pockets, with the player's cards in some and the names of missing cars in the rest.
 import type { DeckBook, DeckCar, DeckPocket } from "@/app/lib/deck-book";
+import { BadgeIcon } from "../Profile/BadgeIcon";
 import { DeckSlot } from "./DeckSlot";
 import styles from "./Deck.module.css";
 
@@ -28,6 +29,13 @@ export function BinderPage({ book, pageIndex, awayIds, newIds, isUsable, onOpen 
         <b>{set.owned}/{set.total}</b>
       </h2>
       <ol className={styles.pockets}>
+        {page.badges?.map(({ id, name, tier, description, isHidden }) => (
+          <li key={id} className={styles.badge}>
+            <div><BadgeIcon id={id} tier={tier} isHidden={isHidden} /></div>
+            <b>{name}</b>
+            <span>{tier && <span className="sr-only">Earned. </span>}{description}</span>
+          </li>
+        ))}
         {page.pockets.map((pocket) => (
           <li key={pocket.car.id} className={styles.pocket} data-empty={!pocket.car.card}>
             {pocket.car.card ? (

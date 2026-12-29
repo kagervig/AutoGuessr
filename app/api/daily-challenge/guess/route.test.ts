@@ -22,6 +22,7 @@ vi.mock("@/app/lib/prisma", () => ({
   },
 }));
 
+vi.mock("@/app/lib/awards", () => ({ awardDaily: vi.fn(), tryAward: (award: () => Promise<void>) => award() }));
 vi.mock("@/app/lib/game", () => ({ scoreRound: vi.fn() }));
 
 import { POST } from "./route";

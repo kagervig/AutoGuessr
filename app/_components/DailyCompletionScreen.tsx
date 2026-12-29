@@ -9,6 +9,7 @@ import { getModeStyle } from "@/app/lib/mode-theme";
 import type { PickState } from "@/app/lib/player-cards";
 import { cn } from "@/app/lib/utils";
 import { NextPackCountdown } from "./Home/NextPackCountdown";
+import { RewardPanel } from "./Profile/RewardPanel";
 import styles from "./Deck/Deck.module.css";
 
 export interface DailyResult {
@@ -60,6 +61,7 @@ export function DailyCompletionScreen({ sessionId, totalScore, rank, totalPlayer
         <div className={styles.keep}>
           {picks !== "loading" && <KeepCards picks={picks} rightCount={rightCount} today={today} />}
         </div>
+        <RewardPanel dailySessionId={sessionId} />
       </main>
     </div>
   );

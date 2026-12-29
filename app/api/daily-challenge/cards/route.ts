@@ -1,6 +1,7 @@
 // GET and POST /api/daily-challenge/cards — the cards a finished daily offers its player, and saving their picks.
 import type { NextRequest } from "next/server";
-import { readPlayerId } from "@/app/lib/player";
+import { awardCards, tryAward } from "@/app/lib/awards";
+import { getPlayerId } from "@/app/lib/player";
 import { claimCards, getPickState, InvalidPickError } from "@/app/lib/player-cards";
 
 function reject(error: string, status: number): Response {
@@ -11,7 +12,7 @@ export async function GET(request: NextRequest) {
   const sessionId = request.nextUrl.searchParams.get("sessionId");
   if (!sessionId) return reject("sessionId is required", 400);
 
-  const playerId = readPlayerId(request.cookies);
+  const playerId = await getPlayerId(request.cookies);
   const state = playerId ? await getPickState(playerId, sessionId) : null;
   if (!state) return reject("This daily has no cards for you", 404);
   if (state === "unfinished") return reject("Session is not finished", 409);
@@ -27,12 +28,15 @@ export async function POST(request: NextRequest) {
   const body: unknown = await request.json().catch(() => null);
   if (!isPick(body)) return reject("sessionId and roundIndexes are required", 400);
 
-  const playerId = readPlayerId(request.cookies);
+  const playerId = await getPlayerId(request.cookies);
   if (!playerId) return reject("This daily has no cards for you", 404);
 
   try {
     const cards = await claimCards(playerId, body.sessionId, body.roundIndexes);
-    if (cards) return Response.json({ cards });
+    if (cards) {
+      await tryAward(() => awardCards(playerId, body.sessionId, cards.length));
+      return Response.json({ cards });
+    }
   } catch (error) {
     if (error instanceof InvalidPickError) return reject(error.message, 400);
     throw error;

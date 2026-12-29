@@ -1,4 +1,5 @@
 // Lays the game's cars out as a ring binder: a set for each country, and nine pockets on a page.
+import type { ShownBadge } from "./badge-list";
 import type { RARITIES } from "./constants";
 
 export const POCKETS_PER_PAGE = 9;
@@ -34,6 +35,8 @@ export interface DeckPage {
   pageInSet: number;
   pagesInSet: number;
   pockets: DeckPocket[];
+  /** On the pages at the back, which hold badges in place of cards. */
+  badges?: ShownBadge[];
 }
 
 export interface DeckBook {

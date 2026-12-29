@@ -4,6 +4,9 @@ export const DAILY_DISCOVERY_BONUS = 1000;
 export const DAILY_HARDCORE_BONUS = 1000;
 export const DAILY_RARE_FIND_BONUS = 1000;
 
+export const USERNAME_MAX_LENGTH = 16;
+export const USERNAME_HELP = "3 to 16 letters, numbers or underscores";
+
 export const BODY_STYLES = [
   "coupe", "sedan", "convertible", "hatchback", "wagon",
   "suv", "truck", "pickup", "van", "roadster", "targa", "compact", "special_purpose",

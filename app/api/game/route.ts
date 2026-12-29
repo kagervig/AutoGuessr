@@ -1,5 +1,6 @@
 // API route for starting a new game session.
 import type { NextRequest } from "next/server";
+import { getOrCreatePlayer, rememberPlayer, savePlayer } from "@/app/lib/player";
 import { prisma } from "@/app/lib/prisma";
 import { shuffle, selectDistractors, vehicleLabel, imageUrl, proLevelBonus, type VehicleForDistractor } from "@/app/lib/game";
 import { GameMode } from "@/app/lib/constants";
@@ -48,19 +49,8 @@ export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const mode = searchParams.get("mode") as Mode | null;
   const cfToken = searchParams.get("cf_token");
-  let playerId = searchParams.get("playerId");
 
   // --- 1. Validation & Bot Check ---
-  if (playerId) {
-    const player = await prisma.player.findUnique({
-      where: { id: playerId },
-      select: { id: true },
-    });
-    if (!player) {
-      playerId = null;
-    }
-  }
-
   if (!mode || !VALID_MODES.some((m) => m === mode)) {
     return Response.json({ error: "Invalid or missing mode" }, { status: 400 });
   }
@@ -157,13 +147,15 @@ export async function GET(request: NextRequest) {
 
   // --- 3. Session & Round Creation ---
   const sessionToken = crypto.randomUUID();
+  const player = await getOrCreatePlayer(request.cookies, searchParams.get("playerId"));
+  await savePlayer(player.id);
   const session = await prisma.gameSession.create({
     data: {
       mode,
       filterConfig: {},
       sessionToken,
       featuredVehicleIdAtStart,
-      playerId,
+      playerId: player.id,
     },
   });
 
@@ -262,5 +254,6 @@ export async function GET(request: NextRequest) {
     "Set-Cookie",
     `st_${session.id}=${sessionToken}; HttpOnly; SameSite=Strict; Max-Age=${sessionMaxAge}; Path=/${isProduction ? "; Secure" : ""}`,
   );
+  rememberPlayer(response, player);
   return response;
 }

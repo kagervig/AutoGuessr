@@ -2,6 +2,7 @@
 import { expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
+vi.mock("@/app/lib/prisma", () => ({ prisma: { account: { findUnique: vi.fn() } } }));
 vi.mock("@/app/lib/player-cards", () => ({ getDeckStatus: vi.fn().mockResolvedValue({ count: 0, today: "open", newest: [] }) }));
 
 import { getDeckStatus } from "@/app/lib/player-cards";

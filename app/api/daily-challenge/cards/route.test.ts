@@ -2,12 +2,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
+vi.mock("@/app/lib/prisma", () => ({ prisma: { account: { findUnique: vi.fn() } } }));
+vi.mock("@/app/lib/awards", () => ({ awardCards: vi.fn(), tryAward: (award: () => Promise<void>) => award() }));
 vi.mock("@/app/lib/player-cards", () => ({
   claimCards: vi.fn(),
   getPickState: vi.fn(),
   InvalidPickError: class extends Error {},
 }));
 
+import { awardCards } from "@/app/lib/awards";
 import { claimCards, getPickState, InvalidPickError } from "@/app/lib/player-cards";
 import { GET, POST } from "./route";
 
@@ -51,6 +54,11 @@ describe("GET /api/daily-challenge/cards", () => {
 });
 
 describe("POST /api/daily-challenge/cards", () => {
+  it("gives XP for the cards that were saved", async () => {
+    await post({ sessionId: "s-1", roundIndexes: [0] });
+    expect(awardCards).toHaveBeenCalledWith(PLAYER_ID, "s-1", 1);
+  });
+
   it.each([{}, null, { sessionId: "s-1" }, { sessionId: "s-1", roundIndexes: ["v-1"] }])("returns 400 for %j", async (body) => {
     expect((await post(body)).status).toBe(400);
   });

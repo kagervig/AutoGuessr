@@ -5,6 +5,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import IdentifyScreen from "./IdentifyScreen";
 
+vi.mock("@/app/_hooks/useProfile", () => ({ useProfile: () => null }));
+
 // The menu loads this itself, which would use up a reply meant for the page.
 vi.mock("@/app/_hooks/useDeckStatus", () => ({ useDeckStatus: () => null }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/identify", useRouter: () => ({ push: vi.fn() }) }));

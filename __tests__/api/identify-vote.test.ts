@@ -4,6 +4,7 @@ import { POST } from "@/app/api/identify/[id]/vote/route";
 
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
+    player: { findUnique: vi.fn() },
     stagingImage: { findUnique: vi.fn() },
     communityIdentification: { findUnique: vi.fn(), update: vi.fn() },
     communityVote: { upsert: vi.fn(), findMany: vi.fn() },

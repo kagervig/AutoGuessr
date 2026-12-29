@@ -2,6 +2,7 @@
 // The ring binder: its cover, its pages, and turning them by swipe or on request.
 import { useEffectEvent, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import type { Ref } from "react";
+import { getCoverStyle, type Cover } from "@/app/lib/covers";
 import type { DeckBook, DeckPocket } from "@/app/lib/deck-book";
 import { clamp, easeInOut, lerp, playKeyframes, prefersCalmMotion, tween, wait } from "../DailyPack/motion";
 import { BinderPage } from "./BinderPage";
@@ -38,6 +39,7 @@ interface Props {
   /** The page the player is on, or was on before the screen changed size. */
   page: number;
   hasCover: boolean;
+  cover: Cover;
   awayIds: ReadonlySet<string>;
   newIds: ReadonlySet<string>;
   onPageChange: (page: number) => void;
@@ -54,7 +56,7 @@ interface Swipe {
   share: number;
 }
 
-export function Binder({ ref, book, step, page, hasCover, awayIds, newIds, onPageChange, onOpened, onOpenCard }: Props) {
+export function Binder({ ref, book, step, page, hasCover, cover, awayIds, newIds, onPageChange, onOpened, onOpenCard }: Props) {
   const spreadRef = useRef<HTMLDivElement>(null);
   const coverRef = useRef<HTMLDivElement>(null);
   const leavesRef = useRef<HTMLDivElement>(null);
@@ -218,6 +220,7 @@ export function Binder({ ref, book, step, page, hasCover, awayIds, newIds, onPag
       className={styles.cover}
       data-pair={isPair}
       style={{
+        ...getCoverStyle(cover),
         "--left-edge": `${lerp(THINNEST_EDGE, THICKEST_EDGE, progress)}px`,
         "--right-edge": `${lerp(THICKEST_EDGE, THINNEST_EDGE, progress)}px`,
       } as React.CSSProperties}

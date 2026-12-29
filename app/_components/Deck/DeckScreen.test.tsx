@@ -3,6 +3,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildDeckBook, type DeckCar } from "@/app/lib/deck-book";
+import { COVERS } from "@/app/lib/covers";
 import { DeckScreen } from "./DeckScreen";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
@@ -18,7 +19,12 @@ function makeCars(country: string, count: number, ownedIndex = -1): DeckCar[] {
 }
 
 function renderDeck(cars: DeckCar[], props: Partial<React.ComponentProps<typeof DeckScreen>> = {}) {
-  render(<DeckScreen book={buildDeckBook(cars)} daily="done" isDailyOn today="2026-12-28" hasArrivals={false} {...props} />);
+  render(
+    <DeckScreen
+      book={buildDeckBook(cars)} daily="done" isDailyOn today="2026-12-28" hasArrivals={false}
+      cover={COVERS[0]} arrivalNote={null} canSave={false} {...props}
+    />,
+  );
 }
 
 const waitForCover = () => waitFor(() => expect(screen.queryByText("My deck", { selector: "b" })).not.toBeInTheDocument(), { timeout: 3000 });
@@ -31,6 +37,16 @@ describe("DeckScreen", () => {
   it("opens at the newest card", () => {
     renderDeck([...makeCars("Japan", 10), ...makeCars("Italy", 5, 2)]);
     expect(screen.getByRole("button", { name: "Italy No2, 1992. Open card" })).toBeInTheDocument();
+  });
+
+  it("offers a guest a way to keep their deck", () => {
+    renderDeck(makeCars("Italy", 5, 2), { canSave: true });
+    expect(screen.getByRole("link", { name: /Keep it/ })).toHaveAttribute("href", "/profile");
+  });
+
+  it("says what new cards gave the player", () => {
+    renderDeck(makeCars("Italy", 5, 2), { canSave: true, arrivalNote: "+30 XP" });
+    expect(screen.getByText("+30 XP")).toBeInTheDocument();
   });
 
   it("names the car missing from an empty pocket", () => {

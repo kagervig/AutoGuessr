@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Trophy } from "lucide-react";
 import { cn } from "@/app/lib/utils";
+import { saveInitials } from "./save-initials";
 
 // Retro arcade-style 3-character initials entry, inline layout
 export function InitialsEntry({
@@ -45,23 +46,10 @@ export function InitialsEntry({
   async function submit() {
     setSubmitting(true);
     setError(null);
-    try {
-      const res = await fetch("/api/session/initials", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gameId, initials }),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        setError(data.error ?? "Failed to save");
-        setSubmitting(false);
-        return;
-      }
-      onSubmitted();
-    } catch {
-      setError("Network error");
-      setSubmitting(false);
-    }
+    const problem = await saveInitials(gameId, initials);
+    if (!problem) return onSubmitted();
+    setError(problem);
+    setSubmitting(false);
   }
 
   return (

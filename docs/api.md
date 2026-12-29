@@ -263,9 +263,49 @@ Get all feature flags as a key-value map.
 
 ---
 
+## Players and accounts
+
+### `GET /api/auth/google`
+
+Sends the player to Google. Takes `returnTo`, a path on this site. Asks only for the `openid` scope. Returns 503 when Google's keys aren't set.
+
+### `GET /api/auth/google/callback`
+
+Where Google sends the player back. The first sign-in turns the guest in this browser into the account's player. Later ones add the guest's cards and XP to the account; a daily both played counts once.
+
+### `POST /api/auth/sign-out`
+
+Ends this browser's sign-in. Returns 204.
+
+### `GET /api/player`
+
+```json
+{
+  "isSignedIn": true,
+  "canSignIn": true,
+  "username": "Kris",
+  "progress": { "xp": 200, "level": 2, "rank": "Learner", "xpIntoLevel": 50, "xpForLevel": 250 },
+  "coverId": "red"
+}
+```
+
+### `PATCH /api/player`
+
+Takes `username`, `coverId` or both, and returns the profile. 400 for a name that is taken or not allowed, 401 for a guest, 403 for a locked cover.
+
+### `DELETE /api/player`
+
+Deletes the signed-in player with their cards, XP, badges and name. Returns 204.
+
+### `GET /api/player/rewards`
+
+What one game gave the player: `gained`, the level `before` and `after`, and new `badges`. Takes `gameId` or `dailySessionId`. 404 when there is nothing.
+
+---
+
 ## Daily challenge cards and My deck
 
-Players are known by the HTTP-only `ag_player` cookie, which `GET /api/daily-challenge/session` sets.
+Guests are known by the HTTP-only `ag_player` cookie, which starting any game sets. Signed-in players are known by `ag_session`. A guest cookie holding the id of a player with an account is ignored.
 
 ### `GET /api/daily-challenge/cards`
 
