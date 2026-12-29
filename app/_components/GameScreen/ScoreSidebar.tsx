@@ -9,7 +9,6 @@ const MODE_DESCRIPTIONS: Record<string, string> = {
   standard: "Type make, model, and year.",
   hardcore: "Same as Standard, but each image starts hidden, then clears.",
   time_attack: "One point per correct answer. Wrong answers cost nothing but time.",
-  daily: "Pick the right car from 4 choices. One attempt per day.",
   higher_lower: "Pick the older car. One miss ends the game.",
   decade: "Type make, model, and year. Every car is from your decade.",
   practice: "No leaderboard pressure. Drill your knowledge.",

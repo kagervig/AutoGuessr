@@ -2,16 +2,11 @@
 // Overlay shown after each guess: result, score card, image feedback and the button to continue.
 import { useId } from "react";
 import { motion } from "framer-motion";
-import { Check, X, ChevronRight, Trophy, ThumbsUp, ThumbsDown, Flag } from "lucide-react";
+import { Check, X, ChevronRight, Trophy } from "lucide-react";
 import { Dialog } from "@/app/components/ui/Dialog";
 import { cn } from "@/app/lib/utils";
-
-export interface ImageFeedbackProps {
-  imageRating: "up" | "down" | null;
-  imageReported: boolean;
-  onRate: (value: "up" | "down") => void;
-  onReport: () => void;
-}
+import { ImageFeedbackButtons } from "./ImageFeedbackButtons";
+import type { ImageFeedbackProps } from "./ImageFeedbackButtons";
 
 interface OverlayProps extends ImageFeedbackProps {
   isCorrect: boolean;
@@ -23,10 +18,6 @@ interface OverlayProps extends ImageFeedbackProps {
   hasImageFeedback?: boolean;
   children: React.ReactNode;
 }
-
-const FEEDBACK_BUTTON_CLASS =
-  "w-11 h-11 rounded-xl flex items-center justify-center border transition-colors disabled:pointer-events-none";
-const FEEDBACK_IDLE_CLASS = "bg-white/5 border-white/10 text-white/50 hover:bg-white/10 hover:text-white/80";
 
 export function RoundOverlay({
   isCorrect,
@@ -92,42 +83,12 @@ export function RoundOverlay({
           <span className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
             Rate Image
           </span>
-          <div className="flex gap-2">
-            <button
-              onClick={() => onRate("up")}
-              aria-label="Thumbs up"
-              aria-pressed={imageRating === "up"}
-              className={cn(
-                FEEDBACK_BUTTON_CLASS,
-                imageRating === "up" ? "bg-green-500/20 border-green-500/40 text-green-400" : FEEDBACK_IDLE_CLASS,
-              )}
-            >
-              <ThumbsUp className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => onRate("down")}
-              aria-label="Thumbs down"
-              aria-pressed={imageRating === "down"}
-              className={cn(
-                FEEDBACK_BUTTON_CLASS,
-                imageRating === "down" ? "bg-red-500/20 border-red-500/40 text-red-400" : FEEDBACK_IDLE_CLASS,
-              )}
-            >
-              <ThumbsDown className="w-4 h-4" />
-            </button>
-            <button
-              onClick={onReport}
-              aria-label="Report image"
-              aria-pressed={imageReported}
-              disabled={imageReported}
-              className={cn(
-                FEEDBACK_BUTTON_CLASS,
-                imageReported ? "bg-orange-500/20 border-orange-500/40 text-orange-400" : FEEDBACK_IDLE_CLASS,
-              )}
-            >
-              <Flag className="w-4 h-4" />
-            </button>
-          </div>
+          <ImageFeedbackButtons
+            imageRating={imageRating}
+            imageReported={imageReported}
+            onRate={onRate}
+            onReport={onReport}
+          />
         </div>
       )}
 

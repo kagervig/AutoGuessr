@@ -2,11 +2,23 @@
 // Manages round state and guess submission for a daily challenge session.
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { GameMode } from "@/app/lib/constants";
+import type { RARITIES } from "@/app/lib/constants";
 import { MODE_CONFIG } from "@/app/lib/mode-config";
 import type { DailyChallengeData, DailyChallengeRound } from "./useDailyChallengeLoader";
 
+/** What the finished card says about its car. */
+export interface CardVehicle {
+  make: string;
+  model: string;
+  year: number;
+  countryOfOrigin: string;
+  rarity: (typeof RARITIES)[number];
+}
+
 export interface DailyChallengeReveal {
   correct: boolean;
+  /** Null when the car has since been deleted. */
+  vehicle: CardVehicle | null;
   correctLabel: string;
   guessedLabel: string;
   score: number;
@@ -29,6 +41,8 @@ interface Params {
   data: DailyChallengeData | null;
   currentIndex: number;
   setCurrentIndex: React.Dispatch<React.SetStateAction<number>>;
+  /** The clock starts, and answers count, only once the round's photo is showing. */
+  isPhotoVisible: boolean;
 }
 
 interface Result {
@@ -46,7 +60,7 @@ interface Result {
   handleNext: () => void;
 }
 
-export function useDailyChallengeSession({ data, currentIndex, setCurrentIndex }: Params): Result {
+export function useDailyChallengeSession({ data, currentIndex, setCurrentIndex, isPhotoVisible }: Params): Result {
   const [roundState, setRoundState] = useState<"answering" | "revealed" | "complete">("answering");
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -87,6 +101,7 @@ export function useDailyChallengeSession({ data, currentIndex, setCurrentIndex }
     const json = await res.json() as {
       correct: boolean;
       correctVehicleId: string;
+      vehicle: CardVehicle | null;
       score: number;
       bonusesEarned: { type: string; points: number }[];
       isFinal: boolean;
@@ -103,6 +118,7 @@ export function useDailyChallengeSession({ data, currentIndex, setCurrentIndex }
     setScore((s) => s + json.score);
     setReveal({
       correct: json.correct,
+      vehicle: json.vehicle,
       correctLabel,
       guessedLabel,
       score: json.score,
@@ -119,7 +135,7 @@ export function useDailyChallengeSession({ data, currentIndex, setCurrentIndex }
 
   // Advances to the next round, or transitions to the completion state if the current reveal is the final round.
   async function submitOnce(answer: { vehicleId: string } | { gaveUp: true }) {
-    if (!data || !round || hasSubmittedRef.current || roundState !== "answering") return;
+    if (!data || !round || !isPhotoVisible || hasSubmittedRef.current || roundState !== "answering") return;
     hasSubmittedRef.current = true;
     if ("vehicleId" in answer) setSelectedChoiceId(answer.vehicleId);
     await sendGuess({
@@ -140,10 +156,11 @@ export function useDailyChallengeSession({ data, currentIndex, setCurrentIndex }
   const handleTimeUp = useEffectEvent(() => submitOnce({ gaveUp: true }));
 
   useEffect(() => {
+    if (!isPhotoVisible) return;
     roundStartRef.current = Date.now();
     const timeout = setTimeout(() => handleTimeUp(), MODE_CONFIG[GameMode.Daily].timeLimitMs);
     return () => clearTimeout(timeout);
-  }, [currentIndex]);
+  }, [currentIndex, isPhotoVisible]);
 
   async function handleRetry() {
     if (pendingGuessRef.current && hasSubmitError) await sendGuess(pendingGuessRef.current);

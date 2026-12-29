@@ -11,7 +11,7 @@ import {
   Clock,
 } from "lucide-react";
 import { RoundOverlay, ScoreCard, ScoreLine, RoundTotalLine, NoPointsLine } from "./RoundOverlay";
-import type { ImageFeedbackProps } from "./RoundOverlay";
+import type { ImageFeedbackProps } from "./ImageFeedbackButtons";
 
 const LINE_ICON_CLASS = "w-5 h-5 shrink-0 text-white/50";
 const BONUS_LINE = {

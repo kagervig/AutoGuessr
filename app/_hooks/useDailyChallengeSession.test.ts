@@ -23,9 +23,12 @@ const DATA: DailyChallengeData = {
   })),
 };
 
+const VEHICLE = { make: "Toyota", model: "Supra", year: 1993, countryOfOrigin: "Japan", rarity: "rare" };
+
 const GUESS_RESPONSE = {
   correct: true,
   correctVehicleId: "v-1",
+  vehicle: VEHICLE,
   score: 1190,
   bonusesEarned: [],
   isFinal: false,
@@ -38,13 +41,14 @@ function mockFetch(response: unknown, ok = true) {
   } as Response);
 }
 
-function makeHook(data: DailyChallengeData | null = DATA) {
+function makeHook(data: DailyChallengeData | null = DATA, isPhotoVisible = true) {
   let index = 0;
   const setIndex = vi.fn((updater: number | ((i: number) => number)) => {
     index = typeof updater === "function" ? updater(index) : updater;
   });
-  return renderHook(() =>
-    useDailyChallengeSession({ data, currentIndex: index, setCurrentIndex: setIndex }),
+  return renderHook(
+    (props) => useDailyChallengeSession({ data, currentIndex: index, setCurrentIndex: setIndex, ...props }),
+    { initialProps: { isPhotoVisible } },
   );
 }
 
@@ -172,6 +176,13 @@ describe("useDailyChallengeSession", () => {
     expect(result.current.reveal?.bonusesEarned).toEqual([{ type: "hardcore", points: 1000 }]);
   });
 
+  it("reveals the details of the correct car", async () => {
+    mockFetch(GUESS_RESPONSE);
+    const { result } = makeHook();
+    await act(() => result.current.handleAnswer("v-1"));
+    expect(result.current.reveal?.vehicle).toEqual(VEHICLE);
+  });
+
   it("handleNext advances to next round", async () => {
     mockFetch(GUESS_RESPONSE);
     const { result } = makeHook();
@@ -208,6 +219,36 @@ describe("useDailyChallengeSession", () => {
     expect(body.sessionId).toBe("s-1");
     expect(body.roundIndex).toBe(0);
     expect(body.vehicleId).toBe("v-1");
+  });
+
+  describe("while the photo is still hidden", () => {
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it("does not run the clock", async () => {
+      mockFetch(GUESS_RESPONSE);
+      makeHook(DATA, false);
+      await act(() => vi.advanceTimersByTimeAsync(60_000));
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    it("ignores answers", async () => {
+      mockFetch(GUESS_RESPONSE);
+      const { result } = makeHook(DATA, false);
+      await act(() => result.current.handleAnswer("v-1"));
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    it("measures the answer time from when the photo appears", async () => {
+      mockFetch(GUESS_RESPONSE);
+      const { result, rerender } = makeHook(DATA, false);
+      await act(() => vi.advanceTimersByTimeAsync(5_000));
+      rerender({ isPhotoVisible: true });
+      await act(() => vi.advanceTimersByTimeAsync(2_000));
+      await act(() => result.current.handleAnswer("v-1"));
+      const body = JSON.parse(vi.mocked(global.fetch).mock.calls[0][1]!.body as string);
+      expect(body.timeTakenMs).toBe(2_000);
+    });
   });
 
   describe("when the 30 seconds run out", () => {
