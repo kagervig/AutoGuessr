@@ -54,6 +54,7 @@ export async function POST(request: NextRequest) {
     where: { id: sessionId },
     select: {
       answerVehicleIds: true,
+      guessVehicleIds: true,
       roundBonuses: true,
       roundScores: true,
       timeRemainingMs: true,
@@ -124,11 +125,15 @@ export async function POST(request: NextRequest) {
   const roundTimeLeftMs = isCorrect ? timeLimitMs - Math.min(Math.max(timeTakenMs ?? timeLimitMs, 0), timeLimitMs) : 0;
   const timeRemainingMs = session.timeRemainingMs + roundTimeLeftMs;
 
+  // One entry for each round, empty where the player gave up or played before guesses were kept.
+  const guessVehicleIds = [...session.roundScores.map((_, i) => session.guessVehicleIds[i] ?? ""), vehicleId ?? ""];
+
   await prisma.dailyChallengeSession.update({
     where: { id: sessionId },
     data: {
       roundScores: updatedScores,
       timeRemainingMs,
+      guessVehicleIds,
       ...(isFinal ? { totalScore, completedAt: new Date() } : {}),
     },
   });

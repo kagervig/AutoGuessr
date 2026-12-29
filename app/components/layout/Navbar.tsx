@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Flag, GalleryVerticalEnd, Trophy, TrendingUp, Search, Menu, X, CircleUser } from "lucide-react";
+import { Calendar, Flag, GalleryVerticalEnd, Trophy, TrendingUp, Search, Menu, X, CircleUser } from "lucide-react";
 import { AvatarIcon } from "@/app/_components/Profile/AvatarIcon";
 import { useDeckStatus } from "@/app/_hooks/useDeckStatus";
 import { useProfile } from "@/app/_hooks/useProfile";
@@ -14,6 +14,7 @@ const PROFILE_HREF = "/profile";
 const NAV_ITEMS = [
   { href: DECK_HREF, label: "MY DECK", Icon: GalleryVerticalEnd },
   { href: "/identify", label: "COMMUNITY", Icon: Search },
+  { href: "/daily-challenge", label: "DAILY", Icon: Calendar },
   { href: "/scoring", label: "SCORING", Icon: TrendingUp },
   { href: "/leaderboard", label: "LEADERBOARD", Icon: Trophy },
   { href: PROFILE_HREF, label: "PROFILE", Icon: CircleUser },
