@@ -1,4 +1,4 @@
-/* The Daily Pack's table: silver wrapper, trading cards, answers and controls. */
+/* The Daily Pack's table: foil wrapper, trading cards, answers and controls. */
 
 .root {
   --card-red: #f22a4a;
@@ -154,7 +154,7 @@
   z-index: 5;
   overflow: hidden;
   border-radius: 3px;
-  background: linear-gradient(104deg, #5f6672, #aab1be 30%, #7b8391 55%, #b9c0cb 80%, #666e7b);
+  background: linear-gradient(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.28)), linear-gradient(104deg, var(--foil-deep), var(--foil-light) 30%, var(--foil-mid) 55%, var(--foil-light) 80%, var(--foil-deep));
   box-shadow: 0 18px 34px rgba(0, 0, 0, 0.5);
 }
 .wrapperFront { z-index: 40; pointer-events: auto; touch-action: none; cursor: grab; }
@@ -164,32 +164,32 @@
   z-index: 2;
   overflow: hidden;
   border-radius: 3px;
-  color: #1a1d22;
+  color: var(--foil-ink);
   text-align: center;
   background:
-    radial-gradient(circle at var(--light-x, 28%) var(--light-y, 16%), rgba(255, 255, 255, 0.95), transparent 34%),
-    linear-gradient(78deg, transparent 30%, rgba(255, 255, 255, 0.5) 33%, transparent 37%, transparent 61%, rgba(60, 66, 78, 0.22) 64%, transparent 69%),
-    linear-gradient(104deg, #8b93a0, #eef1f6 14%, #a5adba 30%, #fbfcff 46%, #939ba9 62%, #dfe4ec 78%, #858d9b);
+    radial-gradient(circle at var(--light-x, 28%) var(--light-y, 16%), var(--foil-glare), transparent 34%),
+    linear-gradient(78deg, transparent 30%, color-mix(in srgb, var(--foil-glare) 52%, transparent) 33%, transparent 37%, transparent 61%, rgba(60, 66, 78, 0.22) 64%, transparent 69%),
+    linear-gradient(104deg, var(--foil-deep), var(--foil-light) 14%, var(--foil-mid) 30%, var(--foil-shine) 46%, var(--foil-mid) 62%, var(--foil-light) 78%, var(--foil-deep));
 }
 .crimp {
   position: absolute;
   inset: 0 0 auto;
   height: 7.5%;
-  background: repeating-linear-gradient(90deg, rgba(30, 35, 45, 0.36) 0 2px, rgba(255, 255, 255, 0.75) 2px 5px);
+  background: repeating-linear-gradient(90deg, rgba(20, 22, 28, 0.36) 0 2px, color-mix(in srgb, var(--foil-shine) 75%, transparent) 2px 5px);
 }
 .crimp + .crimp { inset: auto 0 0; }
 .label { position: absolute; inset: 20% 0 auto; }
-.label svg { width: 42%; margin: 0 auto 5%; color: #23272e; }
+.label svg { width: 42%; margin: 0 auto 5%; }
 .label b { display: block; font: 900 calc(var(--wrapper-width) * 0.13) / 1 var(--font-outfit), sans-serif; letter-spacing: -0.01em; }
 .label span { display: block; margin-top: 4px; font-size: 16px; font-weight: 700; }
-.label em { display: inline-block; margin-top: 9%; padding: 4px 10px; border-radius: 3px; background: #23272e; color: #fff; font-size: 14px; font-style: normal; font-weight: 800; }
+.label em { display: inline-block; margin-top: 9%; padding: 4px 10px; border-radius: 3px; background: var(--foil-ink); color: var(--foil-paper); font-size: 14px; font-style: normal; font-weight: 800; }
 .openTop .print { clip-path: polygon(0 7.5%, 100% 7.5%, 100% 100%, 0 100%); }
 
 .guide { position: absolute; z-index: 5; pointer-events: none; transition: opacity 0.2s; }
-.guide::after { content: ""; position: absolute; width: 30px; height: 30px; border-radius: 50%; background: #23272e; box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.7); }
-.guideAcross { left: 3%; right: 3%; height: 0; border-top: 3px dashed #23272e; }
+.guide::after { content: ""; position: absolute; width: 30px; height: 30px; border-radius: 50%; background: var(--foil-ink); box-shadow: 0 0 0 5px color-mix(in srgb, var(--foil-paper) 70%, transparent); }
+.guideAcross { left: 3%; right: 3%; height: 0; border-top: 3px dashed var(--foil-ink); }
 .guideAcross::after { top: -17px; left: 0; animation: guide-across 1.7s infinite ease-in-out; }
-.guideDown { left: 50%; top: 3%; bottom: 3%; border-left: 3px dashed #23272e; }
+.guideDown { left: 50%; top: 3%; bottom: 3%; border-left: 3px dashed var(--foil-ink); }
 .guideDown::after { left: -17px; top: 0; animation: guide-down 1.7s infinite ease-in-out; }
 .guideCorner { right: 0; bottom: 0; width: 60%; height: 50%; }
 .guideCorner::after { right: 2px; bottom: 2px; animation: guide-corner 1.7s infinite ease-in-out; }
@@ -202,7 +202,7 @@
 @media (prefers-reduced-motion: reduce) {
   .guide::after { animation: none; }
 }
-.flap { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(135deg, #6f7784, #d6dbe3 60%, #9aa2af); }
+.flap { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(135deg, var(--foil-deep), var(--foil-light) 60%, var(--foil-mid)); }
 .slit { position: absolute; left: 50%; top: 0; z-index: 4; width: 5px; height: 0; margin-left: -2px; background: #16181c; box-shadow: 0 0 0 1px #fff, 0 0 14px 3px rgba(255, 255, 255, 0.8); }
 .lamps { position: absolute; left: 50%; top: 50%; z-index: 41; display: flex; justify-content: space-between; width: 246px; margin-left: -123px; padding: 9px 12px; border-radius: 12px; background: #111; box-shadow: inset 0 0 0 2px #333; }
 .lamps i { width: 36px; height: 36px; border-radius: 50%; background: #2b0d10; box-shadow: inset 0 0 0 3px #000; }

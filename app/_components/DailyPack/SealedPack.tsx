@@ -1,26 +1,27 @@
 "use client";
-// The sealed silver pack around the cards, opened by one of the gestures in openings.ts.
+// The sealed foil pack around the cards, opened by one of the gestures in openings.ts.
 import { useEffect, useEffectEvent, useRef } from "react";
 import type { Deck } from "./deck";
 import { playKeyframes } from "./motion";
 import { startOpening } from "./openings";
 import type { Opening, OpeningName } from "./openings";
-import { SteeringWheel } from "./SteeringWheel";
+import { PackFront } from "./PackFront";
 import styles from "./DailyPack.module.css";
 
-const ENTRANCE_MS = 520;
+export const ENTRANCE_MS = 520;
 const ENTRANCE_EASING = "cubic-bezier(.3,1.5,.5,1)";
 
 interface Props {
   deck: Deck;
   opening: OpeningName;
   cardCount: number;
-  dateLabel: string;
+  /** The day as YYYY-MM-DD. */
+  date: string;
   isAutoOpening: boolean;
   onOpened: () => void;
 }
 
-export function SealedPack({ deck, opening, cardCount, dateLabel, isAutoOpening, onOpened }: Props) {
+export function SealedPack({ deck, opening, cardCount, date, isAutoOpening, onOpened }: Props) {
   const frontRef = useRef<HTMLDivElement>(null);
   const printRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLDivElement>(null);
@@ -74,16 +75,7 @@ export function SealedPack({ deck, opening, cardCount, dateLabel, isAutoOpening,
         className={`${styles.wrapper} ${styles.wrapperFront}`}
         onPointerMove={handlePointerMove}
       >
-        <div ref={printRef} className={styles.print}>
-          <i className={styles.crimp} />
-          <i className={styles.crimp} />
-          <div className={styles.label}>
-            <SteeringWheel />
-            <b>AutoGuessr</b>
-            <span>Daily pack, {cardCount} cards</span>
-            <em>{dateLabel}</em>
-          </div>
-        </div>
+        <PackFront ref={printRef} cardCount={cardCount} date={date} />
       </div>
     </>
   );

@@ -13,6 +13,7 @@ import { useDailyHistory } from "@/app/_hooks/useDailyHistory";
 import { useImageFeedback } from "@/app/_hooks/useImageFeedback";
 import { GameMode } from "@/app/lib/constants";
 import { MODE_CONFIG } from "@/app/lib/mode-config";
+import { getFoilStyle, type PackColor } from "@/app/lib/pack-colors";
 import { cn } from "@/app/lib/utils";
 import { DailyCompletionScreen } from "../DailyCompletionScreen";
 import { LeaveGameDialog } from "../GameScreen/LeaveGameDialog";
@@ -37,9 +38,10 @@ const FILL_EASING = "cubic-bezier(.3,.1,.2,1)";
 interface Props {
   data: DailyChallengeData;
   username: string;
+  packColor: PackColor;
 }
 
-export function DailyPackGame({ data, username }: Props) {
+export function DailyPackGame({ data, username, packColor }: Props) {
   const router = useRouter();
   const { recordGame } = useDailyHistory();
   const cardCount = data.rounds.length;
@@ -227,7 +229,7 @@ export function DailyPackGame({ data, username }: Props) {
   }
 
   return (
-    <main ref={rootRef} className={styles.root}>
+    <main ref={rootRef} className={styles.root} style={getFoilStyle(packColor)}>
       <header className={styles.header}>
         <div className={cn(styles.column, "h-full px-3.5 flex items-center justify-between gap-3 text-sm font-bold")}>
           <button type="button" onClick={() => setIsLeaving(true)} className="min-h-11 pr-3 flex items-center gap-2">
@@ -302,7 +304,7 @@ export function DailyPackGame({ data, username }: Props) {
               deck={deck}
               opening={opening}
               cardCount={cardCount}
-              dateLabel={formatDay(data.date)}
+              date={data.date}
               isAutoOpening={isAutoOpening}
               onOpened={() => setPhase("dealing")}
             />
@@ -401,10 +403,6 @@ function playFill(face: HTMLElement, isCalm: boolean): Promise<void> {
     ? [{ opacity: 0 }, { opacity: 1 }]
     : [{ clipPath: "circle(0% at 50% 36%)" }, { clipPath: "circle(92% at 50% 36%)" }];
   return playKeyframes(face, frames, { ms: toMs("fill", isCalm), easing: FILL_EASING });
-}
-
-function formatDay(date: string): string {
-  return new Date(date).toLocaleDateString("en-CA", { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
 function describeResult(reveal: DailyChallengeReveal): string {

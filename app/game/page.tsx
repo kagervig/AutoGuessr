@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import GameScreen from "../_components/GameScreen";
 import DailyChallengeScreen from "../_components/DailyChallengeScreen";
 import { RETIRED_MODES } from "@/app/lib/constants";
+import { getPackColor } from "@/app/lib/pack-colors-server";
 
 export const metadata: Metadata = { title: "Autoguessr — Play" };
 
@@ -19,6 +20,7 @@ export default async function Page({ searchParams }: Props) {
       <DailyChallengeScreen
         username={params.username ?? ""}
         date={params.date}
+        packColor={await getPackColor(params.date ?? new Date().toISOString().slice(0, 10))}
       />
     );
   }
