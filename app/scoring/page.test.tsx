@@ -15,13 +15,10 @@ async function getRow(label: string) {
 describe("ScoringPage", () => {
   it.each([
     ["Rookie", "×1.0", "15s"],
-    ["Custom", "×1.0", "30s"],
     ["Standard", "×1.7", "30s"],
     ["Time Attack", "1 point per car", "30s total"],
     ["Hardcore", "×1.0–×4.0", "45s"],
     ["Daily Challenge", "×1.7", "30s"],
-    ["Garage", "×0 (always 0 pts)", "None"],
-    ["Decade", "×1.7", "30s"],
     ["Higher or Lower", "Grows with your streak", "15s"],
   ])("lists %s with a %s multiplier and %s limit", async (label, multiplier, limit) => {
     const row = await getRow(label);

@@ -7,7 +7,6 @@ import { Flag, RotateCcw, ArrowLeft, Trophy, CheckCircle, Share2 } from "lucide-
 import { ErrorScreen } from "@/app/components/ui/ErrorScreen";
 import { LoadingScreen } from "@/app/components/ui/LoadingScreen";
 import { ScoringNudge } from "@/app/components/ui/ScoringNudge";
-import { hasFilters, serializeFilterConfig } from "@/app/lib/filter-config";
 import { calcGrade } from "@/app/lib/grade";
 import { LEADERBOARD_MODES, getModeLabel } from "@/app/lib/modes";
 import { InitialsEntry } from "./results/InitialsEntry";
@@ -52,8 +51,6 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, showRe
 
   function handleReplay() {
     const params = new URLSearchParams({ mode, ...(username ? { username } : {}) });
-    const filterConfig = session?.filterConfig;
-    if (filterConfig && hasFilters(filterConfig)) params.set("filter", serializeFilterConfig(filterConfig));
     router.push(`/game?${params.toString()}`);
   }
 

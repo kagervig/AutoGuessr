@@ -1,7 +1,6 @@
 "use client";
-// Mode-branching answer panel: choice grid for easy/practice, text inputs for hard modes, Give Up button.
+// Mode-branching answer panel: choice grid for multiple choice, text inputs for hard modes, Give Up button.
 import { AnimatePresence, motion } from "framer-motion";
-import CustomModeInput from "../CustomModeInput";
 import StandardModeInput from "../StandardModeInput";
 import { ChoiceGrid } from "./ChoiceGrid";
 import { GiveUpButton } from "./GiveUpButton";
@@ -9,18 +8,15 @@ import { SubmitError } from "./SubmitError";
 import { GameMode } from "@/app/lib/constants";
 import { needsYear } from "@/app/lib/mode-config";
 
-const CHOICE_MODES: GameMode[] = [GameMode.Easy, GameMode.Practice, GameMode.Custom];
+const CHOICE_MODES: GameMode[] = [GameMode.Easy];
 
 const PROMPT_LABELS: Record<GameMode, string> = {
   [GameMode.Daily]: "Choose the correct make & model",
   [GameMode.Easy]: "Choose the correct make & model",
-  [GameMode.Custom]: "Type the make & model",
   [GameMode.Standard]: "Type make, model & year exactly",
   [GameMode.Hardcore]: "Type make, model & year exactly",
   [GameMode.TimeAttack]: "Choose the correct make & model",
-  [GameMode.Practice]: "Choose the correct make & model",
   [GameMode.HigherLower]: "Pick the older car",
-  [GameMode.Decade]: "Type make, model & year exactly",
 };
 
 interface Props {
@@ -32,9 +28,7 @@ interface Props {
   isSubmitting: boolean;
   hasSubmitError?: boolean;
   makes: string[];
-  mediumYearGuessing: boolean;
   onEasyAnswer: (vehicleId: string) => void;
-  onMediumSubmit: (make: string, model: string, year?: string) => void;
   onHardSubmit: (make: string, model: string, year: string) => void;
   onGiveUp: () => void;
   onRetry?: () => void;
@@ -49,9 +43,7 @@ export function AnswerSection({
   isSubmitting,
   hasSubmitError = false,
   makes,
-  mediumYearGuessing,
   onEasyAnswer,
-  onMediumSubmit,
   onHardSubmit,
   onGiveUp,
   onRetry = () => {},
@@ -79,15 +71,6 @@ export function AnswerSection({
               isSubmitting={isSubmitting}
               isDisabled={isLocked}
               onChoose={onEasyAnswer}
-            />
-          )}
-
-          {mode === GameMode.Custom && (
-            <CustomModeInput
-              makes={makes}
-              showYear={mediumYearGuessing}
-              disabled={isLocked}
-              onSubmit={onMediumSubmit}
             />
           )}
 

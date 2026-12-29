@@ -18,12 +18,11 @@ const YEAR_ROWS = [
 ];
 
 function toModeRow({ id, label }: (typeof MODES)[number]) {
-  const limitSeconds = getTimeLimitSeconds(id);
   return {
     id,
     label,
     multiplier: getMultiplierLabel(id),
-    limit: limitSeconds === null ? "None" : `${limitSeconds}s${id === GameMode.TimeAttack ? " total" : ""}`,
+    limit: `${getTimeLimitSeconds(id)}s${id === GameMode.TimeAttack ? " total" : ""}`,
   };
 }
 
@@ -118,7 +117,7 @@ export default async function ScoringPage({
             <p className="text-sm text-muted-foreground leading-relaxed">
               Get the make right and answer fast. Up to{" "}
               <span className="text-white font-bold">+100</span> is on the table in every mode
-              where you name the car, except Garage and Time Attack — the quicker you lock in, the more you keep.
+              where you name the car, except Time Attack — the quicker you lock in, the more you keep.
             </p>
           </div>
 
@@ -144,8 +143,7 @@ export default async function ScoringPage({
             Time Attack skips all of this: you get {getTimeLimitSeconds(GameMode.TimeAttack)} seconds for the whole game, and
             every correct answer is worth 1 point.
             Hardcore&apos;s multiplier scales with difficulty: the less of the image you see before
-            guessing, the higher the ceiling (up to ×4.0). Garage doesn&apos;t count for score.
-            Use it to sharpen your eye, not pad your stats.
+            guessing, the higher the ceiling (up to ×4.0).
           </p>
 
           <table className="w-full text-sm font-mono">
@@ -175,10 +173,7 @@ export default async function ScoringPage({
                         </span>
                       )}
                     </td>
-                    <td className={cn(
-                      "py-2.5 text-center",
-                      row.id === GameMode.Practice ? "text-muted-foreground" : "text-green-400 font-bold"
-                    )}>
+                    <td className="py-2.5 text-center text-green-400 font-bold">
                       {row.multiplier}
                     </td>
                     <td className="py-2.5 pr-2 text-right text-white/60 rounded-r">{row.limit}</td>

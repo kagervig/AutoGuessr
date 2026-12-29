@@ -473,54 +473,6 @@ describe("scoreRound", () => {
     });
   });
 
-  describe("practice mode", () => {
-    it("should always return 0 pointsEarned", () => {
-      const result = scoreRound({
-        ...BASE_PARAMS,
-        makeCorrect: true,
-        modelCorrect: true,
-        yearDelta: 0,
-        mode: GameMode.Practice,
-      });
-      expect(result.pointsEarned).toBe(0);
-    });
-
-    it("should award 0 time bonus", () => {
-      const result = scoreRound({
-        ...BASE_PARAMS,
-        makeCorrect: true,
-        modelCorrect: true,
-        yearDelta: null,
-        mode: GameMode.Practice,
-      });
-      expect(result.timeBonus).toBe(0);
-    });
-  });
-
-  describe("custom mode", () => {
-    it("should award model points independently of make correctness", () => {
-      const result = scoreRound({
-        ...BASE_PARAMS,
-        makeCorrect: false,
-        modelCorrect: true,
-        yearDelta: null,
-        mode: GameMode.Custom,
-      });
-      expect(result.modelPoints).toBe(400);
-    });
-
-    it("should not apply year bonus", () => {
-      const result = scoreRound({
-        ...BASE_PARAMS,
-        makeCorrect: true,
-        modelCorrect: true,
-        yearDelta: 0,
-        mode: GameMode.Custom,
-      });
-      expect(result.yearBonus).toBeNull();
-    });
-  });
-
   describe("time bonus", () => {
     it("should be 100 when elapsedMs is 0", () => {
       const result = scoreRound({
@@ -596,20 +548,6 @@ describe("scoreRound", () => {
       expect(result.dailyDiscoveryBonus).toBe(0);
       expect(result.pointsEarned).toBe(0);
     });
-
-    it("should award the bonus in practice mode (flat, independent of mode score)", () => {
-      const result = scoreRound({
-        ...BASE_PARAMS,
-        makeCorrect: true,
-        modelCorrect: true,
-        yearDelta: null,
-        mode: GameMode.Practice,
-        isDailyDiscovery: true,
-      });
-      expect(result.dailyDiscoveryBonus).toBe(1000);
-      // Practice mode still earns no regular points but the bonus is added
-      expect(result.pointsEarned).toBe(1000);
-    });
   });
 
 // ---------------------------------------------------------------------------
@@ -653,12 +591,12 @@ describe("proLevelBonus", () => {
 describe("maxGameScore", () => {
   it.each([
     [GameMode.Easy, 800],
-    [GameMode.Custom, 800],
+    ["custom", 800],
     [GameMode.Daily, 1360],
     [GameMode.Standard, 1700],
     [GameMode.Hardcore, 4000],
-    [GameMode.Practice, 0],
-    [GameMode.Decade, 1700],
+    ["practice", 0],
+    ["decade", 1700],
   ])("should give %s a perfect round of %i", (mode, expected) => {
     expect(maxGameScore(mode, 1)).toBe(expected);
   });

@@ -1,4 +1,3 @@
-import type { FilterConfig } from "@/app/lib/filter-config";
 
 export interface GuessData {
   isCorrect: boolean;
@@ -39,5 +38,4 @@ export interface SessionData {
   finalScore: number | null;
   rounds: RoundData[];
   maxScore: number;
-  filterConfig?: FilterConfig | null;
 }

@@ -12,7 +12,7 @@ beforeEach(() => {
 });
 
 describe("LeaderboardScreen", () => {
-  it.each(["Daily Challenge", "Garage"])("does not offer %s, which has no leaderboard", async (label) => {
+  it.each(["Daily Challenge", "Custom", "Garage", "Decade"])("does not offer %s, which has no leaderboard", async (label) => {
     render(<LeaderboardScreen enabledModes={MODES.map((m) => m.id)} />);
     await screen.findByText(/No scores yet/);
     expect(screen.queryByRole("button", { name: label })).not.toBeInTheDocument();

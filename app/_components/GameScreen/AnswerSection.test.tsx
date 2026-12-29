@@ -13,7 +13,7 @@ vi.mock("framer-motion", () => ({
   },
 }));
 
-// Mock fetch to silence network calls made by StandardModeInput/CustomModeInput.
+// Mock fetch to silence network calls made by StandardModeInput.
 vi.stubGlobal("fetch", vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ models: [] }) })));
 
 const choices = [
@@ -31,9 +31,7 @@ const baseProps = {
   selectedEasyId: null,
   isSubmitting: false,
   makes: ["Toyota", "Honda"],
-  mediumYearGuessing: false,
   onEasyAnswer: vi.fn(),
-  onMediumSubmit: vi.fn(),
   onHardSubmit: vi.fn(),
   onGiveUp: vi.fn(),
 };
@@ -64,16 +62,6 @@ describe("AnswerSection", () => {
       expect(screen.getByText("Mazda RX-7")).toBeInTheDocument();
     });
 
-    it("renders the choice grid in practice mode", () => {
-      render(<AnswerSection {...baseProps} mode="practice" />);
-      expect(screen.getByText("Toyota Supra")).toBeInTheDocument();
-    });
-
-    it("renders the choice grid in custom mode", () => {
-      render(<AnswerSection {...baseProps} mode="custom" />);
-      expect(screen.getByText("Toyota Supra")).toBeInTheDocument();
-    });
-
     it("calls onEasyAnswer with the vehicleId when a choice is clicked", async () => {
       const onEasyAnswer = vi.fn();
       render(<AnswerSection {...baseProps} onEasyAnswer={onEasyAnswer} />);
@@ -97,13 +85,6 @@ describe("AnswerSection", () => {
     it("renders the Submit button for hardcore mode", () => {
       render(<AnswerSection {...baseProps} mode="hardcore" />);
       expect(screen.getByRole("button", { name: /submit/i })).toBeInTheDocument();
-    });
-  });
-
-  describe("custom mode input", () => {
-    it("renders the Confirm button for custom mode", () => {
-      render(<AnswerSection {...baseProps} mode="custom" />);
-      expect(screen.getByRole("button", { name: /confirm/i })).toBeInTheDocument();
     });
   });
 

@@ -91,11 +91,10 @@ describe("useGameSession", () => {
   it("returns initial state with roundState answering", () => {
     const refs = makeRefs();
     const { result } = renderHook(() =>
-      useGameSession({ mode: "easy", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
+      useGameSession({ mode: "easy", username: "test", gameData: GAME_DATA_ONE_ROUND, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
     );
     expect(result.current.roundState).toBe("answering");
     expect(result.current.score).toBe(0);
-    expect(result.current.practiceComplete).toBe(false);
     expect(result.current.hasSubmitError).toBe(false);
   });
 
@@ -103,7 +102,7 @@ describe("useGameSession", () => {
     mockFetchGuessSuccess();
     const refs = makeRefs();
     const { result } = renderHook(() =>
-      useGameSession({ mode: "easy", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
+      useGameSession({ mode: "easy", username: "test", gameData: GAME_DATA_ONE_ROUND, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
     );
 
     await act(async () => {
@@ -122,7 +121,7 @@ describe("useGameSession", () => {
     // Use a real useState so setCurrentIndex triggers re-renders correctly.
     const { result } = renderHook(() => {
       const [currentIndex, setCurrentIndex] = useState(0);
-      return { currentIndex, ...useGameSession({ mode: "easy", username: "test", filter: "", gameData: GAME_DATA_TWO_ROUNDS, mediumYearGuessing: false, currentIndex, setCurrentIndex, ...refs }) };
+      return { currentIndex, ...useGameSession({ mode: "easy", username: "test", gameData: GAME_DATA_TWO_ROUNDS, currentIndex, setCurrentIndex, ...refs }) };
     });
 
     await act(async () => { await result.current.handleEasyAnswer("v1"); });
@@ -134,14 +133,14 @@ describe("useGameSession", () => {
     expect(result.current.imageRating).toBeNull();
   });
 
-  it("handleNext on the last non-practice round calls /api/session/end and navigates to results", async () => {
+  it("handleNext on the last round calls /api/session/end and navigates to results", async () => {
     global.fetch = vi.fn()
       .mockResolvedValueOnce({ ok: true, status: 200, json: () => Promise.resolve(GUESS_SUCCESS) } as unknown as Response)
       .mockResolvedValueOnce({ ok: true, status: 200, json: () => Promise.resolve({}) } as unknown as Response);
 
     const refs = makeRefs();
     const { result } = renderHook(() =>
-      useGameSession({ mode: "easy", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
+      useGameSession({ mode: "easy", username: "test", gameData: GAME_DATA_ONE_ROUND, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
     );
 
     await act(async () => { await result.current.handleEasyAnswer("v1"); });
@@ -150,27 +149,10 @@ describe("useGameSession", () => {
     expect(mockPush).toHaveBeenCalledWith(expect.stringContaining("/results"));
   });
 
-  it("handleNext on the last practice round sets practiceComplete", async () => {
-    global.fetch = vi.fn()
-      .mockResolvedValueOnce({ ok: true, status: 200, json: () => Promise.resolve(GUESS_SUCCESS) } as unknown as Response)
-      .mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve({}) } as unknown as Response);
-
-    const refs = makeRefs();
-    const { result } = renderHook(() =>
-      useGameSession({ mode: "practice", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
-    );
-
-    await act(async () => { await result.current.handleEasyAnswer("v1"); });
-    await act(async () => { await result.current.handleNext(); });
-
-    expect(result.current.practiceComplete).toBe(true);
-    expect(mockPush).not.toHaveBeenCalled();
-  });
-
   function renderSession(mode = "easy") {
     return renderHook(() => {
       const [refs] = useState(makeRefs);
-      return useGameSession({ mode, username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs });
+      return useGameSession({ mode, username: "test", gameData: GAME_DATA_ONE_ROUND, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs });
     }).result;
   }
 
@@ -218,7 +200,7 @@ describe("useGameSession", () => {
     global.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve({}) } as unknown as Response);
     const refs = makeRefs();
     const { result } = renderHook(() =>
-      useGameSession({ mode: "easy", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
+      useGameSession({ mode: "easy", username: "test", gameData: GAME_DATA_ONE_ROUND, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
     );
 
     await act(async () => { await result.current.handleRateImage("up"); });
@@ -237,7 +219,7 @@ describe("useGameSession", () => {
 
     const refs = makeRefs();
     const { result } = renderHook(() =>
-      useGameSession({ mode: "easy", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
+      useGameSession({ mode: "easy", username: "test", gameData: GAME_DATA_ONE_ROUND, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
     );
 
     await act(async () => {
@@ -254,7 +236,7 @@ describe("useGameSession", () => {
       mockFetchGuessSuccess();
       const refs = makeRefs();
       const { result } = renderHook(() =>
-        useGameSession({ mode: "standard", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
+        useGameSession({ mode: "standard", username: "test", gameData: GAME_DATA_ONE_ROUND, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
       );
 
       await act(async () => {
@@ -269,7 +251,7 @@ describe("useGameSession", () => {
       mockFetchGuessSuccess();
       const refs = makeRefs();
       const { result } = renderHook(() =>
-        useGameSession({ mode: "standard", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
+        useGameSession({ mode: "standard", username: "test", gameData: GAME_DATA_ONE_ROUND, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
       );
 
       await act(async () => {
@@ -285,7 +267,7 @@ describe("useGameSession", () => {
       const refs = makeRefs();
       refs.revealStepRef.current = 3;
       const { result } = renderHook(() =>
-        useGameSession({ mode: "hardcore", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
+        useGameSession({ mode: "hardcore", username: "test", gameData: GAME_DATA_ONE_ROUND, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
       );
 
       await act(async () => {
@@ -300,7 +282,7 @@ describe("useGameSession", () => {
       mockFetchGuessSuccess();
       const refs = makeRefs();
       const { result } = renderHook(() =>
-        useGameSession({ mode: "standard", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
+        useGameSession({ mode: "standard", username: "test", gameData: GAME_DATA_ONE_ROUND, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
       );
 
       await act(async () => {
@@ -312,44 +294,12 @@ describe("useGameSession", () => {
     });
   });
 
-  describe("handleMediumSubmit", () => {
-    it("omits guessedYear from the request body when mediumYearGuessing is false", async () => {
-      mockFetchGuessSuccess();
-      const refs = makeRefs();
-      const { result } = renderHook(() =>
-        useGameSession({ mode: "custom", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
-      );
-
-      await act(async () => {
-        await result.current.handleMediumSubmit("Toyota", "Supra", "1994");
-      });
-
-      const body = JSON.parse((vi.mocked(global.fetch).mock.calls[0][1]!.body) as string);
-      expect(body.guessedYear).toBeUndefined();
-    });
-
-    it("includes guessedYear in the request body when mediumYearGuessing is true", async () => {
-      mockFetchGuessSuccess();
-      const refs = makeRefs();
-      const { result } = renderHook(() =>
-        useGameSession({ mode: "custom", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: true, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
-      );
-
-      await act(async () => {
-        await result.current.handleMediumSubmit("Toyota", "Supra", "1994");
-      });
-
-      const body = JSON.parse((vi.mocked(global.fetch).mock.calls[0][1]!.body) as string);
-      expect(body.guessedYear).toBe(1994);
-    });
-  });
-
   describe("401 handling", () => {
     it("reports a lost session when /api/guess returns 401 via handleEasyAnswer", async () => {
       global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 401, json: vi.fn() } as unknown as Response);
       const refs = makeRefs();
       const { result } = renderHook(() =>
-        useGameSession({ mode: "easy", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
+        useGameSession({ mode: "easy", username: "test", gameData: GAME_DATA_ONE_ROUND, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
       );
 
       await act(async () => {
@@ -364,7 +314,7 @@ describe("useGameSession", () => {
       global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 401, json: vi.fn() } as unknown as Response);
       const refs = makeRefs();
       const { result } = renderHook(() =>
-        useGameSession({ mode: "standard", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
+        useGameSession({ mode: "standard", username: "test", gameData: GAME_DATA_ONE_ROUND, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
       );
 
       await act(async () => {
@@ -380,7 +330,7 @@ describe("useGameSession", () => {
     const refs = makeRefs();
     global.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve({}) } as unknown as Response);
     const { result } = renderHook(() =>
-      useGameSession({ mode: "easy", username: "test", filter: "", gameData: GAME_DATA_ONE_ROUND, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
+      useGameSession({ mode: "easy", username: "test", gameData: GAME_DATA_ONE_ROUND, currentIndex: 0, setCurrentIndex: vi.fn(), ...refs }),
     );
 
     await waitFor(() => {
@@ -401,7 +351,7 @@ describe("useGameSession", () => {
         json: () => Promise.resolve({ ...PAIR_RESPONSE, makeMatch: isCorrect, modelMatch: isCorrect }),
       } as Response);
       const { result } = renderHook(() =>
-        useGameSession({ mode: "higher_lower", username: "", filter: "", gameData: GAME_DATA_TWO_ROUNDS, mediumYearGuessing: false, currentIndex: 0, setCurrentIndex: vi.fn(), ...makeRefs() }),
+        useGameSession({ mode: "higher_lower", username: "", gameData: GAME_DATA_TWO_ROUNDS, currentIndex: 0, setCurrentIndex: vi.fn(), ...makeRefs() }),
       );
       await act(() => result.current.handleEasyAnswer("v1"));
       return result.current;

@@ -8,10 +8,7 @@ export const FEATURE_FLAG_KEY = {
   ModeStandard: "mode_standard",
   ModeHardcore: "mode_hardcore",
   ModeTimeAttack: "mode_time_attack",
-  ModeCustom: "mode_custom",
-  ModePractice: "mode_practice",
   ModeHigherLower: "mode_higher_lower",
-  ModeDecade: "mode_decade",
   DailyChallenge: "daily_challenge",
   CarOfTheDay: "car_of_the_day",
   ImageReporting: "image_reporting",
@@ -37,10 +34,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   { key: FEATURE_FLAG_KEY.ModeStandard,   label: "Standard",     description: "Type the make, model, and year.",             group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.ModeHardcore,   label: "Hardcore",     description: "Standard rules with heavily obscured images.", group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.ModeTimeAttack, label: "Time Attack",  description: "As many cars as possible in 30 seconds.",         group: "Game Modes" },
-  { key: FEATURE_FLAG_KEY.ModeCustom,     label: "Custom",       description: "User-filtered car collections.",               group: "Game Modes" },
-  { key: FEATURE_FLAG_KEY.ModePractice,   label: "Garage",       description: "Practice mode with no leaderboard.",           group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.ModeHigherLower, label: "Higher or Lower", description: "Pick the older of two cars.", group: "Game Modes", isOffByDefault: true },
-  { key: FEATURE_FLAG_KEY.ModeDecade, label: "Decade", description: "Standard rules with cars from one decade.", group: "Game Modes", isOffByDefault: true },
   ...REVEAL_TYPES.map(({ id, label, description, isOffByDefault }): FeatureFlagDefinition => ({
     key: getRevealFlagKey(id),
     label,
@@ -59,10 +53,7 @@ export const GAME_MODE_FLAG: Record<GameMode, FeatureFlagKey> = {
   [GameMode.Standard]:   FEATURE_FLAG_KEY.ModeStandard,
   [GameMode.Hardcore]:   FEATURE_FLAG_KEY.ModeHardcore,
   [GameMode.TimeAttack]: FEATURE_FLAG_KEY.ModeTimeAttack,
-  [GameMode.Custom]:     FEATURE_FLAG_KEY.ModeCustom,
-  [GameMode.Practice]:   FEATURE_FLAG_KEY.ModePractice,
   [GameMode.HigherLower]: FEATURE_FLAG_KEY.ModeHigherLower,
-  [GameMode.Decade]:     FEATURE_FLAG_KEY.ModeDecade,
 };
 
 export type FeatureFlagMap = Record<FeatureFlagKey, boolean>;

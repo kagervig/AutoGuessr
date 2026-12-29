@@ -138,12 +138,4 @@ describe("useRoundTimer", () => {
       "https://example.com/car2.jpg",
     );
   });
-
-  it("never times out in Garage", () => {
-    const onTimeout = { current: vi.fn() };
-    const gameData = { ...GAME_DATA, timeLimitMs: undefined };
-    renderHook(() => useRoundTimer({ mode: "practice", gameData, currentIndex: 0, introVisible: false, onTimeout }));
-    act(() => { vi.advanceTimersByTime(60 * 60 * 1000); });
-    expect(onTimeout.current).not.toHaveBeenCalled();
-  });
 });

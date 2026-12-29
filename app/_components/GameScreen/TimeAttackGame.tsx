@@ -26,15 +26,14 @@ const MODE = GameMode.TimeAttack;
 
 interface Props {
   username: string;
-  filter: string;
   cfToken?: string;
   onReplay: () => void;
 }
 
-export function TimeAttackGame({ username, filter, cfToken, onReplay }: Props) {
+export function TimeAttackGame({ username, cfToken, onReplay }: Props) {
   const router = useRouter();
   const playerId = usePlayerId();
-  const { gameData, loading, error, retrying } = useGameLoader({ mode: MODE, username, filter, cfToken, playerId });
+  const { gameData, loading, error, retrying } = useGameLoader({ mode: MODE, username, cfToken, playerId });
   const [isIntroVisible, setIsIntroVisible] = useState(() => shouldShowIntro(MODE));
   const [isLeaving, setIsLeaving] = useState(false);
   const {

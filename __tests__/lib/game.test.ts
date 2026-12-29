@@ -265,16 +265,6 @@ describe("scoreRound", () => {
       const { modelPoints } = scoreRound({ ...BASE_ARGS, makeCorrect: false, modelCorrect: true });
       expect(modelPoints).toBe(0);
     });
-
-    it("should award model points independently of make in custom mode", () => {
-      const { modelPoints } = scoreRound({
-        ...BASE_ARGS,
-        mode: GameMode.Custom,
-        makeCorrect: false,
-        modelCorrect: true,
-      });
-      expect(modelPoints).toBe(400);
-    });
   });
 
   describe("yearBonus", () => {
@@ -295,11 +285,6 @@ describe("scoreRound", () => {
 
     it("should return null for easy mode", () => {
       const { yearBonus } = scoreRound({ ...BASE_ARGS, mode: GameMode.Easy, yearDelta: 0 });
-      expect(yearBonus).toBeNull();
-    });
-
-    it("should return null for custom mode", () => {
-      const { yearBonus } = scoreRound({ ...BASE_ARGS, mode: GameMode.Custom, yearDelta: 0 });
       expect(yearBonus).toBeNull();
     });
 
@@ -324,11 +309,6 @@ describe("scoreRound", () => {
       const { timeBonus } = scoreRound({ ...BASE_ARGS, makeCorrect: false, elapsedMs: 0 });
       expect(timeBonus).toBe(0);
     });
-
-    it("should award 0 time bonus in practice mode", () => {
-      const { timeBonus } = scoreRound({ ...BASE_ARGS, mode: GameMode.Practice, elapsedMs: 0 });
-      expect(timeBonus).toBe(0);
-    });
   });
 
   describe("modeMultiplier", () => {
@@ -340,11 +320,6 @@ describe("scoreRound", () => {
     it("should use 1.7 for standard mode", () => {
       const { modeMultiplier } = scoreRound({ ...BASE_ARGS });
       expect(modeMultiplier).toBe(1.7);
-    });
-
-    it("should use 0 for practice mode", () => {
-      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Practice });
-      expect(modeMultiplier).toBe(0);
     });
 
     it("should use 4.0 for hardcore at the first reveal step", () => {
@@ -366,11 +341,6 @@ describe("scoreRound", () => {
   });
 
   describe("pointsEarned", () => {
-    it("should return 0 for practice mode regardless of correct guesses", () => {
-      const { pointsEarned } = scoreRound({ ...BASE_ARGS, mode: GameMode.Practice });
-      expect(pointsEarned).toBe(0);
-    });
-
     it("should floor the result to an integer", () => {
       const { pointsEarned } = scoreRound({ ...BASE_ARGS, mode: GameMode.Standard, elapsedMs: 30_000 });
       expect(Number.isInteger(pointsEarned)).toBe(true);

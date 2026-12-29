@@ -5,7 +5,7 @@ import { fuzzyMatch, scoreRound, scoreStreakRound, scoreTimeAttackRound } from "
 import { recordImageResult } from "@/app/lib/image-stats";
 import { GameMode } from "@/app/lib/constants";
 import type { Reveal } from "@/app/lib/reveal-types";
-import { DEFAULT_TIME_LIMIT_MS, MODE_CONFIG } from "@/app/lib/mode-config";
+import { MODE_CONFIG } from "@/app/lib/mode-config";
 
 const COTD_HISTORY_DAYS = 180;
 const SECONDS_PER_DAY = 24 * 60 * 60;
@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
   let yearDelta: number | null = null;
 
   if (guessedVehicleId) {
-    // Easy/practice mode: direct vehicle ID comparison
+    // Multiple choice: direct vehicle ID comparison
     const isMatch = guessedVehicleId === round.image.vehicleId;
     makeMatch = isMatch;
     modelMatch = isMatch;
@@ -145,7 +145,7 @@ export async function POST(request: NextRequest) {
     partialCredit = 0;
   }
 
-  const timeLimitMs = round.timeLimitMs ?? MODE_CONFIG[mode].timeLimitMs ?? DEFAULT_TIME_LIMIT_MS;
+  const timeLimitMs = round.timeLimitMs ?? MODE_CONFIG[mode].timeLimitMs;
 
   const isCorrect = makeMatch && modelMatch;
   const isDailyDiscovery =

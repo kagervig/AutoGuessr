@@ -20,7 +20,6 @@ import { GameLoadingScreen } from "./GameLoadingScreen";
 import { LeaveGameDialog } from "./LeaveGameDialog";
 import { PairPicker } from "./PairPicker";
 import { ScoreSidebar } from "./ScoreSidebar";
-import { PracticeCompleteScreen } from "./PracticeCompleteScreen";
 import { SessionLostScreen } from "./SessionLostScreen";
 import { TimeAttackGame } from "./TimeAttackGame";
 import { useGameLoader } from "@/app/_hooks/useGameLoader";
@@ -31,7 +30,6 @@ import { usePlayerId } from "@/app/_hooks/usePlayerId";
 interface Props {
   mode: string;
   username: string;
-  filter: string;
 }
 
 interface GameProps extends Props {
@@ -52,11 +50,11 @@ export default function GameScreen(props: Props) {
 
 // ─── Main Game component ───────────────────────────────────────────────────
 
-function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
+function Game({ mode, username, cfToken, onReplay }: GameProps) {
   const router = useRouter();
   const playerId = usePlayerId();
 
-  const { gameData, loading, error, mediumYearGuessing, retrying } = useGameLoader({ mode, username, filter, cfToken, playerId });
+  const { gameData, loading, error, retrying } = useGameLoader({ mode, username, cfToken, playerId });
   const [introVisible, setIntroVisible] = useState(() => shouldShowIntro(mode));
 
   // currentIndex is declared here so it can be passed to both useRoundTimer and useGameSession.
@@ -86,7 +84,6 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
     score,
     reveal,
     completedRounds,
-    practiceComplete,
     hasSubmitError,
     isSessionLost,
     imageRating,
@@ -98,7 +95,6 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
     handleTimeout,
     handleRetry,
     handleEasyAnswer,
-    handleMediumSubmit,
     handleHardSubmit,
     handleNext,
     handleRateImage,
@@ -106,9 +102,7 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
   } = useGameSession({
     mode,
     username,
-    filter,
     gameData,
-    mediumYearGuessing,
     currentIndex,
     setCurrentIndex,
     handleTimeoutRef,
@@ -130,18 +124,6 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
   const progress = round.pair
     ? { label: "Streak", value: completedRounds.filter((r) => r.isCorrect).length }
     : undefined;
-
-  // Practice complete screen (shown only after a game in practice mode is completed)
-  if (practiceComplete) {
-    return (
-      <PracticeCompleteScreen
-        username={username}
-        completedRounds={completedRounds}
-        onPlayAgain={onReplay}
-        onBack={() => router.push("/")}
-      />
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -185,15 +167,13 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
             />
           )}
 
-          {timeLimitMs !== null && (
-            <CountdownBar
-              key={currentIndex}
-              label="Time left"
-              durationMs={timeLimitMs}
-              startRef={roundStartRef}
-              isRunning={roundState === "answering" && !introVisible && !isSubmitting && !hasSubmitError}
-            />
-          )}
+          <CountdownBar
+            key={currentIndex}
+            label="Time left"
+            durationMs={timeLimitMs}
+            startRef={roundStartRef}
+            isRunning={roundState === "answering" && !introVisible && !isSubmitting && !hasSubmitError}
+          />
 
           {!round.pair && (
             <AnswerSection
@@ -205,9 +185,7 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
               isSubmitting={isSubmitting}
               hasSubmitError={hasSubmitError}
               makes={gameData.makes ?? []}
-              mediumYearGuessing={mediumYearGuessing}
               onEasyAnswer={handleEasyAnswer}
-              onMediumSubmit={handleMediumSubmit}
               onHardSubmit={handleHardSubmit}
               onGiveUp={handleTimeout}
               onRetry={handleRetry}
@@ -243,7 +221,7 @@ function Game({ mode, username, filter, cfToken, onReplay }: GameProps) {
         )}
         {isLeaving && (
           <LeaveGameDialog
-            detail={`Your progress in this game will be lost.${timeLimitMs !== null ? " The clock is still running." : ""}`}
+            detail="Your progress in this game will be lost. The clock is still running."
             onStay={() => setIsLeaving(false)}
             onLeave={() => router.push("/")}
           />

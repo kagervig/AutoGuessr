@@ -1,11 +1,11 @@
 // The settings for each game mode, gathered here so they can be tuned in one place.
 import { GameMode } from "./constants";
 
-type AnswerType = "choice" | "typed" | "typed_with_year" | "pair";
+type AnswerType = "choice" | "typed_with_year" | "pair";
 
 interface ModeConfig {
-  /** Per round, or for the whole game in Time Attack. Null means no limit. */
-  timeLimitMs: number | null;
+  /** Per round, or for the whole game in Time Attack. */
+  timeLimitMs: number;
   /** Hardcore multiplies by HARDCORE_REVEAL instead. */
   multiplier: number;
   answerType: AnswerType;
@@ -26,13 +26,6 @@ export const MODE_CONFIG = {
     timeLimitMs: 15_000,
     multiplier: 1.0,
     answerType: "choice",
-    hasSpeedPoints: true,
-    hasLeaderboard: true,
-  },
-  [GameMode.Custom]: {
-    timeLimitMs: 30_000,
-    multiplier: 1.0,
-    answerType: "typed",
     hasSpeedPoints: true,
     hasLeaderboard: true,
   },
@@ -57,25 +50,11 @@ export const MODE_CONFIG = {
     hasSpeedPoints: false,
     hasLeaderboard: true,
   },
-  [GameMode.Practice]: {
-    timeLimitMs: null,
-    multiplier: 0,
-    answerType: "choice",
-    hasSpeedPoints: false,
-    hasLeaderboard: false,
-  },
   [GameMode.HigherLower]: {
     timeLimitMs: 15_000,
     multiplier: 1.0,
     answerType: "pair",
     hasSpeedPoints: false,
-    hasLeaderboard: true,
-  },
-  [GameMode.Decade]: {
-    timeLimitMs: 30_000,
-    multiplier: 1.7,
-    answerType: "typed_with_year",
-    hasSpeedPoints: true,
     hasLeaderboard: true,
   },
 } satisfies Record<GameMode, ModeConfig>;

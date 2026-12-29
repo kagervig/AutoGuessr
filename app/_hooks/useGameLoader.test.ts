@@ -82,31 +82,21 @@ describe("useGameLoader", () => {
   it("returns loading state before fetches resolve", () => {
     global.fetch = vi.fn().mockReturnValue(new Promise(() => {}));
     const { result } = renderHook(() =>
-      useGameLoader({ mode: "easy", username: "test", filter: "" }),
+      useGameLoader({ mode: "easy", username: "test" }),
     );
     expect(result.current.loading).toBe(true);
     expect(result.current.gameData).toBeNull();
     expect(result.current.error).toBeNull();
-    expect(result.current.mediumYearGuessing).toBe(false);
   });
 
   it("returns game data and sets loading to false on success", async () => {
     mockFetch(GAME_DATA);
     const { result } = renderHook(() =>
-      useGameLoader({ mode: "easy", username: "test", filter: "" }),
+      useGameLoader({ mode: "easy", username: "test" }),
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.gameData).toEqual(GAME_DATA);
     expect(result.current.error).toBeNull();
-  });
-
-  it("reads mediumYearGuessing from the flags response", async () => {
-    mockFetch(GAME_DATA, { medium_year_guessing: true });
-    const { result } = renderHook(() =>
-      useGameLoader({ mode: "easy", username: "test", filter: "" }),
-    );
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(result.current.mediumYearGuessing).toBe(true);
   });
 
   it("retries automatically on first error and loads game when retry succeeds", async () => {
@@ -120,7 +110,7 @@ describe("useGameLoader", () => {
       return Promise.resolve({ ok: true, json: () => Promise.resolve({}) } as Response);
     });
     const { result } = renderHook(() =>
-      useGameLoader({ mode: "easy", username: "test", filter: "" }),
+      useGameLoader({ mode: "easy", username: "test" }),
     );
     await waitFor(() => expect(result.current.gameData).toEqual(GAME_DATA));
     expect(result.current.retrying).toBe(false);
@@ -135,7 +125,7 @@ describe("useGameLoader", () => {
   it("sets error after retry also fails", async () => {
     mockFetch({ error: "Something went wrong" });
     const { result } = renderHook(() =>
-      useGameLoader({ mode: "easy", username: "test", filter: "" }),
+      useGameLoader({ mode: "easy", username: "test" }),
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.error).toBe("Something went wrong");
@@ -143,18 +133,17 @@ describe("useGameLoader", () => {
     expect(result.current.gameData).toBeNull();
   });
 
-  it("returns to Home with the error, mode and filters when too few cars match", async () => {
-    const filter = JSON.stringify({ countries: ["JP"] });
+  it("returns to Home with the error and mode when there are too few cars", async () => {
     mockFetch({ error: "Not enough cars" });
-    renderHook(() => useGameLoader({ mode: "custom", username: "test", filter }));
+    renderHook(() => useGameLoader({ mode: "easy", username: "test" }));
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());
     const params = new URL(mockReplace.mock.calls[0][0], "http://localhost").searchParams;
-    expect(Object.fromEntries(params)).toEqual({ filterError: "Not enough cars", mode: "custom", filter });
+    expect(Object.fromEntries(params)).toEqual({ startError: "Not enough cars", mode: "easy" });
   });
 
   it("does not reuse a bot-check token for a second request", async () => {
     mockFetch({ error: "Something went wrong" });
-    const { result } = renderHook(() => useGameLoader({ mode: "easy", username: "", filter: "", cfToken: "token-1" }));
+    const { result } = renderHook(() => useGameLoader({ mode: "easy", username: "", cfToken: "token-1" }));
     await waitFor(() => expect(result.current.error).toBe("Something went wrong"));
     const gameCalls = vi.mocked(global.fetch).mock.calls.filter(([url]) => String(url).startsWith("/api/game"));
     expect(gameCalls).toHaveLength(1);
@@ -163,7 +152,7 @@ describe("useGameLoader", () => {
   it("sets a generic error when both the fetch and its retry reject", async () => {
     global.fetch = vi.fn().mockRejectedValue(new Error("Network failure"));
     const { result } = renderHook(() =>
-      useGameLoader({ mode: "easy", username: "test", filter: "" }),
+      useGameLoader({ mode: "easy", username: "test" }),
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.error).toBe("Failed to load game. Please try again.");
@@ -173,7 +162,7 @@ describe("useGameLoader", () => {
   it("includes cf_token in the game request when provided", async () => {
     mockFetch(GAME_DATA);
     const { result } = renderHook(() =>
-      useGameLoader({ mode: "easy", username: "test", filter: "", cfToken: "abc123" }),
+      useGameLoader({ mode: "easy", username: "test", cfToken: "abc123" }),
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
     const fetchCall = (global.fetch as ReturnType<typeof vi.fn>).mock.calls.find(
@@ -199,7 +188,7 @@ describe("useGameLoader", () => {
 
     mockFetch(GAME_DATA);
     const { result } = renderHook(() =>
-      useGameLoader({ mode: "easy", username: "test", filter: "" }),
+      useGameLoader({ mode: "easy", username: "test" }),
     );
 
     // Fetches resolved but first image is still pending
@@ -238,7 +227,7 @@ describe("useGameLoader", () => {
 
     mockFetch(GAME_DATA);
     const { result } = renderHook(() =>
-      useGameLoader({ mode: "easy", username: "test", filter: "" }),
+      useGameLoader({ mode: "easy", username: "test" }),
     );
 
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -249,7 +238,7 @@ describe("useGameLoader", () => {
   it("background-loads remaining images after the first image loads", async () => {
     mockFetch(MULTI_ROUND_GAME_DATA);
     const { result } = renderHook(() =>
-      useGameLoader({ mode: "easy", username: "test", filter: "" }),
+      useGameLoader({ mode: "easy", username: "test" }),
     );
 
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -275,7 +264,7 @@ describe("useGameLoader", () => {
 
     mockFetch(GAME_DATA);
     const { unmount } = renderHook(() =>
-      useGameLoader({ mode: "easy", username: "test", filter: "" }),
+      useGameLoader({ mode: "easy", username: "test" }),
     );
 
     await waitFor(() => expect(imageInstances).toHaveLength(1));

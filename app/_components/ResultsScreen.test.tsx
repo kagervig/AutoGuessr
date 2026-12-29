@@ -314,15 +314,6 @@ describe("ResultsScreen", () => {
     });
   });
 
-  it("replays with the filters the game was played with", async () => {
-    const filterConfig = { categorySlugs: [], regionSlugs: [], countries: ["JP"], makes: [] };
-    global.fetch = vi.fn().mockResolvedValue({ json: () => Promise.resolve({ ...mockSession, mode: "custom", filterConfig }) } as Response);
-    render(<ResultsScreen {...baseProps} mode="custom" />);
-    fireEvent.click(await screen.findByText("Play Again"));
-    const params = new URL(mockRouterPush.mock.calls[0][0], "http://localhost").searchParams;
-    expect(JSON.parse(params.get("filter")!)).toEqual(filterConfig);
-  });
-
   it("grades against the maximum saved with the game", async () => {
     render(<ResultsScreen {...baseProps} />);
     expect(await screen.findByText("Scored 50% Overall")).toBeInTheDocument();
@@ -371,7 +362,7 @@ describe("ResultsScreen", () => {
   });
 
   describe("leaderboard / initials", () => {
-    it("does not show initials entry in practice mode", async () => {
+    it("does not show initials entry for a mode without a leaderboard", async () => {
       render(<ResultsScreen {...baseProps} mode="practice" />);
 
       await waitFor(() => {
@@ -379,7 +370,7 @@ describe("ResultsScreen", () => {
       });
     });
 
-    it("shows initials entry for non-practice modes when hasToken is true", async () => {
+    it("shows initials entry for leaderboard modes when hasToken is true", async () => {
       render(<ResultsScreen {...baseProps} mode="easy" />);
 
       await waitFor(() => {

@@ -80,15 +80,12 @@ beforeEach(() => {
 
   vi.mocked(prisma.imageStats.findMany).mockResolvedValue([]);
 
-  // makes list for custom mode
-  vi.mocked(prisma.vehicle.findMany).mockResolvedValue([
-    { make: "Toyota" },
-  ] as never);
+  vi.mocked(prisma.vehicle.findMany).mockResolvedValue([]);
 });
 
 describe("GET /api/game", () => {
-  it("should return 400 for an invalid mode", async () => {
-    const res = await GET(makeRequest({ mode: "invalid" }));
+  it.each(["invalid", "custom", "practice", "decade"])("should return 400 for %s, which cannot be started", async (mode) => {
+    const res = await GET(makeRequest({ mode }));
     expect(res.status).toBe(400);
   });
 
@@ -97,31 +94,20 @@ describe("GET /api/game", () => {
     expect(res.status).toBe(400);
   });
 
-  it("should treat unreadable filters as no filters", async () => {
-    const res = await GET(makeRequest({ mode: "custom", filter: "{oops" }));
-    expect(res.status).toBe(200);
-  });
-
-  it("should keep an untimed Garage session open for a day", async () => {
-    vi.mocked(prisma.vehicle.findMany).mockResolvedValue([]);
-    const res = await GET(makeRequest({ mode: "practice" }));
-    expect(res.headers.get("Set-Cookie")).toContain(`Max-Age=${24 * 60 * 60};`);
-  });
-
   it("should only query images where isActive is true", async () => {
-    await GET(makeRequest({ mode: "custom" }));
+    await GET(makeRequest({ mode: "time_attack" }));
     const [call] = vi.mocked(prisma.image.findMany).mock.calls;
     expect((call[0] as { where: { isActive: boolean } }).where.isActive).toBe(true);
   });
 
   it("should return 400 when all images are inactive", async () => {
     vi.mocked(prisma.image.findMany).mockResolvedValueOnce([]);
-    const res = await GET(makeRequest({ mode: "custom" }));
+    const res = await GET(makeRequest({ mode: "time_attack" }));
     expect(res.status).toBe(400);
   });
 
   it("should return gameId (not sessionId) in the response body", async () => {
-    const res = await GET(makeRequest({ mode: "custom" }));
+    const res = await GET(makeRequest({ mode: "time_attack" }));
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.gameId).toBe(GAME_ID);
@@ -129,17 +115,12 @@ describe("GET /api/game", () => {
   });
 
   it("should set an HttpOnly session cookie named for the gameId", async () => {
-    const res = await GET(makeRequest({ mode: "custom" }));
+    const res = await GET(makeRequest({ mode: "time_attack" }));
     const setCookie = res.headers.get("Set-Cookie") ?? "";
     // Cookie name must match st_<gameId>; value is a UUID generated at request time
     expect(setCookie).toMatch(new RegExp(`^st_${GAME_ID}=[0-9a-f-]+`));
     expect(setCookie).toContain("HttpOnly");
     expect(setCookie).toContain("SameSite=Strict");
-  });
-
-  it("should ask for a decade in Decade mode", async () => {
-    const res = await GET(makeRequest({ mode: "decade" }));
-    expect(res.status).toBe(400);
   });
 
   describe("Higher or Lower", () => {

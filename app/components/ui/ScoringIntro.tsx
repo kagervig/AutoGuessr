@@ -3,11 +3,9 @@
 import { useState } from "react";
 import {
   ShieldCheck,
-  SlidersHorizontal,
   Gauge,
   Timer,
   Flame,
-  Dumbbell,
   CheckCircle2,
   Target,
   Clock,
@@ -75,19 +73,6 @@ const MODE_INTROS: Record<string, ModeIntroConfig> = {
     ],
     tip: "Focus on the badge first — it's usually the quickest tell.",
   },
-  [GameMode.Custom]: {
-    icon: <SlidersHorizontal className="w-8 h-8 text-blue-400" />,
-    description: "Type make and model separately. Autocomplete helps.",
-    difficulty: 2,
-    difficultyLabel: "Intermediate",
-    rows: [
-      { icon: <CheckCircle2 className={ROW_ICON_CLASS} />, label: "Correct make",        value: "+300 pts" },
-      { icon: <Target       className={ROW_ICON_CLASS} />, label: "Correct model",       value: "+400 pts" },
-      { icon: <Clock        className={ROW_ICON_CLASS} />, label: "Speed bonus",         value: "up to +100 pts" },
-      { icon: <Star         className={ROW_ICON_CLASS} />, label: "Difficulty multiplier", value: getMultiplierLabel(GameMode.Custom) },
-    ],
-    tip: "Make and model score independently — partial credit counts.",
-  },
   [GameMode.Standard]: {
     icon: <Gauge className="w-8 h-8 text-yellow-400" />,
     description: "Type make, model, and year. Autocomplete helps.",
@@ -122,14 +107,6 @@ const MODE_INTROS: Record<string, ModeIntroConfig> = {
     ],
     tip: "Guess before the image first changes for the full ×4.0 multiplier.",
   },
-  [GameMode.Decade]: {
-    icon: <Calendar className="w-8 h-8 text-yellow-400" />,
-    description: "Type make, model, and year. Every car is from the decade you picked.",
-    difficulty: 3,
-    difficultyLabel: "Advanced",
-    rows: STANDARD_ROWS,
-    tip: "Commit to a year. Being within 2 still earns +120.",
-  },
   [GameMode.HigherLower]: {
     icon: <Flame className="w-8 h-8 text-orange-400" />,
     description: "Two cars. Pick the older one. One miss ends the game.",
@@ -140,14 +117,6 @@ const MODE_INTROS: Record<string, ModeIntroConfig> = {
       { icon: <Clock        className={ROW_ICON_CLASS} />, label: "Time per pair",     value: `${getTimeLimitSeconds(GameMode.HigherLower)} seconds` },
     ],
     tip: `The two cars are always at least ${HIGHER_LOWER.minYearGap} years apart.`,
-  },
-  [GameMode.Practice]: {
-    icon: <Dumbbell className="w-8 h-8 text-muted-foreground" />,
-    description: "No score, no clock, no leaderboard.",
-    difficulty: 0,
-    difficultyLabel: "No pressure",
-    rows: [],
-    tip: "Take your time and learn what to look for.",
   },
 };
 

@@ -16,7 +16,7 @@ interface Params {
 
 interface Result {
   revealStep: number;
-  timeLimitMs: number | null;
+  timeLimitMs: number;
   hasSubmittedRef: { current: boolean };
   roundStartRef: { current: number };
   currentRoundIdRef: { current: string };

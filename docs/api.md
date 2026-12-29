@@ -10,9 +10,8 @@ Start a new game session.
 
 | Parameter  | Required | Description |
 |------------|----------|-------------|
-| `mode`     | Yes      | `easy`, `medium`, `hard`, `hardcore`, `competitive`, `practice` |
+| `mode`     | Yes      | `easy`, `standard`, `hardcore`, `time_attack`, `higher_lower` |
 | `username` | No       | Player username |
-| `filter`   | No       | URL-encoded JSON with `categorySlugs`, `regionSlugs`, `countries` |
 | `cf_token` | No       | Cloudflare Turnstile token (required in production) |
 
 **Response**
@@ -29,7 +28,7 @@ Start a new game session.
 }
 ```
 
-- `easyChoices` — only present for `easy`/`practice` modes
+- `easyChoices` — only present for `easy` and `time_attack` modes
 - `makes` — only present for `medium`/`hard`/`hardcore`/`competitive` modes
 - `timeLimitMs` — only present for `competitive` mode
 
@@ -57,7 +56,7 @@ Submit a guess for a round.
 }
 ```
 
-- `guessedVehicleId` — used for `easy`/`practice` modes
+- `guessedVehicleId` — used for multiple-choice modes
 - `guessedMake`/`guessedModel` — used for `medium`+
 - All fields except `roundId` are optional
 
@@ -197,7 +196,7 @@ Set leaderboard initials for a completed session.
 ```
 
 - `initials` — 1–3 uppercase letters A–Z
-- Session must be ended; practice sessions are not eligible
+- Session must be ended; the mode must have a leaderboard
 
 **Authorization:** Requires `st_{gameId}` session cookie.
 
@@ -234,22 +233,6 @@ Get the top 20 scores.
 
 ## Reference Data
 
-### `GET /api/filters`
-
-Get available filter options for game configuration.
-
-**Response**
-
-```json
-{
-  "categories": [{ "id": "string", "slug": "string", "label": "string" }],
-  "regions": [{ "id": "string", "slug": "string", "label": "string" }],
-  "countries": [{ "code": "string" }]
-}
-```
-
----
-
 ### `GET /api/models`
 
 Get all models for a given make.
@@ -282,55 +265,6 @@ Get all feature flags as a key-value map.
 
 ## Practice
 
-### `GET /api/practice/stats`
-
-Get practice stats for a player.
-
-**Query Parameters**
-
-| Parameter  | Required | Description |
-|------------|----------|-------------|
-| `username` | Yes      | Player username |
-
-**Response**
-
-```json
-[
-  {
-    "playerId": "string",
-    "dimensionType": "category",
-    "dimensionKey": "string",
-    "correct": 0,
-    "incorrect": 0,
-    "streak": 0,
-    "lastPlayedAt": "ISO8601"
-  }
-]
-```
-
----
-
-### `POST /api/practice/stats`
-
-Record practice stats for a dimension.
-
-**Request Body**
-
-```json
-{
-  "username": "string",
-  "dimensionType": "category",
-  "dimensionKey": "string",
-  "correct": 0,
-  "incorrect": 0
-}
-```
-
-- `dimensionType` — `category`, `region`, or `country`
-
-**Response:** Returns the updated stats record (same shape as GET).
-
----
 
 ## Community Identification
 

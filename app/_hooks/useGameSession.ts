@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import type { GameData } from "./useGameLoader";
 import type { RevealInfo, PointsBreakdown } from "@/app/_components/RoundResult";
 import { GameMode } from "@/app/lib/constants";
-import { parseFilterConfig } from "@/app/lib/filter-config";
 import { maxGameScore } from "@/app/lib/game";
 import { endGame, getResultsPath, postGuess } from "@/app/lib/game-requests";
 import { needsYear } from "@/app/lib/mode-config";
@@ -32,9 +31,7 @@ interface CompletedRound {
 interface Params {
   mode: string;
   username: string;
-  filter: string;
   gameData: GameData | null;
-  mediumYearGuessing: boolean;
   currentIndex: number;
   setCurrentIndex: React.Dispatch<React.SetStateAction<number>>;
   handleTimeoutRef: { current: () => void };
@@ -54,7 +51,6 @@ interface Result {
   score: number;
   reveal: RevealInfo | null;
   completedRounds: CompletedRound[];
-  practiceComplete: boolean;
   hasSubmitError: boolean;
   isSessionLost: boolean;
   imageRating: "up" | "down" | null;
@@ -66,7 +62,6 @@ interface Result {
   handleTimeout: () => Promise<void>;
   handleRetry: () => Promise<void>;
   handleEasyAnswer: (vehicleId: string) => Promise<void>;
-  handleMediumSubmit: (make: string, model: string, year?: string) => Promise<void>;
   handleHardSubmit: (make: string, model: string, year: string) => Promise<void>;
   handleNext: () => Promise<void>;
   handleRateImage: (value: "up" | "down") => Promise<void>;
@@ -76,9 +71,7 @@ interface Result {
 export function useGameSession({
   mode,
   username,
-  filter,
   gameData,
-  mediumYearGuessing,
   currentIndex,
   setCurrentIndex,
   handleTimeoutRef,
@@ -98,7 +91,6 @@ export function useGameSession({
   const [score, setScore] = useState(0);
   const [reveal, setReveal] = useState<RevealInfo | null>(null);
   const [completedRounds, setCompletedRounds] = useState<CompletedRound[]>([]);
-  const [practiceComplete, setPracticeComplete] = useState(false);
   const [hasSubmitError, setHasSubmitError] = useState(false);
   const [isSessionLost, setIsSessionLost] = useState(false);
   const pendingGuessRef = useRef<PendingGuess | null>(null);
@@ -241,26 +233,6 @@ export function useGameSession({
     );
   }
 
-  async function handleMediumSubmit(make: string, model: string, year?: string) {
-    if (roundState === "revealed" || hasSubmittedRef.current) return;
-    if (!round) return;
-    hasSubmittedRef.current = true;
-    const elapsedMs = Date.now() - roundStartRef.current;
-    const guessLabel = `${make} ${model}`;
-    await submitGuess(
-      {
-        roundId: round.roundId,
-        rawInput: guessLabel,
-        guessedMake: make,
-        guessedModel: model,
-        guessedYear: year && mediumYearGuessing ? parseInt(year) || undefined : undefined,
-        timeTakenMs: elapsedMs,
-      },
-      guessLabel,
-      round.imageUrl,
-    );
-  }
-
   async function handleHardSubmit(make: string, model: string, year: string) {
     if (roundState === "revealed" || hasSubmittedRef.current) return;
     if (!round) return;
@@ -282,40 +254,8 @@ export function useGameSession({
     );
   }
 
-  async function submitPracticeStats(roundResults: CompletedRound[]) {
-    if (!username) return;
-    const filterConfig = parseFilterConfig(filter);
-    const correct = roundResults.filter((r) => r.isCorrect).length;
-    const incorrect = roundResults.length - correct;
-    const dimensions: Array<{ type: string; key: string }> = [
-      ...filterConfig.categorySlugs.map((s) => ({ type: "category", key: s })),
-      ...filterConfig.regionSlugs.map((s) => ({ type: "region", key: s })),
-      ...filterConfig.countries.map((s) => ({ type: "country", key: s })),
-    ];
-    try {
-      await Promise.all(
-        dimensions.map((d) =>
-          fetch("/api/practice/stats", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username, dimensionType: d.type, dimensionKey: d.key, correct, incorrect }),
-          }),
-        ),
-      );
-    } catch (err) {
-      // Stats are best-effort — a failure here should not block the results screen.
-      console.error("[GameScreen] Failed to submit practice stats:", err);
-    }
-  }
-
   async function handleNext() {
     if (isLastRound) {
-      if (mode === GameMode.Practice) {
-        await submitPracticeStats(completedRounds);
-        setPracticeComplete(true);
-        return;
-      }
-
       if (await endGame(gameData!.gameId)) {
         router.push(getResultsPath(gameData!.gameId, mode, username));
       } else {
@@ -337,7 +277,6 @@ export function useGameSession({
     score,
     reveal,
     completedRounds,
-    practiceComplete,
     hasSubmitError,
     isSessionLost,
     imageRating,
@@ -349,7 +288,6 @@ export function useGameSession({
     handleTimeout,
     handleRetry,
     handleEasyAnswer,
-    handleMediumSubmit,
     handleHardSubmit,
     handleNext,
     handleRateImage,

@@ -10,20 +10,19 @@ export const metadata: Metadata = {
 };
 
 interface Props {
-  searchParams: Promise<{ filterError?: string; mode?: string; filter?: string }>;
+  searchParams: Promise<{ startError?: string; mode?: string }>;
 }
 
 export default async function Page({ searchParams }: Props) {
-  const { filterError, mode, filter } = await searchParams;
+  const { startError, mode } = await searchParams;
   const [enabledModes, hasCarOfTheDay] = await Promise.all([
     getEnabledModes(),
     isFeatureEnabled(FEATURE_FLAG_KEY.CarOfTheDay),
   ]);
   return (
     <HomeScreen
-      initialFilterError={filterError}
+      startError={startError}
       initialMode={mode}
-      initialFilter={filter}
       enabledModes={enabledModes}
       cotdSlot={hasCarOfTheDay ? <CarOfTheDayCardServer /> : null}
     />

@@ -1,60 +1,43 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowDownUp,
   CalendarDays,
-  CalendarRange,
   ShieldCheck,
-  Settings2,
   Keyboard,
   EyeOff,
   Timer,
-  Wrench,
   Power,
 } from "lucide-react";
-import { MODES, COUNTRIES, FALLBACK_CATEGORIES, FALLBACK_REGIONS, GameMode } from "@/app/lib/constants";
+import { MODES, GameMode } from "@/app/lib/constants";
 import type { ModeId } from "@/app/lib/constants";
 import { Navbar } from "@/app/components/layout/Navbar";
 import { ModeCard } from "@/app/components/ui/ModeCard";
-import { FilterGroup } from "@/app/components/ui/FilterGroup";
-import { FALLBACK_DECADES } from "@/app/lib/decades";
-import { hasFilters, parseFilterConfig, serializeFilterConfig, type FilterConfig } from "@/app/lib/filter-config";
 import { cn } from "@/app/lib/utils";
-import { DecadePicker } from "./DecadePicker";
 import { useDailyHistory } from "../_hooks/useDailyHistory";
 
 const MODE_ICONS: Record<GameMode, React.ReactNode> = {
   [GameMode.Daily]: <CalendarDays className="w-6 h-6" />,
   [GameMode.Easy]: <ShieldCheck className="w-6 h-6" />,
-  [GameMode.Custom]: <Settings2 className="w-6 h-6" />,
   [GameMode.Standard]: <Keyboard className="w-6 h-6" />,
   [GameMode.Hardcore]: <EyeOff className="w-6 h-6" />,
   [GameMode.TimeAttack]: <Timer className="w-6 h-6" />,
-  [GameMode.Practice]: <Wrench className="w-6 h-6" />,
   [GameMode.HigherLower]: <ArrowDownUp className="w-6 h-6" />,
-  [GameMode.Decade]: <CalendarRange className="w-6 h-6" />,
 };
 
-interface FilterOption {
-  id: string;
-  slug: string;
-  label: string;
-}
-
 interface Props {
-  // Set when a game couldn't start, so the player can adjust what they picked.
-  initialFilterError?: string;
+  // Set when a game couldn't start.
+  startError?: string;
   initialMode?: string;
-  initialFilter?: string;
   cotdSlot?: React.ReactNode;
   enabledModes: ModeId[];
 }
 
-export default function HomeScreen({ initialFilterError, initialMode, initialFilter, cotdSlot, enabledModes }: Props) {
+export default function HomeScreen({ startError, initialMode, cotdSlot, enabledModes }: Props) {
   const visibleModes = MODES.filter((m) => enabledModes.includes(m.id));
   const router = useRouter();
   const { getGameIdForDate } = useDailyHistory();
@@ -62,53 +45,7 @@ export default function HomeScreen({ initialFilterError, initialMode, initialFil
   const [selectedMode, setSelectedMode] = useState<ModeId | null>(
     () => visibleModes.find((m) => m.id === initialMode)?.id ?? null,
   );
-  const [initialSelection] = useState(() => parseFilterConfig(initialFilter));
-  const [selectedCategories, setSelectedCategories] = useState(initialSelection.categorySlugs);
-  const [selectedRegions, setSelectedRegions] = useState(initialSelection.regionSlugs);
-  const [selectedCountries, setSelectedCountries] = useState(initialSelection.countries);
-  const [selectedMakes, setSelectedMakes] = useState(initialSelection.makes);
-  const [selectedDecade, setSelectedDecade] = useState(initialSelection.decade ?? null);
-  const [decades, setDecades] = useState(FALLBACK_DECADES);
-  const [categories, setCategories] = useState<FilterOption[]>(FALLBACK_CATEGORIES);
-  const [regions, setRegions] = useState<FilterOption[]>(FALLBACK_REGIONS);
-  const [countries, setCountries] = useState<{ code: string; label: string }[]>([...COUNTRIES]);
-  const [makes, setMakes] = useState<string[]>([]);
-  const filterError = initialFilterError ?? null;
-
-  useEffect(() => {
-    fetch("/api/filters")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.categories?.length) setCategories(data.categories);
-        if (data.regions?.length) setRegions(data.regions);
-        if (data.countries?.length) setCountries(data.countries);
-        if (data.makes?.length) setMakes(data.makes);
-        if (data.decades) setDecades(data.decades);
-      })
-      .catch(() => {
-        // Fallback data already set as initial state
-      });
-  }, []);
-
-  const filterRef = useRef<HTMLDivElement>(null);
-
-  const isCustomMode = selectedMode === GameMode.Custom || selectedMode === GameMode.Practice;
-  const isDecadeMode = selectedMode === GameMode.Decade;
-  const vehicleFilters = {
-    categorySlugs: selectedCategories,
-    regionSlugs: selectedRegions,
-    countries: selectedCountries,
-    makes: selectedMakes,
-  };
-  const filterConfig: FilterConfig = isDecadeMode ? { decade: selectedDecade ?? undefined } : vehicleFilters;
-  const needsFilters = isCustomMode || isDecadeMode;
-  const canStart = selectedMode !== null && (!needsFilters || hasFilters(filterConfig));
-
-  useEffect(() => {
-    if (needsFilters) {
-      filterRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [needsFilters]);
+  const canStart = selectedMode !== null;
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const isDailyFinished = selectedMode === GameMode.Daily && getGameIdForDate(todayStr) !== null;
@@ -117,14 +54,13 @@ export default function HomeScreen({ initialFilterError, initialMode, initialFil
     if (!canStart) return;
 
     const params = new URLSearchParams({ mode: selectedMode });
-    if (hasFilters(filterConfig)) params.set("filter", serializeFilterConfig(filterConfig));
 
     router.push(`/game?${params.toString()}`);
   }
 
-  const errorMessage = filterError && (
+  const errorMessage = startError && (
     <p role="alert" className="rounded-xl border border-red-800 bg-red-900/20 px-6 py-4 mb-6 text-sm text-red-400">
-      {filterError}
+      {startError}
     </p>
   );
 
@@ -204,83 +140,7 @@ export default function HomeScreen({ initialFilterError, initialMode, initialFil
           </div>
         </motion.div>
 
-        {isDecadeMode && (
-          <motion.div
-            ref={filterRef}
-            role="region"
-            aria-labelledby="decade-title"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-          >
-            <div className="flex items-center gap-4 mb-8">
-              <h2 id="decade-title" className="text-2xl font-display font-black tracking-widest text-white uppercase">
-                Pick a Decade
-              </h2>
-              <div className="flex-1 h-px bg-gradient-to-r from-white/20 to-transparent" />
-            </div>
-            <DecadePicker decades={decades} selected={selectedDecade} onSelect={setSelectedDecade} />
-          </motion.div>
-        )}
-
-        {/* Filters */}
-        {isCustomMode && (
-          <motion.div
-            ref={filterRef}
-            role="region"
-            aria-labelledby="vehicle-filters-title"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-          >
-            <div className="flex items-center gap-4 mb-8">
-              <h2 id="vehicle-filters-title" className="text-2xl font-display font-black tracking-widest text-white uppercase">
-                Vehicle Filters
-              </h2>
-              <div className="flex-1 h-px bg-gradient-to-r from-white/20 to-transparent" />
-              <span className="text-xs font-bold tracking-widest uppercase text-primary">
-                Required
-              </span>
-            </div>
-
-            <p className="text-sm text-muted-foreground mb-6 -mt-4">
-              Pick as many filters as you like to test your knowledge in your niche — minimum of one required.
-            </p>
-
-            {errorMessage}
-
-            <div className="space-y-4">
-              <FilterGroup
-                title="CATEGORIES"
-                options={categories.map((c) => ({ label: c.label, value: c.slug }))}
-                selectedValues={selectedCategories}
-                onChange={setSelectedCategories}
-              />
-              <FilterGroup
-                title="REGIONS"
-                options={regions.map((r) => ({ label: r.label, value: r.slug }))}
-                selectedValues={selectedRegions}
-                onChange={setSelectedRegions}
-              />
-              <FilterGroup
-                title="COUNTRIES"
-                options={countries.map((c) => ({ label: c.label, value: c.code }))}
-                selectedValues={selectedCountries}
-                onChange={setSelectedCountries}
-              />
-              {makes.length > 0 && (
-                <FilterGroup
-                  title="MANUFACTURER"
-                  options={makes.map((m) => ({ label: m, value: m }))}
-                  selectedValues={selectedMakes}
-                  onChange={setSelectedMakes}
-                />
-              )}
-            </div>
-          </motion.div>
-        )}
-
-        {!isCustomMode && errorMessage}
+        {errorMessage}
 
         {/* Legal links */}
         <div className="flex items-center justify-center gap-6 pt-4 pb-2">

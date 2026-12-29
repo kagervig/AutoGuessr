@@ -1,5 +1,5 @@
 import type { Vehicle, CropMethod } from "../generated/prisma/client";
-import { GameMode, DAILY_DISCOVERY_BONUS } from "./constants";
+import { GameMode, DAILY_DISCOVERY_BONUS, RETIRED_MODES } from "./constants";
 import { getRevealMultiplier } from "./hardcore-reveal";
 import { getRevealType, type Reveal } from "./reveal-types";
 import { DEFAULT_TIME_LIMIT_MS, HIGHER_LOWER, MODE_CONFIG, TIME_ATTACK, needsYear } from "./mode-config";
@@ -263,10 +263,7 @@ export function scoreRound({
   pointsEarned: number;
 } {
   const makePoints = makeCorrect ? 300 : 0;
-  // Medium mode awards model points independently of make (partial credit for separate fields)
-  const modelPoints = mode === GameMode.Custom
-    ? (modelCorrect ? 400 : 0)
-    : (makeCorrect && modelCorrect ? 400 : 0);
+  const modelPoints = makeCorrect && modelCorrect ? 400 : 0;
 
   const yearBonus =
     needsYear(mode) && yearDelta !== null
@@ -287,7 +284,7 @@ export function scoreRound({
   const base = makePoints + modelPoints + (yearBonus ?? 0) + timeBonus;
   const isCorrect = makeCorrect && modelCorrect;
   const dailyDiscoveryBonus = isDailyDiscovery && isCorrect ? DAILY_DISCOVERY_BONUS : 0;
-  const modeScore = mode === GameMode.Practice ? 0 : Math.floor(base * modeMultiplier);
+  const modeScore = Math.floor(base * modeMultiplier);
   const pointsEarned = modeScore + dailyDiscoveryBonus;
 
   return { makePoints, modelPoints, yearBonus, timeBonus, modeMultiplier, dailyDiscoveryBonus, pointsEarned };
@@ -323,7 +320,8 @@ export function scoreTimeAttackRound(isCorrect: boolean): ReturnType<typeof scor
 /**
  * Returns the score of a perfect game: every answer exact and immediate, before bonuses.
  */
-export function maxGameScore(mode: GameMode, rounds: number): number {
+export function maxGameScore(mode: string, rounds: number): number {
+  if (mode in RETIRED_MODES) return RETIRED_MODES[mode].maxRoundScore * rounds;
   if (mode === GameMode.HigherLower) {
     const { pointsPerStreak, topGradeStreak } = HIGHER_LOWER;
     return (pointsPerStreak * topGradeStreak * (topGradeStreak + 1)) / 2;
@@ -334,8 +332,8 @@ export function maxGameScore(mode: GameMode, rounds: number): number {
     modelCorrect: true,
     yearDelta: 0,
     elapsedMs: 0,
-    timeLimitMs: MODE_CONFIG[mode].timeLimitMs ?? DEFAULT_TIME_LIMIT_MS,
-    mode,
+    timeLimitMs: DEFAULT_TIME_LIMIT_MS,
+    mode: mode as GameMode,
     reveal: { type: "tiles", settings: getRevealType("tiles").defaults, step: 1 },
   });
   return perfectRound.pointsEarned * rounds;

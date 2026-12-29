@@ -18,7 +18,7 @@ describe("flags nobody has set", () => {
   });
 
   it("are off for modes that wait for an admin", async () => {
-    expect(await isFeatureEnabled(FEATURE_FLAG_KEY.ModeDecade)).toBe(false);
+    expect(await isFeatureEnabled(FEATURE_FLAG_KEY.ModeHigherLower)).toBe(false);
   });
 });
 
