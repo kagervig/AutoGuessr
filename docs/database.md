@@ -111,6 +111,10 @@ Images go through a pipeline before being published to the game.
 
 **`FeatureFlag`** — key (PK), enabled, description. Used for runtime feature toggling (e.g. `medium_year_guessing`).
 
+**`SavedCard`** — id, name, settings (JSON), createdAt, updatedAt. A card saved in the admin card editor.
+
+**`CardReview`** — make + edition (PK), status (`approved`, `edited`, `needs_changes`), settings (JSON), note, updatedAt. What was decided about one maker's card.
+
 ---
 
 ## Key relationships
