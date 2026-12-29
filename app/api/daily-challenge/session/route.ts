@@ -77,8 +77,10 @@ export async function GET(request: NextRequest) {
   // DB-based play-once check — cross-device enforcement for registered players.
   const playerSession = await findSessionByPlayer(playerId, challenge.id);
 
-  let savedSession =
-    playerSession ?? (cookieSession?.challengeId === challenge.id ? cookieSession : null);
+  // On a shared browser the cookie can be from someone else, whose game isn't this player's to finish or be stopped by.
+  const isCookieOurs =
+    cookieSession?.challengeId === challenge.id && (cookieSession.playerId === null || cookieSession.playerId === playerId);
+  let savedSession = playerSession ?? (isCookieOurs ? cookieSession : null);
 
   if (savedSession?.completedAt) {
     if (!isLocal) {
