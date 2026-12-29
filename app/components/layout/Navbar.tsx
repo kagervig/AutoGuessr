@@ -3,10 +3,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Flag, Trophy, TrendingUp, Search, Menu, X } from "lucide-react";
+import { Flag, GalleryVerticalEnd, Trophy, TrendingUp, Search, Menu, X } from "lucide-react";
+import { useDeckStatus } from "@/app/_hooks/useDeckStatus";
 import { cn } from "@/app/lib/utils";
 
+const DECK_HREF = "/deck";
 const NAV_ITEMS = [
+  { href: DECK_HREF, label: "MY DECK", Icon: GalleryVerticalEnd },
   { href: "/identify", label: "COMMUNITY", Icon: Search },
   { href: "/scoring", label: "SCORING", Icon: TrendingUp },
   { href: "/leaderboard", label: "LEADERBOARD", Icon: Trophy },
@@ -19,6 +22,7 @@ interface Props {
 
 export function Navbar({ isClear = false }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const cardCount = useDeckStatus()?.count ?? null;
 
   return (
     <nav
@@ -39,7 +43,7 @@ export function Navbar({ isClear = false }: Props) {
             </span>
           </Link>
 
-          <div className="hidden sm:flex items-center gap-6">
+          <div className="hidden lg:flex items-center gap-6">
             {NAV_ITEMS.map(({ href, label, Icon }) => (
               <Link
                 key={href}
@@ -51,24 +55,33 @@ export function Navbar({ isClear = false }: Props) {
               >
                 <Icon className="w-4 h-4" />
                 <span>{label}</span>
+                {href === DECK_HREF && <CardCount count={cardCount} />}
               </Link>
             ))}
           </div>
 
+          <Link
+            href={DECK_HREF}
+            aria-label={cardCount === null ? "My deck" : `My deck, ${cardCount} cards`}
+            className="lg:hidden ml-auto mr-1 h-12 px-2 flex items-center gap-1.5 text-white"
+          >
+            <GalleryVerticalEnd className="w-5 h-5" />
+            <CardCount count={cardCount} />
+          </Link>
           <button
             type="button"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className={cn("sm:hidden p-2.5 -mr-2.5 hover:text-white transition-colors", isClear ? "text-white" : "text-muted-foreground")}
+            className={cn("lg:hidden p-2.5 -mr-2.5 hover:text-white transition-colors", isClear ? "text-white" : "text-muted-foreground")}
           >
             {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
 
         {menuOpen && (
-          <div id="mobile-nav" className="sm:hidden pb-4 flex flex-col gap-1">
+          <div id="mobile-nav" className="lg:hidden pb-4 flex flex-col gap-1">
             {NAV_ITEMS.map(({ href, label, Icon }) => (
               <Link
                 key={href}
@@ -78,11 +91,21 @@ export function Navbar({ isClear = false }: Props) {
               >
                 <Icon className="w-4 h-4" />
                 <span>{label}</span>
+                {href === DECK_HREF && <CardCount count={cardCount} />}
               </Link>
             ))}
           </div>
         )}
       </div>
     </nav>
+  );
+}
+
+/** Keeps its width while the count loads, so the links beside it don't move. */
+function CardCount({ count }: { count: number | null }) {
+  return (
+    <span className={cn("min-w-7 px-2 rounded-full bg-gold text-gold-foreground text-sm font-bold text-center tabular-nums", count === null && "invisible")}>
+      {count ?? 0}
+    </span>
   );
 }

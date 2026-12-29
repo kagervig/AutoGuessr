@@ -1,0 +1,59 @@
+// One page of the binder: nine pockets, with the player's cards in some and the names of missing cars in the rest.
+import type { DeckBook, DeckCar, DeckPocket } from "@/app/lib/deck-book";
+import { DeckSlot } from "./DeckSlot";
+import styles from "./Deck.module.css";
+
+interface Props {
+  book: DeckBook;
+  /** Null for blank paper, as is a page past the end of the book. */
+  pageIndex: number | null;
+  /** Cars whose cards are out of their pockets. */
+  awayIds: ReadonlySet<string>;
+  newIds: ReadonlySet<string>;
+  /** Not while the page is turning. */
+  isUsable: boolean;
+  onOpen: (pocket: DeckPocket, slot: HTMLElement) => void;
+}
+
+export function BinderPage({ book, pageIndex, awayIds, newIds, isUsable, onOpen }: Props) {
+  const page = pageIndex === null ? undefined : book.pages[pageIndex];
+  if (!page) return <section className={styles.paper} aria-hidden="true" />;
+
+  const set = book.sets[page.setIndex];
+  return (
+    <section className={styles.paper} aria-label={`${set.name}, page ${page.pageInSet} of ${page.pagesInSet}`}>
+      <h2>
+        {set.name}
+        {page.pagesInSet > 1 && <small>{page.pageInSet} of {page.pagesInSet}</small>}
+        <b>{set.owned}/{set.total}</b>
+      </h2>
+      <ol className={styles.pockets}>
+        {page.pockets.map((pocket) => (
+          <li key={pocket.car.id} className={styles.pocket} data-empty={!pocket.car.card}>
+            {pocket.car.card ? (
+              <DeckSlot
+                pocket={pocket}
+                total={book.total}
+                isAway={awayIds.has(pocket.car.id)}
+                isUsable={isUsable}
+                onOpen={(slot) => onOpen(pocket, slot)}
+              />
+            ) : (
+              <MissingCar number={pocket.number} car={pocket.car} />
+            )}
+            {newIds.has(pocket.car.id) && !awayIds.has(pocket.car.id) && <span className={styles.newTag}>New</span>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function MissingCar({ number, car }: { number: number; car: DeckCar }) {
+  return (
+    <>
+      <b>{number}</b>
+      <span>{car.make} {car.model}</span>
+    </>
+  );
+}

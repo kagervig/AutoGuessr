@@ -27,5 +27,5 @@ export function DailySavedResult({ sessionId }: { sessionId: string }) {
 
   if (hasError) return <ErrorScreen message="Failed to load your Daily Challenge result." onRetry={handleRetry} />;
   if (!result) return <LoadingScreen label="Loading results" />;
-  return <DailyCompletionScreen {...result} />;
+  return <DailyCompletionScreen sessionId={sessionId} {...result} />;
 }

@@ -1,0 +1,202 @@
+"use client";
+// My deck: every card the player has kept, in a ring binder with a set for each country.
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Navbar } from "@/app/components/layout/Navbar";
+import { useMediaQuery } from "@/app/_hooks/useMediaQuery";
+import { GameMode } from "@/app/lib/constants";
+import { POCKETS_PER_PAGE, type DeckBook, type DeckPocket } from "@/app/lib/deck-book";
+import { getModeStyle } from "@/app/lib/mode-theme";
+import type { DeckStatus } from "@/app/lib/player-cards";
+import { cn } from "@/app/lib/utils";
+import type { FreeCard } from "../DailyPack/free-card";
+import { prefersCalmMotion, wait } from "../DailyPack/motion";
+import { NextPackCountdown } from "../Home/NextPackCountdown";
+import { ArrivingCard } from "./ArrivingCard";
+import { Binder, type BinderHandle } from "./Binder";
+import { DeckCardViewer } from "./DeckCardViewer";
+import { findNewestPockets, findPageOf, getPoseOver, toEarnedCard } from "./deck-cards";
+import { getDesign, releaseDesigns } from "./designs";
+import { clampSpread } from "./page-turn";
+import styles from "./Deck.module.css";
+
+/** Room for two pages side by side, with the sets next to them. Deck.module.css has the same query. */
+const PAIR_QUERY = "(min-width: 900px) and (min-height: 560px)";
+const BETWEEN_ARRIVALS_MS = 260;
+
+interface Props {
+  book: DeckBook;
+  /** Whether the player still has to play today's daily or choose from their last one. */
+  daily: DeckStatus["today"];
+  isDailyOn: boolean;
+  /** The day in UTC, as YYYY-MM-DD. */
+  today: string;
+  /** The player has just chosen their cards, which fly into their pockets. */
+  hasArrivals: boolean;
+}
+
+export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals }: Props) {
+  const step = useMediaQuery(PAIR_QUERY) ? 2 : 1;
+  const binderRef = useRef<BinderHandle>(null);
+  const setsRef = useRef<HTMLDivElement>(null);
+  const arrivingRef = useRef(new Map<string, { card: FreeCard; element: HTMLElement }>());
+
+  const [newest] = useState(() => findNewestPockets(book));
+  const [arrivals] = useState(() => (hasArrivals ? newest : []));
+  const [landedIds, setLandedIds] = useState<ReadonlySet<string>>(new Set());
+  const [page, setPage] = useState(() => (newest.length > 0 ? findPageOf(book, newest[0].car.id) : 0));
+  const [opened, setOpened] = useState<{ pocket: DeckPocket; slot: HTMLElement } | null>(null);
+
+  const isEmpty = book.owned === 0;
+  const pageCount = book.pages.length;
+  const at = clampSpread(page, pageCount, step);
+  const shownPages = [at, at + 1].slice(0, step).filter((index) => index < pageCount);
+  const shownSets = new Set(shownPages.map((index) => book.pages[index].setIndex));
+  const firstSet = Math.min(...shownSets);
+
+  const flying = arrivals.filter(({ car }) => !landedIds.has(car.id));
+  const awayIds = new Set([...flying.map(({ car }) => car.id), ...(opened ? [opened.pocket.car.id] : [])]);
+  const newIds = new Set(arrivals.map(({ car }) => car.id));
+
+  useEffect(() => {
+    const row = setsRef.current;
+    const button = row?.children[firstSet];
+    if (!row || !(button instanceof HTMLElement)) return;
+    const behavior = prefersCalmMotion() ? "auto" : "smooth";
+    if (step === 1) row.scrollTo?.({ left: button.offsetLeft - 60, behavior });
+    else row.scrollTo?.({ top: button.offsetTop - row.clientHeight / 2, behavior });
+  }, [firstSet, step]);
+
+  // Draws the pages on either side ahead of time, so their cards are finished when they come into view.
+  useEffect(() => {
+    const nearby = [...book.pages.slice(at + step, at + 2 * step), ...book.pages.slice(Math.max(0, at - step), at)];
+    for (const { car, number } of nearby.flatMap((nearbyPage) => nearbyPage.pockets)) {
+      if (car.card?.imageUrl) getDesign({ ...toEarnedCard(car), cardNumber: number, cardCount: book.total });
+    }
+    releaseDesigns(3 * step * POCKETS_PER_PAGE);
+  }, [book, at, step]);
+
+  async function handleOpened() {
+    // Reloading the page shouldn't play the arrival again.
+    if (hasArrivals) window.history.replaceState(null, "", "/deck");
+    for (const { car } of arrivals) {
+      await binderRef.current?.turnTo(findPageOf(book, car.id));
+      const flight = arrivingRef.current.get(car.id);
+      const slot = document.querySelector<HTMLElement>(`[data-car="${car.id}"]`);
+      if (flight && slot) await flight.card.moveTo(getPoseOver(slot, flight.element.offsetWidth), "home");
+      setLandedIds((ids) => new Set(ids).add(car.id));
+      await wait(BETWEEN_ARRIVALS_MS);
+    }
+  }
+
+  function turnBy(direction: 1 | -1) {
+    binderRef.current?.turnTo(at + direction * step);
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent) {
+    if (event.key === "ArrowRight") turnBy(1);
+    if (event.key === "ArrowLeft") turnBy(-1);
+  }
+
+  return (
+    <div className={cn(styles.page, styles.deck)} style={getModeStyle(GameMode.Daily)}>
+      <Navbar />
+      <main className={styles.binder} data-waiting={daily === "waiting" && !isEmpty} onKeyDown={handleKeyDown}>
+        <header className={styles.deckHeader}>
+          <h1>My deck</h1>
+          <p><b>{book.owned}</b> of {book.total} cards</p>
+          <progress className={styles.progress} value={book.owned} max={Math.max(1, book.total)} aria-hidden="true" />
+        </header>
+        {daily === "waiting" && !isEmpty && (
+          <Link href="/deck/choose" className={styles.waiting}>
+            <span>Your new cards are waiting</span> <b>Choose them</b>
+          </Link>
+        )}
+        <div ref={setsRef} role="group" aria-label="Go to a set" className={styles.sets}>
+          {book.sets.map(({ name, owned, total, firstPage }, i) => (
+            <button
+              key={name}
+              type="button"
+              aria-current={shownSets.has(i)}
+              onClick={() => binderRef.current?.turnTo(firstPage)}
+            >
+              <b>{name}</b>
+              <span>{owned}/{total}</span>
+              <i style={{ "--share": owned / total } as React.CSSProperties} />
+            </button>
+          ))}
+        </div>
+        <div className={styles.desk}>
+          <Binder
+            ref={binderRef}
+            book={book}
+            step={step}
+            page={page}
+            hasCover={!isEmpty}
+            awayIds={awayIds}
+            newIds={newIds}
+            onPageChange={setPage}
+            onOpened={handleOpened}
+            onOpenCard={(pocket, slot) => setOpened({ pocket, slot })}
+          />
+          {isEmpty && <EmptyDeck daily={daily} isDailyOn={isDailyOn} today={today} />}
+        </div>
+        <div className={styles.turn}>
+          <button type="button" aria-label="Previous page" disabled={at === 0} onClick={() => turnBy(-1)}>
+            <ArrowLeft />
+          </button>
+          <span role="status">{describePages(shownPages, pageCount)}</span>
+          <button type="button" aria-label="Next page" disabled={at + step >= pageCount} onClick={() => turnBy(1)}>
+            <ArrowRight />
+          </button>
+        </div>
+      </main>
+      {flying.map((pocket) => (
+        <ArrivingCard
+          key={pocket.car.id}
+          pocket={pocket}
+          total={book.total}
+          index={arrivals.indexOf(pocket)}
+          count={arrivals.length}
+          onReady={(card, element) => arrivingRef.current.set(pocket.car.id, { card, element })}
+        />
+      ))}
+      {opened && (
+        <DeckCardViewer pocket={opened.pocket} slot={opened.slot} total={book.total} onClose={() => setOpened(null)} />
+      )}
+    </div>
+  );
+}
+
+function describePages(pages: number[], pageCount: number): string {
+  if (pages.length > 1) return `Pages ${pages[0] + 1} and ${pages[1] + 1} of ${pageCount}`;
+  return `Page ${(pages[0] ?? 0) + 1} of ${pageCount}`;
+}
+
+function EmptyDeck({ daily, isDailyOn, today }: Pick<Props, "daily" | "isDailyOn" | "today">) {
+  return (
+    <div className={styles.empty}>
+      <h2>No cards yet</h2>
+      {daily === "waiting" && (
+        <>
+          <p>Cards from your last daily are waiting for you.</p>
+          <Link href="/deck/choose" className={styles.start}>Choose your cards</Link>
+        </>
+      )}
+      {daily !== "waiting" && !isDailyOn && <p>The daily is off right now. Your first cards come from there.</p>}
+      {daily === "open" && isDailyOn && (
+        <>
+          <p>Finish today&apos;s daily and keep two of the cars you get right.</p>
+          <Link href={`/game?mode=${GameMode.Daily}`} className={styles.start}>Play the daily</Link>
+        </>
+      )}
+      {daily === "done" && isDailyOn && (
+        <>
+          <p>Today&apos;s daily is done.</p>
+          <NextPackCountdown today={today} />
+        </>
+      )}
+    </div>
+  );
+}

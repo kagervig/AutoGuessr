@@ -93,6 +93,7 @@ model Vehicle {
   guesses         Guess[]
   trivia          VehicleTrivia?
   featuredDays    FeaturedVehicleOfDay[]
+  playerCards     PlayerCard[]
 }
 
 model Category {
@@ -145,6 +146,7 @@ model Image {
   comparisonRounds     Round[]     @relation("ComparisonImage")
   featuredDays         FeaturedVehicleOfDay[]
   reports              ImageReport[]
+  playerCards          PlayerCard[]
 
   @@index([vehicleId])
 }
@@ -189,13 +191,33 @@ model ImageStats {
 
 model Player {
   id             String                 @id @default(cuid())
-  username       String                 @unique
+  // Players without a name have null.
+  username       String?                @unique
   createdAt      DateTime               @default(now())
   lastSeenAt     DateTime               @default(now())
   stats                  PlayerStats?
   dimensionStats         PlayerDimensionStats[]
   sessions               GameSession[]
   dailyChallengeSessions DailyChallengeSession[]
+  cards                  PlayerCard[]
+}
+
+// A car a player keeps in their deck.
+model PlayerCard {
+  id             String                 @id @default(cuid())
+  playerId       String
+  vehicleId      String
+  // The photo they guessed.
+  imageId        String?
+  dailySessionId String?
+  earnedAt       DateTime               @default(now())
+  player         Player                 @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  vehicle        Vehicle                @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  image          Image?                 @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  dailySession   DailyChallengeSession? @relation(fields: [dailySessionId], references: [id], onDelete: SetNull)
+
+  @@unique([playerId, vehicleId])
+  @@index([vehicleId])
 }
 
 model PlayerStats {
@@ -460,8 +482,11 @@ model DailyChallengeSession {
   totalScore       Int?
   // breaks ties between equal scores
   timeRemainingMs  Int            @default(0)
+  // Set once, when the player's cards are saved. Null means they can still pick.
+  cardsPickedAt    DateTime?
   challenge        DailyChallenge @relation(fields: [challengeId], references: [id])
   player           Player?        @relation(fields: [playerId], references: [id])
+  cards            PlayerCard[]
 
   @@unique([playerId, challengeId])
   @@index([challengeId])

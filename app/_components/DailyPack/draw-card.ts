@@ -4,6 +4,9 @@ import { createCardDesign } from "./card-design";
 import { loadCardEngine } from "./card-engine";
 import type { CardDesign, CardEngine, LiveCard } from "./card-engine";
 
+/** How wide the engine draws a card, in pixels. Pages scale it from there. */
+export const DESIGN_WIDTH = 360;
+
 interface CardDetails {
   vehicle: CardVehicle;
   photo: HTMLImageElement;

@@ -263,6 +263,52 @@ Get all feature flags as a key-value map.
 
 ---
 
+## Daily challenge cards and My deck
+
+Players are known by the HTTP-only `ag_player` cookie, which `GET /api/daily-challenge/session` sets.
+
+### `GET /api/daily-challenge/cards`
+
+What a finished daily offers the player. Takes `sessionId`.
+
+```json
+{
+  "sessionId": "string",
+  "rounds": [
+    {
+      "roundIndex": 0,
+      "status": "offered",
+      "vehicle": { "make": "string", "model": "string", "year": 0, "countryOfOrigin": "string", "rarity": "common" },
+      "imageUrl": "string",
+      "set": { "name": "Italy", "owned": 3, "total": 25 }
+    }
+  ],
+  "pickCount": 2,
+  "picked": null
+}
+```
+
+- `status` — `offered`, `owned` (already in the deck) or `missed` (not guessed right)
+- `pickCount` — how many cards must be chosen: two, or fewer when fewer are offered
+- `picked` — the chosen cards, once they are saved
+
+Returns 400 without a `sessionId`, 404 when the daily isn't this player's, and 409 when it isn't finished.
+
+### `POST /api/daily-challenge/cards`
+
+Saves the player's choice. The body is `{ "sessionId": "string", "roundIndexes": [0, 4] }`. A daily's cards can be chosen once, and repeating the request returns the cards already saved.
+
+### `GET /api/deck/status`
+
+```json
+{ "count": 18, "today": "open", "newest": [] }
+```
+
+- `today` — `open` (not finished), `waiting` (cards still to choose) or `done`
+- `newest` — the latest cards, for the homepage
+
+---
+
 ## Practice
 
 

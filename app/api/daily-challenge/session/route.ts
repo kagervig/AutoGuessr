@@ -1,5 +1,6 @@
 // Endpoint for bootstrapping a daily challenge game session.
 import type { NextRequest } from "next/server";
+import { Prisma } from "@/app/generated/prisma/client";
 import { prisma } from "@/app/lib/prisma";
 import {
   shuffle,
@@ -13,6 +14,7 @@ import {
   getChallengeByDate,
 } from "@/app/lib/daily-challenge";
 import { getOrCreateTodaysFeatured } from "@/app/lib/car-of-the-day";
+import { createPlayerCookie, savePlayer, toPlayerId } from "@/app/lib/player";
 import { createSeededRandom } from "@/app/lib/seeded-random";
 
 const PLAYED_COOKIE_MAX_AGE = 60 * 60 * 24 * 366; // 366 days
@@ -25,6 +27,7 @@ type RoundBonus = { isHardcore: boolean; isCotd: boolean; isRareFind: boolean };
 
 const SESSION_SELECT = {
   id: true,
+  playerId: true,
   challengeId: true,
   answerVehicleIds: true,
   roundBonuses: true,
@@ -46,15 +49,7 @@ function findSessionByPlayer(playerId: string, challengeId: number) {
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const dateParam = searchParams.get("date");
-  let playerId = searchParams.get("playerId") ?? null;
-
-  if (playerId) {
-    const player = await prisma.player.findUnique({
-      where: { id: playerId },
-      select: { id: true },
-    });
-    if (!player) playerId = null;
-  }
+  const playerId = toPlayerId(request.cookies, searchParams.get("playerId"));
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const targetDate = dateParam ?? todayStr;
@@ -79,7 +74,7 @@ export async function GET(request: NextRequest) {
   const cookieSession = existingCookie ? await findSessionById(existingCookie) : null;
 
   // DB-based play-once check — cross-device enforcement for registered players.
-  const playerSession = playerId ? await findSessionByPlayer(playerId, challenge.id) : null;
+  const playerSession = await findSessionByPlayer(playerId, challenge.id);
 
   let savedSession =
     playerSession ?? (cookieSession?.challengeId === challenge.id ? cookieSession : null);
@@ -93,7 +88,8 @@ export async function GET(request: NextRequest) {
     }
     if (playerSession) {
       // In development, automatically delete the old session to allow replaying.
-      await prisma.dailyChallengeSession.delete({ where: { id: playerSession.id } });
+      // Two starts at once can both get here, and the second finds nothing left to delete.
+      await prisma.dailyChallengeSession.deleteMany({ where: { id: playerSession.id } });
     }
     savedSession = null;
   }
@@ -182,17 +178,26 @@ export async function GET(request: NextRequest) {
     };
   });
 
+  await savePlayer(playerId);
   if (!savedSession) {
-    await prisma.dailyChallengeSession.create({
-      data: {
-        id: sessionId,
-        playerId,
-        challengeId: challenge.id,
-        answerVehicleIds,
-        roundBonuses: rounds.map((r) => r.bonusFlags),
-        roundScores: [],
-      },
-    });
+    try {
+      await prisma.dailyChallengeSession.create({
+        data: {
+          id: sessionId,
+          playerId,
+          challengeId: challenge.id,
+          answerVehicleIds,
+          roundBonuses: rounds.map((r) => r.bonusFlags),
+          roundScores: [],
+        },
+      });
+    } catch (error) {
+      // The player started twice at once, such as in two tabs. Both get the session that was saved first.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return GET(request);
+      throw error;
+    }
+  } else if (!savedSession.playerId) {
+    await prisma.dailyChallengeSession.update({ where: { id: sessionId }, data: { playerId } });
   }
 
   const isProduction = process.env.NODE_ENV === "production";
@@ -202,9 +207,10 @@ export async function GET(request: NextRequest) {
     roundScores: savedSession?.roundScores ?? [],
     rounds,
   });
-  response.headers.set(
+  response.headers.append(
     "Set-Cookie",
     `${cookieName}=${sessionId}; HttpOnly; SameSite=Strict; Max-Age=${PLAYED_COOKIE_MAX_AGE}; Path=/${isProduction ? "; Secure" : ""}`,
   );
+  response.headers.append("Set-Cookie", createPlayerCookie(playerId));
   return response;
 }

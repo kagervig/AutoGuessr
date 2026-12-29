@@ -4,6 +4,10 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import DailyChallengeScreen from "./DailyChallengeScreen";
 
+// The end of the daily asks for these. DailyCompletionScreen.test.tsx covers what it does with them.
+vi.mock("@/app/_hooks/useDeckStatus", () => ({ useDeckStatus: () => null }));
+const PICKS_REPLY = { ok: false, body: { error: "No cards" } };
+
 const { mockPush, mockRouter } = vi.hoisted(() => {
   const mockPush = vi.fn();
   return { mockPush, mockRouter: { push: mockPush } };
@@ -36,7 +40,7 @@ type Reply = { ok?: boolean; body: unknown };
 function mockApi(replies: Record<string, Reply | Reply[]>) {
   global.fetch = vi.fn((input: string) => {
     const path = input.split("?")[0];
-    const entry = replies[path];
+    const entry = path === "/api/daily-challenge/cards" ? PICKS_REPLY : replies[path];
     const reply = Array.isArray(entry) ? entry.shift() : entry;
     if (!reply) return Promise.reject(new Error(`Unexpected fetch: ${input}`));
     return Promise.resolve({ ok: reply.ok ?? true, json: () => Promise.resolve(reply.body) } as Response);
@@ -220,7 +224,7 @@ describe("DailyChallengeScreen", () => {
   it("shows the saved result when the challenge is already finished", async () => {
     mockApi({
       [SESSION_URL]: { ok: false, body: { error: "Already played", existingSessionId: "s-9" } },
-      "/api/daily-challenge/result": { body: { totalScore: 4321, rank: 1, totalPlayers: 100, topPercent: 1 } },
+      "/api/daily-challenge/result": { body: { totalScore: 4321, rounds: [true, false], rank: 1, totalPlayers: 100, topPercent: 1 } },
     });
     render(<DailyChallengeScreen />);
     await pass(200);

@@ -7,8 +7,10 @@ import { Flag, RotateCcw, ArrowLeft, Trophy, CheckCircle, Share2 } from "lucide-
 import { ErrorScreen } from "@/app/components/ui/ErrorScreen";
 import { LoadingScreen } from "@/app/components/ui/LoadingScreen";
 import { ScoringNudge } from "@/app/components/ui/ScoringNudge";
+import type { DailyPack } from "@/app/_hooks/useStartGame";
 import { calcGrade } from "@/app/lib/grade";
 import { LEADERBOARD_MODES, getModeLabel } from "@/app/lib/modes";
+import { DailyPrompt } from "./Deck/DailyPrompt";
 import { InitialsEntry } from "./results/InitialsEntry";
 import { ScorePanel } from "./results/ScorePanel";
 import { RoundBreakdown } from "./results/RoundBreakdown";
@@ -20,9 +22,11 @@ interface Props {
   mode: string;
   username: string;
   showReportFlag?: boolean;
+  /** Today's daily pack. Null when the daily is off. */
+  dailyPack?: DailyPack | null;
 }
 
-export default function ResultsScreen({ gameId, hasToken, mode, username, showReportFlag = false }: Props) {
+export default function ResultsScreen({ gameId, hasToken, mode, username, showReportFlag = false, dailyPack = null }: Props) {
   const router = useRouter();
   const [session, setSession] = useState<SessionData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -165,6 +169,8 @@ export default function ResultsScreen({ gameId, hasToken, mode, username, showRe
         </motion.div>
 
         {/* Scoring nudge */}
+        {hasToken && dailyPack && <DailyPrompt pack={dailyPack} />}
+
         {hasToken && <ScoringNudge mode={mode} score={score} />}
 
         <RoundBreakdown

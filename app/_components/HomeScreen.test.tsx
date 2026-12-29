@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import HomeScreen from "./HomeScreen";
 import { MODES, type ModeId } from "@/app/lib/constants";
+import type { DeckStatus } from "@/app/lib/player-cards";
 
 const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -23,11 +24,18 @@ function finishToday() {
   localStorage.setItem("ag_daily_history", JSON.stringify({ [TODAY]: "s-1" }));
 }
 
+function mockDeck(status: Partial<DeckStatus> = {}) {
+  global.fetch = vi.fn().mockResolvedValue({
+    ok: true, json: () => Promise.resolve({ count: 0, today: "open", newest: [], ...status }),
+  });
+}
+
 const getStrip = (name: RegExp) => within(screen.getByRole("region", { name: "Pick a mode" })).getByRole("button", { name });
 
 beforeEach(() => {
   mockPush.mockReset();
   localStorage.clear();
+  mockDeck();
   Element.prototype.scrollIntoView = vi.fn();
 });
 
@@ -96,10 +104,34 @@ describe("HomeScreen", () => {
       expect(mockPush).toHaveBeenCalledWith("/game?mode=daily");
     });
 
+    it("goes straight to choosing while cards are waiting", async () => {
+      mockDeck({ today: "waiting" });
+      renderHome();
+      await userEvent.click(await screen.findByRole("button", { name: "Choose your cards" }));
+      expect(mockPush).toHaveBeenCalledWith("/deck/choose");
+    });
+
+    it("offers the result when only the server knows it is finished", async () => {
+      mockDeck({ today: "done" });
+      renderHome();
+      expect(await screen.findByRole("button", { name: "View Results" })).toBeInTheDocument();
+    });
+
     it("is left out when the daily is switched off", () => {
       renderHome({ enabledModes: ["easy"] });
       expect(screen.queryByRole("button", { name: /today/ })).not.toBeInTheDocument();
     });
+  });
+
+  it("shows how many cards are in the deck", async () => {
+    mockDeck({ count: 18 });
+    renderHome({ enabledModes: ["easy"] });
+    expect(await screen.findByRole("link", { name: /My deck 18 cards/ })).toHaveAttribute("href", "/deck");
+  });
+
+  it("invites a player without cards to start a deck", async () => {
+    renderHome();
+    expect(await screen.findByRole("link", { name: /Start your deck/ })).toBeInTheDocument();
   });
 
   it("keeps the drifting cards away from screen readers", () => {

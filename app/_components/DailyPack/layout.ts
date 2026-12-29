@@ -88,6 +88,14 @@ export function getRoom(layout: TableLayout, scale: number): Room {
   };
 }
 
+/** Keeps a card that the page centers on the screen. */
+export function getScreenRoom(card: HTMLElement): Room {
+  return {
+    x: Math.max(0, (window.innerWidth - card.offsetWidth) / 2),
+    y: Math.max(0, (window.innerHeight - card.offsetHeight) / 2),
+  };
+}
+
 /** Eases a dragged distance towards its limit, so the card slows near the edge instead of stopping dead. */
 export function softenEdge(distance: number, limit: number): number {
   const free = limit * 0.7;

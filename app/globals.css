@@ -19,6 +19,9 @@
   /* Fill for white text: primary itself is only 4.1:1 against white */
   --color-primary-strong: hsl(350 80% 46%);
 
+  --color-gold: #ffc400;
+  --color-gold-foreground: #1c1200;
+
   --color-secondary: hsl(0 0% 12%);
   --color-secondary-foreground: hsl(0 0% 98%);
 

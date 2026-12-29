@@ -1,0 +1,21 @@
+// Tests for GET /api/deck/status.
+import { expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+
+vi.mock("@/app/lib/player-cards", () => ({ getDeckStatus: vi.fn().mockResolvedValue({ count: 0, today: "open", newest: [] }) }));
+
+import { getDeckStatus } from "@/app/lib/player-cards";
+import { GET } from "./route";
+
+const PLAYER_ID = "11111111-1111-4111-8111-111111111111";
+const URL = "http://localhost/api/deck/status";
+
+it("looks up the player in the cookie", async () => {
+  await GET(new NextRequest(URL, { headers: { Cookie: `ag_player=${PLAYER_ID}` } }));
+  expect(getDeckStatus).toHaveBeenLastCalledWith(PLAYER_ID);
+});
+
+it("treats someone without a cookie as having no deck", async () => {
+  await GET(new NextRequest(URL));
+  expect(getDeckStatus).toHaveBeenLastCalledWith(null);
+});

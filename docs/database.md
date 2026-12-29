@@ -63,7 +63,9 @@ PostgreSQL, accessed via Prisma ORM.
 
 ### Players
 
-**`Player`** — username (@unique), createdAt, lastSeenAt.
+**`Player`** — optional username (@unique), createdAt, lastSeenAt. A row is saved when someone starts a daily. The `ag_player` cookie holds its id, so clearing cookies starts a new deck.
+
+**`PlayerCard`** — a car the player kept from a daily: playerId, vehicleId, the photo they saw, the daily session it came from, and earnedAt. A player has each car at most once.
 
 **`PlayerStats`** — totalScore, gamesPlayed, roundsPlayed, correctGuesses, currentStreak, bestStreak. One-to-one with `Player` (playerId is the PK).
 
@@ -85,7 +87,7 @@ PostgreSQL, accessed via Prisma ORM.
 
 **`DailyChallenge`** — date (@unique), imageIds (String[] of image IDs in play order), isPublished, curatedBy?, generatedAt. One-to-many with `DailyChallengeSession` and `GameSession` (legacy FK).
 
-**`DailyChallengeSession`** — id (UUID), optional playerId (FK → Player), challengeId (FK → DailyChallenge), answerVehicleIds (String[] — correct vehicleId per round, used for server-side grading), roundBonuses (Json array of `{ isHardcore, isCotd, isRareFind }` per round), roundScores (Int[]), totalScore?, startedAt, completedAt?. Unique constraint `[playerId, challengeId]` prevents a logged-in player from replaying. Anonymous sessions use a cookie instead.
+**`DailyChallengeSession`** — id (UUID), optional playerId (FK → Player), challengeId (FK → DailyChallenge), answerVehicleIds (String[] — correct vehicleId per round, used for server-side grading), roundBonuses (Json array of `{ isHardcore, isCotd, isRareFind }` per round), roundScores (Int[]), totalScore?, startedAt, completedAt?, cardsPickedAt? (when the player chose which cards to keep). Unique constraint `[playerId, challengeId]` prevents a player from replaying. Sessions started before players were saved have no playerId.
 
 **`FeaturedVehicleOfDay`** — date (@id), vehicleId (FK → Vehicle), imageId (FK → Image), curatedBy?, createdAt. Tracks the Car of the Day shown as a bonus round hint.
 
@@ -142,7 +144,8 @@ FeaturedVehicleOfDay >── Image
 - `Player` → `PlayerStats`: one-to-one
 - `Player` → `PlayerDimensionStats`: one-to-many
 - `DailyChallenge` → `DailyChallengeSession`: one-to-many
-- `Player` → `DailyChallengeSession`: one-to-many (optional — anonymous sessions have no player)
+- `Player` → `DailyChallengeSession`: one-to-many (optional — older sessions have no player)
+- `Player` → `PlayerCard` ← `Vehicle`: a player's deck, with each car at most once
 - `FeaturedVehicleOfDay` → `Vehicle`: many-to-one
 - `FeaturedVehicleOfDay` → `Image`: many-to-one
 

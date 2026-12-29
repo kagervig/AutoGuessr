@@ -1,18 +1,22 @@
 "use client";
 // The homepage: today's pack in front of a storm of trading cards, then every game mode.
-import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Navbar } from "@/app/components/layout/Navbar";
-import { useGameStart, type PackOnScreen } from "@/app/components/GameStart/GameStartProvider";
 import { GameMode, MODES } from "@/app/lib/constants";
 import type { ModeId } from "@/app/lib/constants";
 import type { PackColor } from "@/app/lib/pack-colors";
 import { useDailyHistory } from "../_hooks/useDailyHistory";
+import { useDeckStatus } from "../_hooks/useDeckStatus";
 import { useIsHydrated } from "../_hooks/useIsHydrated";
+import { useStartGame } from "../_hooks/useStartGame";
+import { DeckBand } from "./Deck/DeckBand";
 import { CardStorm } from "./Home/CardStorm";
 import { DailyOffer } from "./Home/DailyOffer";
 import { ModeStrips } from "./Home/ModeStrips";
 import styles from "./Home/Home.module.css";
+
+const DAILY_STRIP_LABELS = { open: "Start Engine", waiting: "Choose your cards", done: "View Results" };
 
 interface Props {
   // Set when a game couldn't start.
@@ -29,18 +33,25 @@ interface Props {
 
 export default function HomeScreen({ startError, initialMode, cotdSlot, enabledModes, packColor, cardCount, today }: Props) {
   const router = useRouter();
-  const { begin, isCovering } = useGameStart();
+  const { startGame, startDaily, openGame } = useStartGame();
   const { getGameIdForDate } = useDailyHistory();
   const isHydrated = useIsHydrated();
+  const deckStatus = useDeckStatus();
 
   const visibleModes = MODES.filter((m) => enabledModes.includes(m.id));
   const isDailyFinished = isHydrated && getGameIdForDate(today) !== null;
+  const dailyState = getDailyState();
 
   async function handleStart(mode: ModeId, pack: HTMLElement | null = null) {
-    if (isCovering) return;
-    if (mode !== GameMode.Daily) await begin({ mode });
-    else if (!isDailyFinished) await begin({ mode, pack: { color: packColor, cardCount, date: today, from: measurePack(pack) } });
-    router.push(`/game?${new URLSearchParams({ mode })}`);
+    if (mode !== GameMode.Daily) await startGame(mode);
+    else if (dailyState === "waiting") router.push("/deck/choose");
+    else if (dailyState === "done") openGame(mode);
+    else await startDaily({ color: packColor, cardCount, date: today }, pack);
+  }
+
+  function getDailyState() {
+    if (deckStatus?.today === "waiting") return "waiting";
+    return isDailyFinished || deckStatus?.today === "done" ? "done" : "open";
   }
 
   return (
@@ -59,18 +70,19 @@ export default function HomeScreen({ startError, initialMode, cotdSlot, enabledM
                   packColor={packColor}
                   cardCount={cardCount}
                   today={today}
-                  isFinished={isDailyFinished}
+                  state={dailyState}
                   onStart={(pack) => handleStart(GameMode.Daily, pack)}
                 />
               )}
             </div>
           </div>
         </section>
+        <DeckBand status={deckStatus} />
         <ModeStrips
           modes={visibleModes}
           initialMode={initialMode}
           startError={startError}
-          getStartLabel={(mode) => (mode === GameMode.Daily && isDailyFinished ? "View Results" : "Start Engine")}
+          getStartLabel={(mode) => (mode === GameMode.Daily ? DAILY_STRIP_LABELS[dailyState] : "Start Engine")}
           onStart={handleStart}
         />
       </main>
@@ -80,11 +92,4 @@ export default function HomeScreen({ startError, initialMode, cotdSlot, enabledM
       </footer>
     </div>
   );
-}
-
-function measurePack(pack: HTMLElement | null): PackOnScreen["from"] {
-  if (!pack) return null;
-  // The box around a tilted pack is wider than the pack, but shares its middle.
-  const box = pack.getBoundingClientRect();
-  return { x: box.left + box.width / 2, y: box.top + box.height / 2, width: pack.offsetWidth };
 }

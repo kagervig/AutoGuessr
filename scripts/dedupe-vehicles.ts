@@ -118,6 +118,16 @@ async function main(): Promise<void> {
         data: { guessedVehicleId: primary.id },
       });
 
+      // Reassign PlayerCard — a player who has both cars keeps the card for the one that stays
+      const owners = await prisma.playerCard.findMany({
+        where: { vehicleId: primary.id },
+        select: { playerId: true },
+      });
+      await prisma.playerCard.updateMany({
+        where: { vehicleId: dup.id, playerId: { notIn: owners.map((o) => o.playerId) } },
+        data: { vehicleId: primary.id },
+      });
+
       await prisma.vehicle.delete({ where: { id: dup.id } });
 
       console.log(`    ✓ merged ${dup.id} into ${primary.id}`);

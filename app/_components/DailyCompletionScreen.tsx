@@ -1,55 +1,109 @@
 "use client";
-// Final score and standing for a finished Daily Challenge.
+// Final score and standing for a finished Daily Challenge, and the way to the cards it gives.
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Trophy } from "lucide-react";
+import { Check, X } from "lucide-react";
+import { Navbar } from "@/app/components/layout/Navbar";
+import { GameMode } from "@/app/lib/constants";
+import { getModeStyle } from "@/app/lib/mode-theme";
+import type { PickState } from "@/app/lib/player-cards";
+import { cn } from "@/app/lib/utils";
+import { NextPackCountdown } from "./Home/NextPackCountdown";
+import styles from "./Deck/Deck.module.css";
 
 export interface DailyResult {
   totalScore: number;
   rank: number;
   totalPlayers: number;
   topPercent: number;
+  /** Whether each round was right, in the order they were played. */
+  rounds: boolean[];
 }
 
-// Post-game screen shown when all rounds are finished, displaying total score, leaderboard rank, player count, and top percentile.
-export function DailyCompletionScreen({ totalScore, rank, totalPlayers, topPercent }: DailyResult) {
+interface Props extends DailyResult {
+  sessionId: string;
+}
+
+export function DailyCompletionScreen({ sessionId, totalScore, rank, totalPlayers, topPercent, rounds }: Props) {
+  const picks = useDailyPicks(sessionId);
+  const [today] = useState(() => new Date().toISOString().slice(0, 10));
+  const rightCount = rounds.filter(Boolean).length;
+  const standing = [
+    { label: "Rank", value: `#${rank}` },
+    { label: "Players", value: totalPlayers.toLocaleString() },
+    { label: "Top", value: `${topPercent}%` },
+  ];
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-4">
-      <motion.div
-        initial={{ scale: 0.85, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        className="text-center max-w-sm w-full glass-panel rounded-3xl p-8 border border-white/10"
-      >
-        <Trophy className="w-16 h-16 text-yellow-400 mx-auto mb-4" />
-        <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase mb-2">Daily Challenge Complete</p>
-        <p className="text-5xl font-black text-white mb-6">{totalScore.toLocaleString()}</p>
-
-        <div className="grid grid-cols-3 gap-3 mb-8">
-          <div className="bg-white/5 rounded-2xl p-3">
-            <p className="text-2xl font-black text-primary">#{rank}</p>
-            <p className="text-[10px] font-bold tracking-widest text-white/50 uppercase mt-1">Rank</p>
-          </div>
-          <div className="bg-white/5 rounded-2xl p-3">
-            <p className="text-2xl font-black text-white">{totalPlayers}</p>
-            <p className="text-[10px] font-bold tracking-widest text-white/50 uppercase mt-1">Players</p>
-          </div>
-          <div className="bg-white/5 rounded-2xl p-3">
-            <p className="text-2xl font-black text-green-400">
-              {topPercent}
-              <span className="text-sm">%</span>
-            </p>
-            <p className="text-[10px] font-bold tracking-widest text-white/50 uppercase mt-1">Top</p>
-          </div>
+    <div className={styles.page} style={getModeStyle(GameMode.Daily)}>
+      <Navbar />
+      <main className={styles.score}>
+        <h1>Daily challenge complete</h1>
+        <p className={styles.total}>{totalScore.toLocaleString()}</p>
+        <p className={styles.rightCount}>{rightCount} of {rounds.length} right</p>
+        <ol className={styles.rounds}>
+          {rounds.map((isRight, i) => (
+            <li key={i} className={cn(isRight && styles.right)}>
+              {isRight ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}
+              <span className="sr-only">{isRight ? "Right" : "Missed"}</span>
+            </li>
+          ))}
+        </ol>
+        <dl>
+          {standing.map(({ label, value }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className={styles.keep}>
+          {picks !== "loading" && <KeepCards picks={picks} rightCount={rightCount} today={today} />}
         </div>
-
-        <Link
-          href="/"
-          className="w-full inline-flex items-center justify-center gap-2 bg-white text-black font-black tracking-widest uppercase px-8 py-3 rounded-full hover:bg-primary-strong hover:text-white transition-all duration-200"
-        >
-          Back to Home
-        </Link>
-      </motion.div>
-    </main>
+      </main>
+    </div>
   );
+}
+
+type Picks = PickState | "loading" | null;
+
+/** Null when this daily gives no cards, or when they couldn't be loaded. The deck still offers them later. */
+function useDailyPicks(sessionId: string): Picks {
+  const [picks, setPicks] = useState<Picks>("loading");
+  useEffect(() => {
+    let isCancelled = false;
+    fetch(`/api/daily-challenge/cards?${new URLSearchParams({ sessionId })}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null)
+      .then((state: PickState | null) => { if (!isCancelled) setPicks(state); });
+    return () => { isCancelled = true; };
+  }, [sessionId]);
+  return picks;
+}
+
+function KeepCards({ picks, rightCount, today }: { picks: PickState | null; rightCount: number; today: string }) {
+  if (picks && picks.pickCount > 0) {
+    const isPair = picks.pickCount > 1;
+    return (
+      <>
+        <p>{isPair ? "Two of these are yours to keep." : "One of these is yours to keep."}</p>
+        <Link href="/deck/choose" className={styles.start}>{isPair ? "Choose your 2 cards" : "Choose your card"}</Link>
+        <Link href="/" className={styles.quietLink}>Choose later</Link>
+      </>
+    );
+  }
+  return (
+    <>
+      {picks && <p>{describeNoPicks(picks, rightCount)}</p>}
+      <Link href="/deck" className={styles.start}>Open my deck</Link>
+      <Link href="/" className={styles.quietLink}>Back to Home</Link>
+      <NextPackCountdown today={today} />
+    </>
+  );
+}
+
+function describeNoPicks({ picked }: PickState, rightCount: number): string {
+  if (picked) return picked.length > 1 ? "Your two cards are in your deck." : "Your card is in your deck.";
+  if (rightCount > 0) return "You already have every car you got right today.";
+  return "No card today. Get one right in the next pack and it's yours to keep.";
 }

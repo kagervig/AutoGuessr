@@ -1,13 +1,12 @@
 "use client";
 // One trading card: its patterned back, the mystery photo, and the finished card once the car is identified.
 import { useEffectEvent, useLayoutEffect, useRef } from "react";
-import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import type { DailyChallengeRound } from "@/app/_hooks/useDailyChallengeLoader";
-import type { CardVehicle, DailyChallengeReveal } from "@/app/_hooks/useDailyChallengeSession";
-import { DAILY_DISCOVERY_BONUS, DAILY_HARDCORE_BONUS, DAILY_RARE_FIND_BONUS, RARITIES } from "@/app/lib/constants";
-import { ROUND_IMAGE_SIZES, roundImageLoader } from "@/app/lib/round-image";
+import type { DailyChallengeReveal } from "@/app/_hooks/useDailyChallengeSession";
+import { DAILY_DISCOVERY_BONUS, DAILY_HARDCORE_BONUS, DAILY_RARE_FIND_BONUS } from "@/app/lib/constants";
 import { cn } from "@/app/lib/utils";
+import { CardPhoto, FinishedFace } from "./FinishedFace";
 import { SteeringWheel } from "./SteeringWheel";
 import styles from "./DailyPack.module.css";
 
@@ -15,13 +14,6 @@ const BONUS_LABELS: Record<string, string> = {
   hardcore: "Hardcore image",
   cotd: "Car of the Day",
   rareFind: "Rare find",
-};
-
-const RARITY_LABELS: Record<CardVehicle["rarity"], string> = {
-  common: "Common",
-  uncommon: "Uncommon",
-  rare: "Rare",
-  ultra_rare: "Ultra rare",
 };
 
 interface Props {
@@ -77,7 +69,7 @@ export function PackCard({
             <b>Card {cardNumber} of {cardCount}</b>
             <BonusBadge flags={round.bonusFlags} />
           </header>
-          <Photo url={round.imageUrl} alt={`The car on card ${cardNumber}`} onSettled={onPhotoSettled} />
+          <CardPhoto url={round.imageUrl} alt={`The car on card ${cardNumber}`} onSettled={onPhotoSettled} />
           <div className={styles.lower}>
             {reveal && !reveal.correct ? (
               <Answer reveal={reveal} hasGivenUp={hasGivenUp} />
@@ -92,7 +84,8 @@ export function PackCard({
         {reveal?.correct && (
           <FinishedFace
             faceRef={finishedFaceRef}
-            reveal={reveal}
+            vehicle={reveal.vehicle}
+            label={reveal.correctLabel}
             imageUrl={round.imageUrl}
             cardNumber={cardNumber}
             cardCount={cardCount}
@@ -102,25 +95,6 @@ export function PackCard({
       <AnimatePresence>
         {isBurstVisible && reveal && <PointsBurst reveal={reveal} />}
       </AnimatePresence>
-    </div>
-  );
-}
-
-function Photo({ url, alt, onSettled }: { url: string; alt: string; onSettled?: () => void }) {
-  return (
-    <div className={styles.photo}>
-      <Image
-        loader={roundImageLoader}
-        src={url}
-        alt={alt}
-        fill
-        loading="eager"
-        sizes={ROUND_IMAGE_SIZES}
-        className="object-cover"
-        draggable={false}
-        onLoad={onSettled}
-        onError={onSettled}
-      />
     </div>
   );
 }
@@ -145,55 +119,6 @@ function Answer({ reveal, hasGivenUp }: { reveal: DailyChallengeReveal; hasGiven
       <b>{reveal.correctLabel}</b>
       <em>{reveal.guessedLabel ? `You said ${reveal.guessedLabel}` : reason}</em>
     </>
-  );
-}
-
-interface FinishedFaceProps {
-  faceRef?: React.Ref<HTMLDivElement>;
-  reveal: DailyChallengeReveal;
-  imageUrl: string;
-  cardNumber: number;
-  cardCount: number;
-}
-
-function FinishedFace({ faceRef, reveal, imageUrl, cardNumber, cardCount }: FinishedFaceProps) {
-  const { vehicle, correctLabel } = reveal;
-  return (
-    <div ref={faceRef} className={styles.finished} data-rarity={vehicle?.rarity ?? "common"}>
-      <header>
-        <b>{vehicle?.make ?? correctLabel}</b>
-        {vehicle && <span>{vehicle.year}</span>}
-      </header>
-      <Photo url={imageUrl} alt={correctLabel} />
-      {vehicle && (
-        <div className={styles.lower}>
-          <b>{vehicle.model}</b>
-          <dl>
-            <div>
-              <dt>From</dt>
-              <dd>{vehicle.countryOfOrigin}</dd>
-            </div>
-            <div>
-              <dt>Rarity</dt>
-              <dd>
-                {RARITY_LABELS[vehicle.rarity]}
-                <span className={styles.pips} aria-hidden="true">
-                  {RARITIES.map((rarity, i) => (
-                    <i key={rarity} data-on={i <= RARITIES.indexOf(vehicle.rarity)} />
-                  ))}
-                </span>
-              </dd>
-            </div>
-          </dl>
-        </div>
-      )}
-      <footer>
-        <span>AutoGuessr Daily Pack</span>
-        <span>{cardNumber}/{cardCount}</span>
-      </footer>
-      <i className={styles.glare} />
-      <div className={styles.design} data-design />
-    </div>
   );
 }
 

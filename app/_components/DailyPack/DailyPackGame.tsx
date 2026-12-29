@@ -22,7 +22,7 @@ import { ImageFeedbackButtons } from "../ImageFeedbackButtons";
 import { AnswerButtons } from "./AnswerButtons";
 import { loadCardEngine } from "./card-engine";
 import { Deck, waitFor } from "./deck";
-import { drawCard } from "./draw-card";
+import { DESIGN_WIDTH, drawCard } from "./draw-card";
 import { getTableLayout } from "./layout";
 import { playKeyframes, prefersCalmMotion, toMs, wait } from "./motion";
 import { OPENING_HINTS, pickOpening } from "./openings";
@@ -32,7 +32,6 @@ import styles from "./DailyPack.module.css";
 
 const MISS_PAUSE_MS = 420;
 const DRAW_LIMIT_MS = 1500;
-const DESIGN_WIDTH = 360;
 const FILL_EASING = "cubic-bezier(.3,.1,.2,1)";
 
 interface Props {
@@ -211,6 +210,8 @@ export function DailyPackGame({ data, username, packColor }: Props) {
   if (roundState === "complete" && reveal) {
     return (
       <DailyCompletionScreen
+        sessionId={data.sessionId}
+        rounds={data.rounds.map((_, index) => getRoundResult(index) === "correct")}
         totalScore={reveal.totalScore ?? score}
         rank={reveal.rank ?? 1}
         totalPlayers={reveal.totalPlayers ?? 1}

@@ -32,9 +32,9 @@ describe("GET /api/daily-challenge/result", () => {
     expect((await GET(makeRequest())).status).toBe(409);
   });
 
-  it("returns the saved score with the current standing", async () => {
-    vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue({ challengeId: 1, totalScore: 9000, completedAt: new Date() } as never);
+  it("returns the saved score, each round and the current standing", async () => {
+    vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue({ challengeId: 1, totalScore: 9000, roundScores: [900, 0], completedAt: new Date() } as never);
     vi.mocked(prisma.dailyChallengeSession.count).mockResolvedValueOnce(4).mockResolvedValueOnce(20);
-    expect(await (await GET(makeRequest())).json()).toEqual({ totalScore: 9000, rank: 5, totalPlayers: 20, topPercent: 25 });
+    expect(await (await GET(makeRequest())).json()).toEqual({ totalScore: 9000, rounds: [true, false], rank: 5, totalPlayers: 20, topPercent: 25 });
   });
 });

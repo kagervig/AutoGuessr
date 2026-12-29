@@ -1,0 +1,82 @@
+// Lays the game's cars out as a ring binder: a set for each country, and nine pockets on a page.
+import type { RARITIES } from "./constants";
+
+export const POCKETS_PER_PAGE = 9;
+const SMALLEST_SET = 5;
+const OTHER_COUNTRIES = "More countries";
+
+export interface DeckCar {
+  id: string;
+  make: string;
+  model: string;
+  year: number;
+  /** Null when the stored country isn't one. */
+  country: string | null;
+  /** Null while the player doesn't have the car. */
+  card: { imageUrl: string; rarity: (typeof RARITIES)[number]; earnedAt: string } | null;
+}
+
+export interface DeckSet {
+  name: string;
+  owned: number;
+  total: number;
+  firstPage: number;
+}
+
+export interface DeckPocket {
+  number: number;
+  car: DeckCar;
+}
+
+export interface DeckPage {
+  setIndex: number;
+  /** This page's place in its set, from 1. */
+  pageInSet: number;
+  pagesInSet: number;
+  pockets: DeckPocket[];
+}
+
+export interface DeckBook {
+  owned: number;
+  total: number;
+  sets: DeckSet[];
+  pages: DeckPage[];
+}
+
+export function buildDeckBook(cars: DeckCar[]): DeckBook {
+  const sets: DeckSet[] = [];
+  const pages: DeckPage[] = [];
+  let number = 1;
+  for (const [name, setCars] of groupBySet(cars)) {
+    const pagesInSet = Math.ceil(setCars.length / POCKETS_PER_PAGE);
+    sets.push({ name, owned: countOwned(setCars), total: setCars.length, firstPage: pages.length });
+    for (let i = 0; i < pagesInSet; i++) {
+      const pageCars = setCars.slice(i * POCKETS_PER_PAGE, (i + 1) * POCKETS_PER_PAGE);
+      const pockets = pageCars.map((car) => ({ number: number++, car }));
+      pages.push({ setIndex: sets.length - 1, pageInSet: i + 1, pagesInSet, pockets });
+    }
+  }
+  return { owned: countOwned(cars), total: cars.length, sets, pages };
+}
+
+function groupBySet(cars: DeckCar[]): [string, DeckCar[]][] {
+  const byCountry = Map.groupBy(cars, (car) => car.country);
+  const others = byCountry.get(null) ?? [];
+  byCountry.delete(null);
+  const sets: [string, DeckCar[]][] = [];
+  for (const [country, countryCars] of byCountry) {
+    if (country === null || countryCars.length < SMALLEST_SET) others.push(...countryCars);
+    else sets.push([country, countryCars]);
+  }
+  sets.sort(([nameA, a], [nameB, b]) => b.length - a.length || nameA.localeCompare(nameB));
+  if (others.length > 0) sets.push([OTHER_COUNTRIES, others]);
+  return sets.map(([name, setCars]) => [name, setCars.toSorted(compareCars)]);
+}
+
+function compareCars(a: DeckCar, b: DeckCar): number {
+  return a.year - b.year || a.make.localeCompare(b.make) || a.model.localeCompare(b.model) || a.id.localeCompare(b.id);
+}
+
+function countOwned(cars: DeckCar[]): number {
+  return cars.filter((car) => car.card).length;
+}

@@ -36,6 +36,8 @@ vi.mock("@/app/components/ui/ScoringNudge", () => ({
   ),
 }));
 
+vi.mock("./Deck/DailyPrompt", () => ({ DailyPrompt: () => <div data-testid="daily-prompt" /> }));
+
 vi.mock("./results/InitialsEntry", () => ({
   InitialsEntry: ({ onSubmitted }: { onSubmitted: () => void }) => (
     <div data-testid="initials-entry">
@@ -391,6 +393,28 @@ describe("ResultsScreen", () => {
       await waitFor(() => {
         expect(screen.getByText(expectedLabel)).toBeInTheDocument();
       });
+    });
+  });
+
+  describe("the daily prompt", () => {
+    const dailyPack = { color: "silver", cardCount: 10, date: "2026-12-28" } as const;
+    const prompt = () => screen.queryByTestId("daily-prompt");
+
+    it("shows after the player's own game", async () => {
+      render(<ResultsScreen {...baseProps} dailyPack={dailyPack} />);
+      await waitFor(() => expect(prompt()).toBeInTheDocument());
+    });
+
+    it("is hidden on a shared link", async () => {
+      render(<ResultsScreen {...baseProps} dailyPack={dailyPack} hasToken={false} />);
+      await screen.findByText("Race Over");
+      expect(prompt()).not.toBeInTheDocument();
+    });
+
+    it("is hidden when the daily is off", async () => {
+      render(<ResultsScreen {...baseProps} dailyPack={null} />);
+      await screen.findByText("Race Over");
+      expect(prompt()).not.toBeInTheDocument();
     });
   });
 });
