@@ -63,7 +63,7 @@ PostgreSQL, accessed via Prisma ORM.
 
 ### Players
 
-**`Player`** — optional username (@unique), usernameKey (the name in lower case, null until the player chooses one), cover, createdAt, lastSeenAt. A row is saved when someone starts a game. A guest's id is in the `ag_player` cookie, so clearing cookies starts a new deck.
+**`Player`** — optional username (@unique), usernameKey (the name in lower case, null until the player chooses one), cover, avatar, createdAt, lastSeenAt. A row is saved when someone starts a game. A guest's id is in the `ag_player` cookie, so clearing cookies starts a new deck.
 
 **`Account`** — links a player to a Google account by googleId (@unique). No email, name or photo is stored.
 

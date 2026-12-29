@@ -1,6 +1,7 @@
 // A player's profile: their name, level, badges and binder cover, and changing or deleting them.
 import { Prisma } from "@/app/generated/prisma/client";
 import { prisma } from "@/app/lib/prisma";
+import { toAvatarId, type AvatarId } from "./avatars";
 import type { BadgeTier, EarnedBadge } from "./badges";
 import { getCover, type CoverId } from "./covers";
 import { canSignIn } from "./google";
@@ -16,6 +17,7 @@ export interface Profile {
   username: string | null;
   progress: LevelProgress;
   coverId: CoverId;
+  avatarId: AvatarId;
 }
 
 /** A name that can't be used. The message is for the player. */
@@ -29,7 +31,7 @@ export async function loadProgress(playerId: string): Promise<LevelProgress> {
 export async function getProfile(player: CurrentPlayer | null): Promise<Profile> {
   const [saved, progress] = await Promise.all([
     player && prisma.player.findUnique({
-      where: { id: player.id }, select: { username: true, usernameKey: true, cover: true },
+      where: { id: player.id }, select: { username: true, usernameKey: true, cover: true, avatar: true },
     }),
     player ? loadProgress(player.id) : getLevelProgress(0),
   ]);
@@ -40,6 +42,7 @@ export async function getProfile(player: CurrentPlayer | null): Promise<Profile>
     username: saved?.usernameKey ? saved.username : null,
     progress,
     coverId: getCover(saved?.cover ?? null, progress.level).id,
+    avatarId: toAvatarId(saved?.avatar ?? null),
   };
 }
 

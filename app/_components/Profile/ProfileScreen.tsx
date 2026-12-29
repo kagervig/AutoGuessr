@@ -7,10 +7,10 @@ import { Share2 } from "lucide-react";
 import { Navbar } from "@/app/components/layout/Navbar";
 import { useShare } from "@/app/_hooks/useShare";
 import type { EarnedBadge } from "@/app/lib/badges";
-import type { CoverId } from "@/app/lib/covers";
 import type { Profile } from "@/app/lib/profile";
 import type { Streaks } from "@/app/lib/streaks";
 import { AccountPanel } from "./AccountPanel";
+import { AvatarPicker } from "./AvatarPicker";
 import { BadgeGrid } from "./BadgeGrid";
 import { CoverPicker } from "./CoverPicker";
 import { LicenceCard } from "./LicenceCard";
@@ -30,13 +30,13 @@ interface Props {
 export function ProfileScreen({ profile, badges, streaks, note }: Props) {
   const router = useRouter();
   const { isCopied, error: shareError, share } = useShare();
-  const [coverError, setCoverError] = useState<string | null>(null);
-  const { isSignedIn, canSignIn, username, progress, coverId } = profile;
+  const [lookError, setLookError] = useState<string | null>(null);
+  const { isSignedIn, canSignIn, username, progress, coverId, avatarId } = profile;
   const needsName = isSignedIn && !username;
 
-  async function handleCover(next: CoverId) {
-    const problem = await changeProfile({ coverId: next });
-    setCoverError(problem);
+  async function handleLook(change: Parameters<typeof changeProfile>[0]) {
+    const problem = await changeProfile(change);
+    setLookError(problem);
     if (!problem) router.refresh();
   }
 
@@ -53,7 +53,7 @@ export function ProfileScreen({ profile, badges, streaks, note }: Props) {
             <UsernameForm username={null} />
           </section>
         )}
-        <LicenceCard username={username} progress={progress}>
+        <LicenceCard username={username} avatarId={avatarId} progress={progress}>
           <p className={styles.streak}>
             <b>{streaks.current}</b> {streaks.current === 1 ? "daily" : "dailies"} in a row
             {streaks.best > streaks.current && <> · best {streaks.best}</>}
@@ -76,8 +76,20 @@ export function ProfileScreen({ profile, badges, streaks, note }: Props) {
           </section>
         )}
         <BadgeGrid earned={badges} />
-        <CoverPicker level={progress.level} coverId={coverId} canChoose={isSignedIn} onChoose={handleCover} />
-        {coverError && <p role="alert" className={styles.note}>{coverError}</p>}
+        <AvatarPicker
+          level={progress.level}
+          badges={badges}
+          avatarId={avatarId}
+          canChoose={isSignedIn}
+          onChoose={(next) => handleLook({ avatarId: next })}
+        />
+        <CoverPicker
+          level={progress.level}
+          coverId={coverId}
+          canChoose={isSignedIn}
+          onChoose={(next) => handleLook({ coverId: next })}
+        />
+        {lookError && <p role="alert" className={styles.note}>{lookError}</p>}
         {isSignedIn && <AccountPanel username={username} />}
       </main>
     </div>

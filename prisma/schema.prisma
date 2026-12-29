@@ -197,6 +197,8 @@ model Player {
   usernameKey            String?                   @unique
   // The binder cover they chose, from app/lib/covers.ts.
   cover                  String?
+  // The avatar they picked, from app/lib/avatars.ts.
+  avatar                 String?
   createdAt      DateTime               @default(now())
   lastSeenAt     DateTime               @default(now())
   stats                  PlayerStats?

@@ -5,7 +5,9 @@ import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useProfile } from "@/app/_hooks/useProfile";
+import { AvatarIcon } from "@/app/_components/Profile/AvatarIcon";
 import { Navbar } from "@/app/components/layout/Navbar";
+import type { AvatarId } from "@/app/lib/avatars";
 
 const CONFIRMATION_THRESHOLD = 5;
 const DOWNVOTE_REMOVAL_THRESHOLD = 5;
@@ -33,6 +35,7 @@ interface FieldAgreement {
 interface Suggestion {
   id: string;
   username: string;
+  avatarId?: AvatarId | null;
   suggestedMake: string | null;
   suggestedModel: string | null;
   suggestedYear: number | null;
@@ -163,7 +166,8 @@ function SuggestionCard({
         <p className="text-sm font-bold text-white truncate">
           {parts.length > 0 ? parts.join(" ") : <span className="italic text-muted-foreground font-normal">No details</span>}
         </p>
-        <p className="text-xs text-muted-foreground mt-0.5">
+        <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1.5">
+          {suggestion.avatarId && <span className="size-6 shrink-0"><AvatarIcon id={suggestion.avatarId} /></span>}
           {isOwn ? "Your suggestion" : suggestion.username}
           {` · ${suggestion.upvotes}↑ ${suggestion.downvotes}↓`}
         </p>

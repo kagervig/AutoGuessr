@@ -285,13 +285,14 @@ Ends this browser's sign-in. Returns 204.
   "canSignIn": true,
   "username": "Kris",
   "progress": { "xp": 200, "level": 2, "rank": "Learner", "xpIntoLevel": 50, "xpForLevel": 250 },
-  "coverId": "red"
+  "coverId": "red",
+  "avatarId": "plain-helmet"
 }
 ```
 
 ### `PATCH /api/player`
 
-Takes `username`, `coverId` or both, and returns the profile. 400 for a name that is taken or not allowed, 401 for a guest, 403 for a locked cover.
+Takes any of `username`, `coverId` and `avatarId`, and returns the profile. 400 for a name that is taken or not allowed, 401 for a guest, 403 for a locked cover or avatar.
 
 ### `DELETE /api/player`
 

@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Flag, GalleryVerticalEnd, Trophy, TrendingUp, Search, Menu, X, CircleUser } from "lucide-react";
+import { AvatarIcon } from "@/app/_components/Profile/AvatarIcon";
 import { useDeckStatus } from "@/app/_hooks/useDeckStatus";
 import { useProfile } from "@/app/_hooks/useProfile";
 import { cn } from "@/app/lib/utils";
@@ -26,14 +27,17 @@ interface Props {
 export function Navbar({ isClear = false }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const cardCount = useDeckStatus()?.count ?? null;
-  const level = useProfile()?.progress.level ?? null;
+  const profile = useProfile();
+  const level = profile?.progress.level ?? null;
 
   return (
     <nav
       className={cn(
         "top-0 inset-x-0 z-50",
-        isClear ? "absolute" : "fixed glass-panel border-b border-white/5",
-        isClear && (menuOpen ? "bg-background" : "bg-gradient-to-b from-background via-background/70 to-transparent"),
+        isClear ? "absolute" : "fixed border-b border-white/5",
+        // Solid behind the open menu, so its links can be read over anything.
+        menuOpen && "bg-background",
+        !menuOpen && (isClear ? "bg-gradient-to-b from-background via-background/70 to-transparent" : "glass-panel"),
       )}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -57,7 +61,11 @@ export function Navbar({ isClear = false }: Props) {
                   isClear ? "text-white" : "text-muted-foreground",
                 )}
               >
-                <Icon className="w-4 h-4" />
+                {href === PROFILE_HREF && profile ? (
+                  <span className="size-6"><AvatarIcon id={profile.avatarId} /></span>
+                ) : (
+                  <Icon className="w-4 h-4" />
+                )}
                 <span>{label}</span>
                 {href === DECK_HREF && <CardCount count={cardCount} />}
                 {href === PROFILE_HREF && <Level level={level} />}
@@ -94,7 +102,11 @@ export function Navbar({ isClear = false }: Props) {
                 onClick={() => setMenuOpen(false)}
                 className="text-sm font-semibold tracking-wider text-muted-foreground hover:text-white hover:bg-white/5 transition-colors flex items-center gap-3 px-3 py-3 rounded-md"
               >
-                <Icon className="w-4 h-4" />
+                {href === PROFILE_HREF && profile ? (
+                  <span className="size-6"><AvatarIcon id={profile.avatarId} /></span>
+                ) : (
+                  <Icon className="w-4 h-4" />
+                )}
                 <span>{label}</span>
                 {href === DECK_HREF && <CardCount count={cardCount} />}
                 {href === PROFILE_HREF && <Level level={level} />}

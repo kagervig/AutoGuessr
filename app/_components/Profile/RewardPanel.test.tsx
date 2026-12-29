@@ -36,6 +36,12 @@ it("shows a new badge", async () => {
   expect(await screen.findByText("Green Light")).toBeInTheDocument();
 });
 
+it("shows an avatar that the new level unlocked", async () => {
+  mockRewards({ gained: 170, after: getLevelProgress(170) });
+  render(<RewardPanel gameId="g-1" />);
+  expect(await screen.findByText("Nineties Remote")).toBeInTheDocument();
+});
+
 it("stays out of the way when there is nothing to show", async () => {
   mockRewards({ gained: 0 });
   const { container } = render(<RewardPanel gameId="g-1" />);

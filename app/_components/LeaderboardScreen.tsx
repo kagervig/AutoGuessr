@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowLeft, Trophy } from "lucide-react";
+import type { AvatarId } from "@/app/lib/avatars";
 import { MODES, type ModeId } from "@/app/lib/constants";
 import { LEADERBOARD_MODES } from "@/app/lib/modes";
 import { cn } from "@/app/lib/utils";
+import { AvatarIcon } from "./Profile/AvatarIcon";
 
 const PERIODS = [
   { id: "day", label: "Today" },
@@ -26,7 +28,7 @@ const RANK_COLORS: Record<number, string> = {
 interface LeaderboardEntry {
   rank: number;
   initials: string;
-  player: { username: string; level: number } | null;
+  player: { username: string; level: number; avatarId: AvatarId } | null;
   score: number;
   mode: string;
   date: string;
@@ -171,24 +173,21 @@ export default function LeaderboardScreen({ initialMode, enabledModes }: Props) 
                   <span className={cn("w-6 shrink-0 text-center text-sm font-black", rankColor)}>
                     {entry.rank}
                   </span>
+                  {entry.player && <div className="size-8 shrink-0"><AvatarIcon id={entry.player.avatarId} /></div>}
                   {/* Initials — prominent, monospace arcade style */}
-                  <span
-                    className={cn(
-                      "font-black text-white",
-                      entry.player ? "min-w-0 text-lg truncate" : "w-14 shrink-0 font-mono text-xl tracking-widest",
-                    )}
-                  >
-                    {entry.player?.username ?? entry.initials}
-                  </span>
-                  {entry.player && (
-                    <span className="shrink-0 text-sm font-bold text-gold">Level {entry.player.level}</span>
+                  {!entry.player && (
+                    <span className="w-14 shrink-0 font-mono text-xl font-black tracking-widest text-white">
+                      {entry.initials}
+                    </span>
                   )}
                   <div className="flex-1 min-w-0">
-                    {!mode && entryMode && (
-                      <p className="text-xs text-muted-foreground uppercase tracking-widest">
-                        {entryMode.label}
-                      </p>
-                    )}
+                    {entry.player && <p className="text-lg leading-tight font-black text-white truncate">{entry.player.username}</p>}
+                    <p className="flex flex-wrap items-baseline gap-x-2">
+                      {entry.player && <span className="text-sm font-bold text-gold">Level {entry.player.level}</span>}
+                      {!mode && entryMode && (
+                        <span className="text-xs text-muted-foreground uppercase tracking-widest">{entryMode.label}</span>
+                      )}
+                    </p>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-sm font-bold text-white tabular-nums">

@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { toAvatarId } from "@/app/lib/avatars";
 import { getLevelProgress } from "@/app/lib/levels";
 import { prisma } from "@/app/lib/prisma";
 import { GameMode } from "@/app/lib/constants";
@@ -52,7 +53,7 @@ export async function GET(request: NextRequest) {
       finalScore: true,
       mode: true,
       startedAt: true,
-      player: { select: { id: true, username: true, usernameKey: true } },
+      player: { select: { id: true, username: true, usernameKey: true, avatar: true } },
     },
   });
   const named = sessions.flatMap(({ player }) => (player?.usernameKey ? [player.id] : []));
@@ -64,7 +65,11 @@ export async function GET(request: NextRequest) {
     initials: s.initials as string,
     // Null for a guest, who is known only by their initials.
     player: s.player?.usernameKey
-      ? { username: s.player.username, level: getLevelProgress(xpByPlayer.get(s.player.id) ?? 0).level }
+      ? {
+          username: s.player.username,
+          level: getLevelProgress(xpByPlayer.get(s.player.id) ?? 0).level,
+          avatarId: toAvatarId(s.player.avatar),
+        }
       : null,
     score: s.finalScore as number,
     mode: s.mode,

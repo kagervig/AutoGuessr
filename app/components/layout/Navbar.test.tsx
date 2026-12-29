@@ -4,7 +4,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Navbar } from "./Navbar";
 
-vi.mock("@/app/_hooks/useProfile", () => ({ useProfile: () => ({ progress: { level: 7 } }) }));
+vi.mock("@/app/_hooks/useProfile", () => ({ useProfile: () => ({ progress: { level: 7 }, avatarId: "alloy-rim" }) }));
 
 beforeEach(() => {
   global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ count: 18, today: "open", newest: [] }) });

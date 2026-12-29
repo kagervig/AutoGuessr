@@ -8,6 +8,7 @@ vi.mock("@/app/lib/prisma", () => ({
     signIn: { findUnique: vi.fn() },
     player: { findUnique: vi.fn(), update: vi.fn() },
     xpEvent: { aggregate: vi.fn() },
+    playerBadge: { findMany: vi.fn() },
   },
 }));
 
@@ -25,6 +26,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(prisma.signIn.findUnique).mockResolvedValue({ playerId: "member", expiresAt: new Date(Date.now() + 1e6) } as never);
   vi.mocked(prisma.xpEvent.aggregate).mockResolvedValue({ _sum: { amount: 0 } } as never);
+  vi.mocked(prisma.playerBadge.findMany).mockResolvedValue([]);
 });
 
 describe("PATCH /api/player", () => {
@@ -47,6 +49,18 @@ describe("PATCH /api/player", () => {
   it("saves a cover the player has unlocked", async () => {
     await patch({ coverId: "red" });
     expect(prisma.player.update).toHaveBeenCalledWith({ where: { id: "member" }, data: { cover: "red" } });
+  });
+});
+
+describe("PATCH /api/player with an avatar", () => {
+  it.each([["plaid", 400], ["champion-helmet", 403], ["dice-key", 403]])("refuses %s with %i", async (avatarId, status) => {
+    expect((await patch({ avatarId })).status).toBe(status);
+  });
+
+  it("saves one that a badge has unlocked", async () => {
+    vi.mocked(prisma.playerBadge.findMany).mockResolvedValue([{ badgeId: "streak", tier: 1 }] as never);
+    await patch({ avatarId: "dice-key" });
+    expect(prisma.player.update).toHaveBeenCalledWith({ where: { id: "member" }, data: { avatar: "dice-key" } });
   });
 });
 

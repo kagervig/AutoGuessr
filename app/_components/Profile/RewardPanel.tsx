@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { CX, CY, describeArc, GaugeDial, GaugeTicks, START_ANGLE, SWEEP, TRACK_R } from "@/app/components/ui/Gauge";
 import { useProfile } from "@/app/_hooks/useProfile";
 import type { Rewards } from "@/app/lib/awards";
+import { AVATARS, findNewAvatars } from "@/app/lib/avatars";
 import { TIER_NAMES, type EarnedBadge } from "@/app/lib/badges";
 import type { LevelProgress } from "@/app/lib/levels";
 import { easeInOut, prefersCalmMotion, tween, wait } from "../DailyPack/motion";
+import { AvatarIcon } from "./AvatarIcon";
 import { BadgeIcon } from "./BadgeIcon";
 import { listBadges } from "@/app/lib/badge-list";
 import { LicenceCard } from "./LicenceCard";
@@ -43,7 +45,8 @@ function useRewards(source: Source): Rewards | null {
 
 function RewardDetails({ rewards: { gained, before, after, badges } }: { rewards: Rewards }) {
   const { level, share, isDone } = useClimb(before, after);
-  const username = useProfile()?.username ?? null;
+  const profile = useProfile();
+  const newAvatars = findNewAvatars(before.level, after.level, badges);
   const hasLevelledUp = after.level > before.level;
   return (
     <section aria-label="XP earned" className={styles.rewards}>
@@ -67,10 +70,24 @@ function RewardDetails({ rewards: { gained, before, after, badges } }: { rewards
       </div>
       {hasLevelledUp && isDone && (
         <div className={styles.newLicence}>
-          <LicenceCard username={username} progress={after} />
+          <LicenceCard
+            username={profile?.username ?? null}
+            avatarId={profile?.avatarId ?? AVATARS[0].id}
+            progress={after}
+          />
         </div>
       )}
       {badges.length > 0 && <NewBadges badges={badges} />}
+      {newAvatars.length > 0 && isDone && (
+        <ul className={styles.newBadges}>
+          {newAvatars.map(({ id, name }) => (
+            <li key={id}>
+              <div><AvatarIcon id={id} /></div>
+              <p><b>{name}</b><br />New avatar unlocked</p>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
