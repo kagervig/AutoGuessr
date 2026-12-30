@@ -20,6 +20,9 @@ npx tsx scripts/stage-images.ts --folder ./Data/Images   # upload to Cloudinary 
 npx tsx scripts/tag-images.ts [--limit N]                # AI-tag staged images via Gemini
 npx tsx scripts/dedupe-vehicles.ts [--apply]             # find/merge duplicate vehicles
 npx tsx scripts/import-cars.ts --file ./path/to/cars.csv # import directly from CSV
+
+# Daily challenge
+npx tsx scripts/backfill-daily-challenges.ts             # fill missing past dailies from the launch date to yesterday
 ```
 
 ## Architecture
