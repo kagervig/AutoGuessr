@@ -1,13 +1,13 @@
 // The cards players keep: which ones a finished daily offers, saving their picks, and reading their deck.
 import type { Prisma } from "@/app/generated/prisma/client";
 import type { CardVehicle } from "@/app/_hooks/useDailyChallengeSession";
+import { CARDS_PER_DAILY } from "./card-reward-rules";
 import { toCountryLabel } from "./countries";
 import { startOfTodayUTC } from "./daily-challenge";
 import { buildDeckBook, type DeckBook, type DeckSet } from "./deck-book";
 import { imageUrl } from "./game";
 import { prisma } from "./prisma";
 
-export const CARDS_PER_DAILY = 2;
 const NEWEST_CARD_COUNT = 5;
 // Enough to look past older dailies, which give no cards, finished since the last one that does.
 const RECENT_SESSION_COUNT = 20;
