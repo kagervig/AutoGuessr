@@ -67,6 +67,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -76,8 +78,10 @@ jobs:
 
       - name: Check for missing migrations
         run: |
-          SCHEMA_CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep 'prisma/schema.prisma' || true)
-          NEW_MIGRATION=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep 'prisma/migrations/' || true)
+          # On its own line, so that a failing git diff fails the check
+          CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          SCHEMA_CHANGED=$(echo "$CHANGED" | grep 'prisma/schema.prisma' || true)
+          NEW_MIGRATION=$(echo "$CHANGED" | grep 'prisma/migrations/' || true)
 
           if [ -n "$SCHEMA_CHANGED" ] && [ -z "$NEW_MIGRATION" ]; then
             echo "Error: prisma/schema.prisma was modified but no migration file was added."

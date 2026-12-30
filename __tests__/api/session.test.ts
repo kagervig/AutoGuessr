@@ -90,4 +90,40 @@ describe("GET /api/session", () => {
     const res = await GET(makeRequest({ gameId: GAME_ID }));
     expect((await res.json()).rounds).toHaveLength(1);
   });
+
+  function mockGame(endedAt: Date | null) {
+    const image = { id: "img", filename: "car.jpg", vehicleId: "v", vehicle: { make: "Toyota", model: "Supra", year: 1993, countryOfOrigin: "Japan" } };
+    vi.mocked(prisma.gameSession.findUnique).mockResolvedValue({
+      id: GAME_ID,
+      playerId: "player-secret",
+      sessionToken: "token-secret",
+      mode: "standard",
+      endedAt,
+      rounds: [
+        { id: "answered", sequenceNumber: 1, image, guess: { id: "guess-1" } },
+        { id: "unanswered", sequenceNumber: 2, image, guess: null },
+      ],
+    } as never);
+  }
+
+  async function getRoundIds() {
+    const data = await (await GET(makeRequest({ gameId: GAME_ID }))).json();
+    return data.rounds.map((round: { id: string }) => round.id);
+  }
+
+  it("should leave out unanswered rounds while the game is being played, because they hold the answers", async () => {
+    mockGame(null);
+    expect(await getRoundIds()).toEqual(["answered"]);
+  });
+
+  it("should return every round once the game has ended", async () => {
+    mockGame(new Date());
+    expect(await getRoundIds()).toEqual(["answered", "unanswered"]);
+  });
+
+  it("should not reveal the token or the player, since anyone with the link can ask", async () => {
+    mockGame(new Date());
+    const text = await (await GET(makeRequest({ gameId: GAME_ID }))).text();
+    expect(text).not.toContain("secret");
+  });
 });

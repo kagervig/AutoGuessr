@@ -127,7 +127,7 @@ PROD_DATABASE_URL="<prod connection string>" npm run db:dump
 
 ## Database migrations
 
-Migrations run automatically on Vercel deploy via `prisma migrate deploy`.
+Migrations run automatically on production deploys via `prisma migrate deploy`. Previews share production's database, so they skip migrations: a preview of code with a new migration will show errors wherever it needs the new tables or columns. To preview those, point `DATABASE_URL` for Vercel's Preview environment at a separate database and set `HAS_PREVIEW_DATABASE=true` there.
 
 To run migrations manually against production from your local machine, explicitly pass the prod connection string to avoid `.env.local` taking precedence:
 
