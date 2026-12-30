@@ -4,6 +4,7 @@ import type { Prisma } from "@/app/generated/prisma/client";
 import { FEATURE_FLAG_KEY } from "./feature-flags";
 import { isFeatureEnabled } from "./feature-flags-server";
 import { type EarnedCard, findWaitingSessionId, PHOTO_SELECT, toEarnedCard, VEHICLE_SELECT } from "./player-cards";
+import { lockPlayer } from "./player-lock";
 import { prisma } from "./prisma";
 import { dealStarterCars } from "./starter-deal";
 
@@ -79,11 +80,6 @@ export async function openStarterPack(playerId: string, grantId: string): Promis
     }
     return tx.playerCard.count({ where: { playerId, vehicle: { carStatsId: { not: null } } } });
   });
-}
-
-/** Requests from one player take turns, so two at once can't deal or open two packs. */
-async function lockPlayer(tx: Transaction, playerId: string): Promise<void> {
-  await tx.$queryRaw`SELECT id FROM "Player" WHERE id = ${playerId} FOR UPDATE`;
 }
 
 async function findOwnedCarIds(tx: Transaction, playerId: string): Promise<string[]> {

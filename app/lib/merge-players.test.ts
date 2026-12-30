@@ -8,7 +8,7 @@ const table = () => ({
 });
 const tx = {
   $queryRaw: vi.fn(), dailyChallengeSession: table(), playerCard: table(), cardGrant: table(), xpEvent: table(), gameSession: table(),
-  communityIdentification: table(), communityVote: table(), player: table(), playerStats: table(), playerDimensionStats: table(),
+  communityIdentification: table(), communityVote: table(), battle: { ...table(), count: vi.fn().mockResolvedValue(0) }, player: table(), playerStats: table(), playerDimensionStats: table(),
 };
 
 beforeEach(() => {
@@ -43,6 +43,19 @@ describe("mergePlayers", () => {
       useGrants(new Date(), null);
       await mergePlayers(tx as never, "guest", "player");
       expect(tx.cardGrant.deleteMany).toHaveBeenCalledWith({ where: { id: { in: ["player-pack"] } } });
+    });
+  });
+
+  it("lets the guest's unfinished match carry on", async () => {
+    await mergePlayers(tx as never, "guest", "player");
+    expect(tx.battle.updateMany.mock.calls).toEqual([[{ where: { playerId: "guest" }, data: { playerId: "player" } }]]);
+  });
+
+  it("ends the guest's unfinished match when the account has one", async () => {
+    tx.battle.count.mockResolvedValueOnce(1);
+    await mergePlayers(tx as never, "guest", "player");
+    expect(tx.battle.updateMany).toHaveBeenCalledWith({
+      where: { playerId: "guest", endedAt: null }, data: { isWon: false, endedAt: expect.any(Date) },
     });
   });
 

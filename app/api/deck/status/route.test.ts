@@ -7,6 +7,8 @@ vi.mock("@/app/lib/player-cards", () => ({ getDeckStatus: vi.fn().mockResolvedVa
 
 vi.mock("@/app/lib/starter-pack", () => ({ hasStarterPack: vi.fn().mockResolvedValue(true) }));
 
+vi.mock("@/app/lib/battle", () => ({ getBattleSummary: vi.fn().mockResolvedValue({ carCount: 3, hasUnfinished: false }) }));
+
 import { getDeckStatus } from "@/app/lib/player-cards";
 import { GET } from "./route";
 
@@ -20,6 +22,10 @@ it("looks up the player in the cookie", async () => {
 
 it("says when a starter pack is waiting", async () => {
   expect(await (await GET(new NextRequest(URL))).json()).toMatchObject({ hasStarterPack: true });
+});
+
+it("says how many cars could go in a battle hand", async () => {
+  expect(await (await GET(new NextRequest(URL))).json()).toMatchObject({ battle: { carCount: 3 } });
 });
 
 it("treats someone without a cookie as having no deck", async () => {

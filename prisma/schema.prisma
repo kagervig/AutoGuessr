@@ -237,6 +237,7 @@ model Player {
   dailyChallengeSessions DailyChallengeSession[]
   cards                  PlayerCard[]
   cardGrants             CardGrant[]
+  battles                Battle[]
   account                Account?
   signIns                SignIn[]
   xpEvents               XpEvent[]
@@ -349,6 +350,74 @@ model CardGrant {
   cards     PlayerCard[]
 
   @@unique([playerId, key])
+}
+
+enum BattleMode {
+  easy
+  blind
+}
+
+// The same names as BATTLE_STATS in app/lib/battle-stats.ts.
+enum BattleStat {
+  powerHp
+  topSpeedKmh
+  zeroTo100
+  weightKg
+  engineCc
+  marketValueUsd
+  numberBuilt
+}
+
+enum BattleCall {
+  higher
+  lower
+}
+
+enum BattleResult {
+  win
+  lose
+  draw
+}
+
+// A match of card battle. The migration also has an index that Prisma can't express: one unfinished match per player.
+model Battle {
+  id           String        @id @default(cuid())
+  playerId     String
+  mode         BattleMode
+  // The five cars in the hand, as CarStats ids, in the order chosen.
+  handCarIds   String[]
+  // The photo on each of those cards, in the same order. Empty text for a card whose photo was deleted.
+  handImageIds String[]
+  // How many different cars the player had at the start, to study win rates.
+  deckSize     Int
+  // Null until the match ends. Starting another match ends this one as a loss.
+  isWon        Boolean?
+  startedAt    DateTime      @default(now())
+  endedAt      DateTime?
+  player       Player        @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  rounds       BattleRound[]
+
+  @@index([playerId, startedAt])
+}
+
+// Easy saves the rival when the round begins and the rest once it is played. Blind saves it all at once.
+model BattleRound {
+  battleId     String
+  // Counted from 0.
+  sequence     Int
+  rivalCarId   String
+  rivalImageId String
+  carId        String?
+  stat         BattleStat?
+  call         BattleCall?
+  result       BattleResult?
+  playedAt     DateTime?
+  battle       Battle        @relation(fields: [battleId], references: [id], onDelete: Cascade)
+
+  @@id([battleId, sequence])
+  // Each stat and each card is played once. Rounds still to be played don't clash, because their values are null.
+  @@unique([battleId, stat])
+  @@unique([battleId, carId])
 }
 
 model PlayerStats {

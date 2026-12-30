@@ -31,6 +31,10 @@ PostgreSQL, accessed via Prisma ORM.
 | `Era` | classic, retro, modern, contemporary |
 | `Rarity` | common, uncommon, rare, ultra_rare |
 | `GameMode` | easy, medium, hard, hardcore, competitive, practice |
+| `BattleMode` | easy, blind |
+| `BattleStat` | the seven names in `BATTLE_STATS` (`app/lib/battle-stats.ts`) |
+| `BattleCall` | higher, lower |
+| `BattleResult` | win, lose, draw |
 | `DimensionType` | category, region, country |
 | `AliasType` | make, model, full, nickname |
 | `StagingStatus` | PENDING_REVIEW, COMMUNITY_REVIEW, READY, PUBLISHED, REJECTED |
@@ -86,6 +90,10 @@ PostgreSQL, accessed via Prisma ORM.
 ---
 
 ### Gameplay
+
+**`Battle`** — a match of card battle: mode, the five cars in the hand (as `CarStats` ids) and the photo on each, deckSize (how many different cars the player had, to study win rates), isWon and endedAt. A player has at most one unfinished match. Prisma can't express that index, so it is written by hand in the `add_battles` migration, and starting another match ends the unfinished one as a loss.
+
+**`BattleRound`** — one round: the rival's car and photo, and the car, stat, call and result once it is played. PK `[battleId, sequence]`, counted from 0. Unique on `[battleId, stat]` and `[battleId, carId]`, so each stat and card is played once. In Easy, the row is saved when the round begins, which keeps the rival the same after a reload. In Blind, there is no row until the call is made.
 
 **`GameSession`** — mode, filterConfig (Json), startedAt, endedAt, finalScore, initials, sessionToken (@unique, db-generated UUID), featuredVehicleIdAtStart, optional dailyChallengeId (FK → DailyChallenge). Optional `playerId` FK for logged-in players; anonymous sessions have no player.
 

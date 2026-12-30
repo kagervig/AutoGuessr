@@ -19,7 +19,7 @@ const TODAY = "2026-12-28";
 const ALL_MODES: ModeId[] = MODES.map((m) => m.id);
 
 function renderHome(props: Partial<React.ComponentProps<typeof HomeScreen>> = {}) {
-  return render(<HomeScreen enabledModes={ALL_MODES} packColor="silver" cardCount={10} today={TODAY} {...props} />);
+  return render(<HomeScreen enabledModes={ALL_MODES} isBattleOn={false} packColor="silver" cardCount={10} today={TODAY} {...props} />);
 }
 
 function finishToday() {
@@ -28,7 +28,7 @@ function finishToday() {
 
 function mockDeck(status: Partial<DeckSummary> = {}) {
   global.fetch = vi.fn().mockResolvedValue({
-    ok: true, json: () => Promise.resolve({ count: 0, today: "open", newest: [], hasStarterPack: false, ...status }),
+    ok: true, json: () => Promise.resolve({ count: 0, today: "open", newest: [], hasStarterPack: false, battle: null, ...status }),
   });
 }
 
@@ -57,6 +57,23 @@ describe("HomeScreen", () => {
     mockDeck({ hasStarterPack: true });
     renderHome();
     expect(await screen.findByRole("link", { name: /Your starter pack is ready to open/ })).toHaveAttribute("href", "/deck/starter");
+  });
+
+  describe("card battle", () => {
+    it("is left out while it is switched off", () => {
+      renderHome();
+      expect(screen.queryByRole("link", { name: /Card battle/ })).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ["how to unlock it", { carCount: 2, hasUnfinished: false }, /Needs 5 different cars. You have 2./],
+      ["that it can be played", { carCount: 5, hasUnfinished: false }, /Play five cards/],
+      ["that a match is waiting", { carCount: 5, hasUnfinished: true }, /Your match is waiting/],
+    ])("says %s", async (_, battle, text) => {
+      mockDeck({ battle });
+      renderHome({ isBattleOn: true });
+      expect(await screen.findByText(text)).toBeInTheDocument();
+    });
   });
 
   it("leaves out a mode that is switched off", () => {

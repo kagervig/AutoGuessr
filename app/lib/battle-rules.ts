@@ -9,8 +9,10 @@ export const WINS_NEEDED = 4;
 export const RIVAL_POOL_SIZE = 60;
 const MIDDLE_RANK = 0.5;
 
-export type BattleMode = "easy" | "blind";
-export type BattleCall = "higher" | "lower";
+export const BATTLE_MODES = ["easy", "blind"] as const;
+export type BattleMode = (typeof BATTLE_MODES)[number];
+export const BATTLE_CALLS = ["higher", "lower"] as const;
+export type BattleCall = (typeof BATTLE_CALLS)[number];
 export type RoundResult = "win" | "lose" | "draw";
 
 /** A car's numbers, as CarStats has them. Every photo of the car shares its id. */

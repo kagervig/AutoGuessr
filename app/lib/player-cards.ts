@@ -1,6 +1,7 @@
 // The cards players keep: which ones a finished daily offers, saving their picks, and reading their deck.
 import type { Prisma } from "@/app/generated/prisma/client";
 import type { CardVehicle } from "@/app/_hooks/useDailyChallengeSession";
+import type { BattleSummary } from "./battle";
 import { CARDS_PER_DAILY } from "./card-reward-rules";
 import { toCountryLabel } from "./countries";
 import { startOfTodayUTC } from "./daily-challenge";
@@ -48,9 +49,11 @@ export interface DeckStatus {
   newest: EarnedCard[];
 }
 
-/** The deck's status, and whether a starter pack is waiting to be opened. */
+/** The deck's status, and what else is waiting for the player. */
 export interface DeckSummary extends DeckStatus {
   hasStarterPack: boolean;
+  /** Null while card battle is off. */
+  battle: BattleSummary | null;
 }
 
 /** The player asked for cards that this daily doesn't offer, or for the wrong number of them. */
