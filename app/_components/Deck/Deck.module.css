@@ -251,8 +251,7 @@
 .heldCard:active { cursor: grabbing; }
 .heldFront,
 .heldBack { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
-.heldBack { display: grid; place-items: center; transform: scaleX(-1); background: #141416; box-shadow: inset 0 0 0 4px #f22a4a; color: #f22a4a; }
-.heldBack svg { width: 46%; }
+.heldBack { transform: scaleX(-1); }
 .heldCard[data-side="back"] .heldFront,
 .heldCard[data-side="front"] .heldBack { display: none; }
 .viewer .viewerOverlay { z-index: 1; align-items: flex-end; background: rgba(6, 6, 8, 0.92); backdrop-filter: none; transition: opacity 0.2s; }
