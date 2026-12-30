@@ -8,7 +8,7 @@ type CardRarity = (typeof RARITIES)[number];
 export const CARDS_PER_DAILY = 2;
 
 /** Dealt once to each player: a card for each of the seven stats, and one well-known car. */
-export const STARTER_PACK = { statCards: 7, iconCards: 1, uncommonStatCards: 1 };
+export const STARTER_PACK_SIZE = 8;
 
 /** Shared by both modes, and counted by the UTC day. */
 export const BATTLE_CARDS_PER_DAY = 1;

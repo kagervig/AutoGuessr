@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Navbar } from "@/app/components/layout/Navbar";
 import { useMediaQuery } from "@/app/_hooks/useMediaQuery";
+import { STARTER_PACK_SIZE } from "@/app/lib/card-reward-rules";
 import { GameMode } from "@/app/lib/constants";
 import type { Cover } from "@/app/lib/covers";
 import { POCKETS_PER_PAGE, type DeckBook, type DeckPocket } from "@/app/lib/deck-book";
@@ -30,6 +31,7 @@ interface Props {
   book: DeckBook;
   /** Whether the player still has to play today's daily or choose from their last one. */
   daily: DeckStatus["today"];
+  hasStarterPack: boolean;
   isDailyOn: boolean;
   /** The day in UTC, as YYYY-MM-DD. */
   today: string;
@@ -42,7 +44,7 @@ interface Props {
   canSave: boolean;
 }
 
-export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals, cover, arrivalNote, canSave }: Props) {
+export function DeckScreen({ book, daily, hasStarterPack, isDailyOn, today, hasArrivals, cover, arrivalNote, canSave }: Props) {
   const step = useMediaQuery(PAIR_QUERY) ? 2 : 1;
   const binderRef = useRef<BinderHandle>(null);
   const setsRef = useRef<HTMLDivElement>(null);
@@ -61,7 +63,7 @@ export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals, cover, 
   const shownSets = new Set(shownPages.map((index) => book.pages[index].setIndex));
   const firstSet = Math.min(...shownSets);
 
-  const notice = isEmpty ? null : findNotice(daily, arrivalNote, canSave);
+  const notice = isEmpty ? null : findNotice(daily, hasStarterPack, arrivalNote, canSave);
 
   const flying = arrivals.filter(({ version }) => !landedIds.has(version.id));
   const awayIds = new Set([...flying.map(({ version }) => version.id), ...(opened?.pocket.car.cards.map(({ id }) => id) ?? [])]);
@@ -149,7 +151,7 @@ export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals, cover, 
             onOpened={handleOpened}
             onOpenCard={(pocket, slot) => setOpened({ pocket, slot })}
           />
-          {isEmpty && <EmptyDeck daily={daily} isDailyOn={isDailyOn} today={today} />}
+          {isEmpty && <EmptyDeck daily={daily} hasStarterPack={hasStarterPack} isDailyOn={isDailyOn} today={today} />}
         </div>
         <div className={styles.turn}>
           <button type="button" aria-label="Previous page" disabled={at === 0} onClick={() => turnBy(-1)}>
@@ -178,9 +180,10 @@ export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals, cover, 
   );
 }
 
-/** There is room for one, so the cards the player still has to choose come first. */
-function findNotice(daily: Props["daily"], arrivalNote: string | null, canSave: boolean) {
+/** There is room for one, so the cards the player still has to choose or open come first. */
+function findNotice(daily: Props["daily"], hasStarterPack: boolean, arrivalNote: string | null, canSave: boolean) {
   if (daily === "waiting") return { href: "/deck/choose", text: "Your new cards are waiting", action: "Choose them" };
+  if (hasStarterPack) return { href: "/deck/starter", text: "Your starter pack is ready", action: "Open it" };
   if (arrivalNote) return { href: "/profile", text: arrivalNote, action: "See your profile" };
   if (canSave) return { href: "/profile", text: "Your deck only lives in this browser", action: "Keep it" };
   return null;
@@ -191,7 +194,16 @@ function describePages(pages: number[], pageCount: number): string {
   return `Page ${(pages[0] ?? 0) + 1} of ${pageCount}`;
 }
 
-function EmptyDeck({ daily, isDailyOn, today }: Pick<Props, "daily" | "isDailyOn" | "today">) {
+function EmptyDeck({ daily, hasStarterPack, isDailyOn, today }: Pick<Props, "daily" | "hasStarterPack" | "isDailyOn" | "today">) {
+  if (hasStarterPack) {
+    return (
+      <div className={styles.empty}>
+        <h2>Your starter pack is ready</h2>
+        <p>{STARTER_PACK_SIZE} cards to begin your deck.</p>
+        <Link href="/deck/starter" className={styles.start}>Open it</Link>
+      </div>
+    );
+  }
   return (
     <div className={styles.empty}>
       <h2>No cards yet</h2>

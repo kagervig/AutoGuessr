@@ -21,7 +21,7 @@ function makeCars(country: string, count: number, ownedIndex = -1): DeckCar[] {
 function renderDeck(cars: DeckCar[], props: Partial<React.ComponentProps<typeof DeckScreen>> = {}) {
   render(
     <DeckScreen
-      book={buildDeckBook(cars)} daily="done" isDailyOn today="2026-12-28" hasArrivals={false}
+      book={buildDeckBook(cars)} daily="done" hasStarterPack={false} isDailyOn today="2026-12-28" hasArrivals={false}
       cover={COVERS[0]} arrivalNote={null} canSave={false} {...props}
     />,
   );
@@ -48,6 +48,11 @@ describe("DeckScreen", () => {
   it("offers a guest a way to keep their deck", () => {
     renderDeck(makeCars("Italy", 5, 2), { canSave: true });
     expect(screen.getByRole("link", { name: /Keep it/ })).toHaveAttribute("href", "/profile");
+  });
+
+  it.each([["with cards", 2], ["with no cards", -1]])("offers a starter pack to a player %s", (_, ownedIndex) => {
+    renderDeck(makeCars("Italy", 5, ownedIndex), { hasStarterPack: true });
+    expect(screen.getByRole("link", { name: /Open it/ })).toHaveAttribute("href", "/deck/starter");
   });
 
   it("says what new cards gave the player", () => {

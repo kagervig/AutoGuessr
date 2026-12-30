@@ -75,7 +75,9 @@ PostgreSQL, accessed via Prisma ORM.
 
 **`PlayerBadge`** — a badge tier the player has earned. The badges themselves are in `app/lib/badges.ts`.
 
-**`PlayerCard`** — a photo of a car the player kept from a daily: playerId, vehicleId, imageId, the daily session it came from, and earnedAt. Each photo is its own card, so a player can have several of one car but each photo at most once (unique `playerId` + `imageId`). The deck stacks them in one pocket, by `Vehicle.carStatsId`. Cars without stats have no card.
+**`PlayerCard`** — a photo of a car the player owns: playerId, vehicleId, imageId, the daily session or grant it came from, isHolo, and earnedAt. Each photo is its own card, so a player can have several of one car but each photo at most once (unique `playerId` + `imageId`). The deck stacks them in one pocket, by `Vehicle.carStatsId`. Cars without stats have no card.
+
+**`CardGrant`** — a reward of cards that isn't from a daily, such as the starter pack: kind, key, the photos dealt, and claimedAt once they are in the deck. Unique on `[playerId, key]`, so nothing is given twice. The photos are saved before the player sees them. The approved starter cars are in `app/lib/starter-cars.ts`.
 
 **`PlayerStats`** — totalScore, gamesPlayed, roundsPlayed, correctGuesses, currentStreak, bestStreak. One-to-one with `Player` (playerId is the PK).
 
@@ -157,6 +159,7 @@ FeaturedVehicleOfDay >── Image
 - `DailyChallenge` → `DailyChallengeSession`: one-to-many
 - `Player` → `DailyChallengeSession`: one-to-many (optional — older sessions have no player)
 - `Player` → `PlayerCard` ← `Vehicle`: a player's deck, with each photo at most once
+- `CardGrant` → `PlayerCard`: the cards that came from a reward
 - `FeaturedVehicleOfDay` → `Vehicle`: many-to-one
 - `FeaturedVehicleOfDay` → `Image`: many-to-one
 

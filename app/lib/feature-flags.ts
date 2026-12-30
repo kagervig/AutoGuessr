@@ -9,6 +9,7 @@ export const FEATURE_FLAG_KEY = {
   ModeHardcore: "mode_hardcore",
   ModeTimeAttack: "mode_time_attack",
   ModeHigherLower: "mode_higher_lower",
+  CardBattle: "card_battle",
   DailyChallenge: "daily_challenge",
   CarOfTheDay: "car_of_the_day",
   ImageReporting: "image_reporting",
@@ -35,6 +36,7 @@ export const FEATURE_FLAGS: FeatureFlagDefinition[] = [
   { key: FEATURE_FLAG_KEY.ModeHardcore,   label: "Hardcore",     description: "Standard rules with heavily obscured images.", group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.ModeTimeAttack, label: "Time Attack",  description: "As many cars as possible in 30 seconds.",         group: "Game Modes" },
   { key: FEATURE_FLAG_KEY.ModeHigherLower, label: "Higher or Lower", description: "Pick the older of two cars.", group: "Game Modes", isOffByDefault: true },
+  { key: FEATURE_FLAG_KEY.CardBattle,     label: "Card Battle",  description: "Starter packs, and matches played with cards from the deck.", group: "Game Modes", isOffByDefault: true },
   ...REVEAL_TYPES.map(({ id, label, description, isOffByDefault }): FeatureFlagDefinition => ({
     key: getRevealFlagKey(id),
     label,

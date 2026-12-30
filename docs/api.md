@@ -349,11 +349,16 @@ Saves the player's choice. The body is `{ "sessionId": "string", "roundIndexes":
 ### `GET /api/deck/status`
 
 ```json
-{ "count": 18, "today": "open", "newest": [] }
+{ "count": 18, "today": "open", "newest": [], "hasStarterPack": false }
 ```
 
 - `today` — `open` (not finished), `waiting` (cards still to choose) or `done`
 - `newest` — the latest cards, for the homepage
+- `hasStarterPack` — a starter pack is waiting at `/deck/starter`. Always false while `card_battle` is off
+
+### `POST /api/cards/grants/[id]`
+
+Adds a starter pack's cards to the deck. Returns `{ "deckCount": 10 }`, and repeating the request adds nothing. 404 when it isn't this player's pack, or while `card_battle` is off.
 
 ---
 

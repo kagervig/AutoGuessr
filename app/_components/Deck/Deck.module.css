@@ -107,6 +107,14 @@
 .chooseFooter p:not(:empty) { padding: 6px 14px; border-radius: 8px; background: var(--red); font-weight: 700; }
 .choosing[data-leaving="true"] :is(.chooseHeader, .chooseFooter, .dropPocket) { opacity: 0; transition: opacity 0.2s; }
 
+/* Opening a starter pack */
+.starter { --card-red: #f22a4a; background-image: radial-gradient(120% 60% at 50% 0, #4a3300, #0a0a0b 72%); }
+.starter .table { z-index: 5; pointer-events: none; }
+.starter .chooseHeader { z-index: 9; }
+.signIn { display: flex; align-items: center; justify-content: center; }
+.signIn a { white-space: nowrap; }
+.signIn .quietLink { padding-inline: 10px 0; }
+
 /* My deck. One page on a phone, and two facing pages where Deck/DeckScreen.tsx's PAIR_QUERY matches. */
 .deck {
   --nav: 65px;

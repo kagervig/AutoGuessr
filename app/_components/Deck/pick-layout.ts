@@ -56,6 +56,36 @@ export function getPickLayout(width: number, height: number, cardCount: number, 
   return { cardWidth, cardHeight, places, pockets, offscreenY: height / 2 + cardHeight };
 }
 
+/** The largest cards that all fit between the heading and the button, in rows across the middle. */
+export function getDealLayout(width: number, height: number, cardCount: number): Pick<PickLayout, "cardWidth" | "places"> {
+  const isWide = width >= WIDE_SCREEN;
+  const gap = isWide ? 16 : 9;
+  const top = isWide ? 132 : 104;
+  const roomWidth = Math.min(width, MAX_TABLE_WIDTH) - TABLE_MARGIN;
+  const roomHeight = height - top - FOOTER_HEIGHT - gap;
+  const fits = Array.from({ length: cardCount }, (_, i) => {
+    const columns = i + 1;
+    const rows = Math.ceil(cardCount / columns);
+    const widest = (roomWidth - gap * (columns - 1)) / columns;
+    const tallest = (roomHeight - gap * (rows - 1)) / rows;
+    return { columns, rows, cardWidth: Math.max(0, Math.min(widest, tallest / CARD_RATIO)) };
+  });
+  const { columns, rows, cardWidth } = fits.reduce((best, fit) => (fit.cardWidth > best.cardWidth ? fit : best));
+  const rowHeight = cardWidth * CARD_RATIO + gap;
+  const middleY = -height / 2 + top + roomHeight / 2;
+  return {
+    cardWidth,
+    places: Array.from({ length: cardCount }, (_, i) => {
+      const row = Math.floor(i / columns);
+      const cardsInRow = Math.min(columns, cardCount - row * columns);
+      return {
+        x: ((i % columns) - (cardsInRow - 1) / 2) * (cardWidth + gap),
+        y: middleY + (row - (rows - 1) / 2) * rowHeight,
+      };
+    }),
+  };
+}
+
 /** The pocket a card let go at this spot falls into, or -1. */
 export function findPocket({ pockets, cardWidth, cardHeight }: PickLayout, spot: Spot): number {
   return pockets.findIndex(
