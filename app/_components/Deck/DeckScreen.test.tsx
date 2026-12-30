@@ -34,6 +34,12 @@ beforeEach(() => {
 });
 
 describe("DeckScreen", () => {
+  it("sizes a missing car's name by its longest word", () => {
+    const [car] = makeCars("Japan", 1);
+    renderDeck([{ ...car, make: "Mercedes-Benz", model: "300 SL" }]);
+    expect(screen.getByText("Mercedes-Benz 300 SL").style.getPropertyValue("--longest-word")).toBe("9");
+  });
+
   it("opens at the newest card", () => {
     renderDeck([...makeCars("Japan", 10), ...makeCars("Italy", 5, 2)]);
     expect(screen.getByRole("button", { name: "Italy No2, 1992. Open card" })).toBeInTheDocument();
