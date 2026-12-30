@@ -16,6 +16,7 @@ const DEAL_STAGGER_MS = 45;
 const DEAL_TILT = 5;
 const LONGEST_FAREWELL_MS = 1400;
 const SAVE_ERROR = "Your cards didn't save. Try again.";
+const VERSION_TAG = "New photo";
 const STATUS_TAGS: Partial<Record<PickRound["status"], string>> = { owned: "In your deck", missed: "Missed" };
 
 interface Props {
@@ -117,9 +118,11 @@ export function ChooseCards({ state, cardCount }: Props) {
 
   function getPrompt() {
     const picked = lastPicked === null ? null : rounds[lastPicked];
+    if (picked && !picked.isNewCar) return `Another photo of your ${picked.vehicle.make} ${picked.vehicle.model}.`;
     if (picked?.set) {
       const { name, owned, total } = picked.set;
-      const added = chosen.filter((index) => rounds[index].set?.name === name).length;
+      const newCars = chosen.map((index) => rounds[index]).filter((round) => round.isNewCar && round.set?.name === name);
+      const added = new Set(newCars.map((round) => round.carId)).size;
       return `${picked.vehicle.make} ${picked.vehicle.model} takes ${name} to ${owned + added} of ${total}.`;
     }
     return pickCount > 1 ? "Tap two cards, or drag them into the pockets." : "Tap it, or drag it into the pocket.";
@@ -196,7 +199,7 @@ function PickableCard({
   const [isHeld, setIsHeld] = useState(false);
   const { vehicle, roundIndex, status } = round;
   const isOffered = status === "offered";
-  const tag = STATUS_TAGS[status];
+  const tag = isOffered && !round.isNewCar ? VERSION_TAG : STATUS_TAGS[status];
 
   const handlers = useEffectEvent(() => ({ start, isOffered, isLocked, getHome, onReady, onToggle, onDrop, dealDelayMs }));
 

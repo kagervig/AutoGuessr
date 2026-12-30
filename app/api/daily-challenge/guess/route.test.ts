@@ -167,6 +167,12 @@ describe("POST /api/daily-challenge/guess", () => {
     expect((await res.json()).vehicle).toEqual(VEHICLE);
   });
 
+  it("shows the card's own rarity when the car has stats", async () => {
+    vi.mocked(prisma.vehicle.findUnique).mockResolvedValue({ ...VEHICLE, carStats: { cardRarity: "common" } } as never);
+    const res = await POST(makeRequest({ sessionId: "s-1", roundIndex: 0, vehicleId: "v-1" }));
+    expect((await res.json()).vehicle.rarity).toBe("common");
+  });
+
   it("looks up the correct car, not the guessed one", async () => {
     await POST(makeRequest({ sessionId: "s-1", roundIndex: 0, vehicleId: "v-wrong" }));
     expect(prisma.vehicle.findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "v-1" } }));

@@ -1,9 +1,12 @@
 "use client";
 // A card taken out of the binder and held up to look at. It can be dragged, and flicked round to see its back.
-import { useEffectEvent, useId, useLayoutEffect, useRef } from "react";
+// The arrows go through the versions of the car that the player has.
+import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Dialog } from "@/app/components/ui/Dialog";
 import type { DeckPocket } from "@/app/lib/deck-book";
+import { cn } from "@/app/lib/utils";
 import type { LiveCard } from "../DailyPack/card-engine";
 import { RARITY_LABELS } from "../DailyPack/FinishedFace";
 import { createFreeCard, type FreeCard } from "../DailyPack/free-card";
@@ -30,7 +33,22 @@ export function DeckCardViewer({ pocket: { car, number }, total, slot, onClose }
   const cardRef = useRef<FreeCard | null>(null);
   const drawnRef = useRef<LiveCard | null>(null);
   const isClosingRef = useRef(false);
-  const card = toEarnedCard(car);
+  const [index, setIndex] = useState(0);
+  const version = car.cards[index];
+  const card = toEarnedCard(car, version);
+  const hasVersions = car.cards.length > 1;
+  const missing = car.versionCount - car.cards.length;
+
+  function showVersion(step: 1 | -1) {
+    if (!hasVersions || isClosingRef.current) return;
+    setIndex((index + step + car.cards.length) % car.cards.length);
+    cardRef.current?.moveTo(HELD_POSE, "home");
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent) {
+    if (event.key === "ArrowRight") showVersion(1);
+    if (event.key === "ArrowLeft") showVersion(-1);
+  }
 
   async function close() {
     if (isClosingRef.current || !elementRef.current) return;
@@ -61,19 +79,30 @@ export function DeckCardViewer({ pocket: { car, number }, total, slot, onClose }
   }, [slot]);
 
   return createPortal(
-    <div data-viewer className={styles.viewer}>
+    <div data-viewer className={styles.viewer} onKeyDown={handleKeyDown}>
       <div ref={elementRef} className={styles.heldCard}>
         <div className={styles.heldFront}>
-          <DeckCard card={card} cardNumber={number} cardCount={total} onDrawn={(drawn) => { drawnRef.current = drawn; }} />
+          <DeckCard key={version.id} card={card} cardNumber={number} cardCount={total} onDrawn={(drawn) => { drawnRef.current = drawn; }} />
         </div>
         <div className={styles.heldBack}><SteeringWheel /></div>
       </div>
-      <Dialog labelledBy={titleId} onEscape={close} overlayClassName={styles.viewerOverlay} className={styles.viewerPanel}>
+      <Dialog labelledBy={titleId} onEscape={close} overlayClassName={styles.viewerOverlay} className={cn(styles.viewerPanel, hasVersions && styles.stackPanel)}>
         <div>
           <h2 id={titleId}>{car.make} {car.model}</h2>
-          <p>{car.year}, {card.vehicle.countryOfOrigin}. {RARITY_LABELS[card.vehicle.rarity]}.</p>
-          {car.card && <p>Earned {formatDay(car.card.earnedAt)}</p>}
+          <p>{car.year}, {card.vehicle.countryOfOrigin}. {RARITY_LABELS[card.vehicle.rarity]}.</p>{" "}
+          <p>Earned {formatDay(version.earnedAt)}</p>
+          {car.versionCount > 1 && (
+            <p role="status">
+              Version {index + 1} of {car.cards.length}.{missing > 0 && ` ${missing} more to find.`}
+            </p>
+          )}
         </div>
+        {hasVersions && (
+          <div className={styles.versionArrows}>
+            <button type="button" aria-label="Previous version" onClick={() => showVersion(-1)}><ArrowLeft /></button>
+            <button type="button" aria-label="Next version" onClick={() => showVersion(1)}><ArrowRight /></button>
+          </div>
+        )}
         <button type="button" onClick={close} className={styles.whiteButton}>Back to my deck</button>
       </Dialog>
     </div>,

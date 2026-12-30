@@ -1,18 +1,17 @@
 "use client";
 // A newly kept card on its way from the middle of the screen to its pocket.
 import { useEffectEvent, useLayoutEffect, useRef } from "react";
-import type { DeckPocket } from "@/app/lib/deck-book";
 import { createFreeCard, type FreeCard } from "../DailyPack/free-card";
 import { prefersCalmMotion } from "../DailyPack/motion";
 import { DeckCard } from "./DeckCard";
-import { toEarnedCard } from "./deck-cards";
+import { toEarnedCard, type PocketCard } from "./deck-cards";
 import { getKeptPose } from "./pick-layout";
 import styles from "./Deck.module.css";
 
 const NO_ROOM_LIMIT = { x: Infinity, y: Infinity };
 
 interface Props {
-  pocket: DeckPocket;
+  card: PocketCard;
   total: number;
   /** This card's place among the ones arriving. */
   index: number;
@@ -20,7 +19,7 @@ interface Props {
   onReady: (card: FreeCard, element: HTMLElement) => void;
 }
 
-export function ArrivingCard({ pocket, total, index, count, onReady }: Props) {
+export function ArrivingCard({ card: { pocket, version }, total, index, count, onReady }: Props) {
   const elementRef = useRef<HTMLDivElement>(null);
   const handleReady = useEffectEvent(onReady);
 
@@ -39,7 +38,7 @@ export function ArrivingCard({ pocket, total, index, count, onReady }: Props) {
 
   return (
     <div ref={elementRef} className={styles.arriving} aria-hidden="true">
-      <DeckCard card={toEarnedCard(pocket.car)} cardNumber={pocket.number} cardCount={total} />
+      <DeckCard card={toEarnedCard(pocket.car, version)} cardNumber={pocket.number} cardCount={total} />
     </div>
   );
 }

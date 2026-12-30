@@ -4,11 +4,11 @@ import { buildDeckBook, type DeckCar } from "./deck-book";
 
 function makeCars(country: string, count: number, firstYear = 1990): DeckCar[] {
   return Array.from({ length: count }, (_, i) => ({
-    id: `${country}-${i}`, make: "Make", model: `Model ${i}`, year: firstYear + i, country, card: null,
+    id: `${country}-${i}`, make: "Make", model: `Model ${i}`, year: firstYear + i, country, cards: [], versionCount: 1,
   }));
 }
 
-const CARD = { imageUrl: "https://img.test/car", rarity: "rare", earnedAt: "2026-12-01T00:00:00.000Z" } as const;
+const CARD = { id: "card-1", imageUrl: "https://img.test/car", rarity: "rare", earnedAt: "2026-12-01T00:00:00.000Z" } as const;
 
 describe("buildDeckBook", () => {
   it("makes a set for each country, the largest first", () => {
@@ -46,9 +46,9 @@ describe("buildDeckBook", () => {
     expect(book.sets.map((set) => set.firstPage)).toEqual([0, 2]);
   });
 
-  it("counts the cards the player has", () => {
+  it("counts a car once, however many versions the player has", () => {
     const [first, ...rest] = makeCars("Japan", 5);
-    const book = buildDeckBook([{ ...first, card: CARD }, ...rest]);
+    const book = buildDeckBook([{ ...first, cards: [CARD, { ...CARD, id: "card-2" }], versionCount: 2 }, ...rest]);
     expect([book.owned, book.total, book.sets[0].owned]).toEqual([1, 5, 1]);
   });
 });

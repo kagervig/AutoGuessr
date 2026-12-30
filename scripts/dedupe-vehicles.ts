@@ -118,13 +118,9 @@ async function main(): Promise<void> {
         data: { guessedVehicleId: primary.id },
       });
 
-      // Reassign PlayerCard — a player who has both cars keeps the card for the one that stays
-      const owners = await prisma.playerCard.findMany({
-        where: { vehicleId: primary.id },
-        select: { playerId: true },
-      });
+      // Reassign PlayerCard — each photo is its own card, so nobody ends up with the same one twice
       await prisma.playerCard.updateMany({
-        where: { vehicleId: dup.id, playerId: { notIn: owners.map((o) => o.playerId) } },
+        where: { vehicleId: dup.id },
         data: { vehicleId: primary.id },
       });
 

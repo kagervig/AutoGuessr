@@ -112,6 +112,12 @@ export async function POST() {
           data: { guessedVehicleId: primary.id },
         });
 
+        // Reassign PlayerCards
+        await tx.playerCard.updateMany({
+          where: { vehicleId: dup.id },
+          data: { vehicleId: primary.id },
+        });
+
         // Reassign FeaturedVehicleOfDay
         await tx.featuredVehicleOfDay.updateMany({
           where: { vehicleId: dup.id },

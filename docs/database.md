@@ -75,7 +75,7 @@ PostgreSQL, accessed via Prisma ORM.
 
 **`PlayerBadge`** — a badge tier the player has earned. The badges themselves are in `app/lib/badges.ts`.
 
-**`PlayerCard`** — a car the player kept from a daily: playerId, vehicleId, the photo they saw, the daily session it came from, and earnedAt. A player has each car at most once.
+**`PlayerCard`** — a photo of a car the player kept from a daily: playerId, vehicleId, imageId, the daily session it came from, and earnedAt. Each photo is its own card, so a player can have several of one car but each photo at most once (unique `playerId` + `imageId`). The deck stacks them in one pocket, by `Vehicle.carStatsId`. Cars without stats have no card.
 
 **`PlayerStats`** — totalScore, gamesPlayed, roundsPlayed, correctGuesses, currentStreak, bestStreak. One-to-one with `Player` (playerId is the PK).
 
@@ -156,7 +156,7 @@ FeaturedVehicleOfDay >── Image
 - `Player` → `PlayerDimensionStats`: one-to-many
 - `DailyChallenge` → `DailyChallengeSession`: one-to-many
 - `Player` → `DailyChallengeSession`: one-to-many (optional — older sessions have no player)
-- `Player` → `PlayerCard` ← `Vehicle`: a player's deck, with each car at most once
+- `Player` → `PlayerCard` ← `Vehicle`: a player's deck, with each photo at most once
 - `FeaturedVehicleOfDay` → `Vehicle`: many-to-one
 - `FeaturedVehicleOfDay` → `Image`: many-to-one
 

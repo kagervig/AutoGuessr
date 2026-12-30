@@ -6,6 +6,14 @@ export const POCKETS_PER_PAGE = 9;
 const SMALLEST_SET = 5;
 const OTHER_COUNTRIES = "More countries";
 
+/** One photo of a car that the player has. */
+export interface DeckVersion {
+  id: string;
+  imageUrl: string;
+  rarity: (typeof RARITIES)[number];
+  earnedAt: string;
+}
+
 export interface DeckCar {
   id: string;
   make: string;
@@ -13,8 +21,10 @@ export interface DeckCar {
   year: number;
   /** Null when the stored country isn't one. */
   country: string | null;
-  /** Null while the player doesn't have the car. */
-  card: { imageUrl: string; rarity: (typeof RARITIES)[number]; earnedAt: string } | null;
+  /** The newest first. Empty while the player doesn't have the car. */
+  cards: DeckVersion[];
+  /** How many versions there are to collect. */
+  versionCount: number;
 }
 
 export interface DeckSet {
@@ -81,5 +91,5 @@ function compareCars(a: DeckCar, b: DeckCar): number {
 }
 
 function countOwned(cars: DeckCar[]): number {
-  return cars.filter((car) => car.card).length;
+  return cars.filter((car) => car.cards.length > 0).length;
 }

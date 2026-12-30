@@ -17,7 +17,7 @@ import { NextPackCountdown } from "../Home/NextPackCountdown";
 import { ArrivingCard } from "./ArrivingCard";
 import { Binder, type BinderHandle } from "./Binder";
 import { DeckCardViewer } from "./DeckCardViewer";
-import { findNewestPockets, findPageOf, getPoseOver, toEarnedCard } from "./deck-cards";
+import { findNewestCards, findPageOf, getPoseOver, toEarnedCard } from "./deck-cards";
 import { getDesign, releaseDesigns } from "./designs";
 import { clampSpread } from "./page-turn";
 import styles from "./Deck.module.css";
@@ -48,10 +48,10 @@ export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals, cover, 
   const setsRef = useRef<HTMLDivElement>(null);
   const arrivingRef = useRef(new Map<string, { card: FreeCard; element: HTMLElement }>());
 
-  const [newest] = useState(() => findNewestPockets(book));
+  const [newest] = useState(() => findNewestCards(book));
   const [arrivals] = useState(() => (hasArrivals ? newest : []));
   const [landedIds, setLandedIds] = useState<ReadonlySet<string>>(new Set());
-  const [page, setPage] = useState(() => (newest.length > 0 ? findPageOf(book, newest[0].car.id) : 0));
+  const [page, setPage] = useState(() => (newest.length > 0 ? findPageOf(book, newest[0].pocket.car.id) : 0));
   const [opened, setOpened] = useState<{ pocket: DeckPocket; slot: HTMLElement } | null>(null);
 
   const isEmpty = book.owned === 0;
@@ -63,9 +63,9 @@ export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals, cover, 
 
   const notice = isEmpty ? null : findNotice(daily, arrivalNote, canSave);
 
-  const flying = arrivals.filter(({ car }) => !landedIds.has(car.id));
-  const awayIds = new Set([...flying.map(({ car }) => car.id), ...(opened ? [opened.pocket.car.id] : [])]);
-  const newIds = new Set(arrivals.map(({ car }) => car.id));
+  const flying = arrivals.filter(({ version }) => !landedIds.has(version.id));
+  const awayIds = new Set([...flying.map(({ version }) => version.id), ...(opened?.pocket.car.cards.map(({ id }) => id) ?? [])]);
+  const newIds = new Set(arrivals.map(({ version }) => version.id));
 
   useEffect(() => {
     const row = setsRef.current;
@@ -80,7 +80,7 @@ export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals, cover, 
   useEffect(() => {
     const nearby = [...book.pages.slice(at + step, at + 2 * step), ...book.pages.slice(Math.max(0, at - step), at)];
     for (const { car, number } of nearby.flatMap((nearbyPage) => nearbyPage.pockets)) {
-      if (car.card?.imageUrl) getDesign({ ...toEarnedCard(car), cardNumber: number, cardCount: book.total });
+      if (car.cards[0]?.imageUrl) getDesign({ ...toEarnedCard(car), cardNumber: number, cardCount: book.total });
     }
     releaseDesigns(3 * step * POCKETS_PER_PAGE);
   }, [book, at, step]);
@@ -88,12 +88,12 @@ export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals, cover, 
   async function handleOpened() {
     // Reloading the page shouldn't play the arrival again.
     if (hasArrivals) window.history.replaceState(null, "", "/deck");
-    for (const { car } of arrivals) {
+    for (const { pocket: { car }, version } of arrivals) {
       await binderRef.current?.turnTo(findPageOf(book, car.id));
-      const flight = arrivingRef.current.get(car.id);
+      const flight = arrivingRef.current.get(version.id);
       const slot = document.querySelector<HTMLElement>(`[data-car="${car.id}"]`);
       if (flight && slot) await flight.card.moveTo(getPoseOver(slot, flight.element.offsetWidth), "home");
-      setLandedIds((ids) => new Set(ids).add(car.id));
+      setLandedIds((ids) => new Set(ids).add(version.id));
       await wait(BETWEEN_ARRIVALS_MS);
     }
   }
@@ -113,7 +113,7 @@ export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals, cover, 
       <main className={styles.binder} data-waiting={notice !== null} onKeyDown={handleKeyDown}>
         <header className={styles.deckHeader}>
           <h1>My deck</h1>
-          <p><b>{book.owned}</b> of {book.total} cards</p>
+          <p><b>{book.owned}</b> of {book.total} cars</p>
           <progress className={styles.progress} value={book.owned} max={Math.max(1, book.total)} aria-hidden="true" />
         </header>
         {notice && (
@@ -161,14 +161,14 @@ export function DeckScreen({ book, daily, isDailyOn, today, hasArrivals, cover, 
           </button>
         </div>
       </main>
-      {flying.map((pocket) => (
+      {flying.map((card) => (
         <ArrivingCard
-          key={pocket.car.id}
-          pocket={pocket}
+          key={card.version.id}
+          card={card}
           total={book.total}
-          index={arrivals.indexOf(pocket)}
+          index={arrivals.indexOf(card)}
           count={arrivals.length}
-          onReady={(card, element) => arrivingRef.current.set(pocket.car.id, { card, element })}
+          onReady={(freeCard, element) => arrivingRef.current.set(card.version.id, { card: freeCard, element })}
         />
       ))}
       {opened && (
