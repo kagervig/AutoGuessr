@@ -1,5 +1,8 @@
 import type { Vehicle, CropMethod } from "../generated/prisma/client";
 import { GameMode, DAILY_DISCOVERY_BONUS } from "./constants";
+import { getRevealMultiplier } from "./hardcore-reveal";
+import { getRevealType, type Reveal } from "./reveal-types";
+import { DEFAULT_TIME_LIMIT_MS, HIGHER_LOWER, MODE_CONFIG, TIME_ATTACK, needsYear } from "./mode-config";
 
 /**
  * Calculates the Levenshtein distance between two strings using dynamic programming.
@@ -84,12 +87,13 @@ export type VehicleForDistractor = Pick<Vehicle, "id" | "era" | "make" | "model"
  * Randomly shuffles an array using the Fisher-Yates algorithm.
  * 
  * @param arr - The array to shuffle.
+ * @param random - Source of random numbers, for callers that need a repeatable order.
  * @returns A new array containing the shuffled elements.
  */
-export function shuffle<T>(arr: T[]): T[] {
+export function shuffle<T>(arr: T[], random: () => number = Math.random): T[] {
   const result = [...arr];
   for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
@@ -111,13 +115,15 @@ export function shuffle<T>(arr: T[]): T[] {
  * @param pool - The set of candidate vehicles to select distractors from.
  * @param count - The number of distractors to return (default: 3).
  * @param makeConstraint - Optional list of makes to restrict the selection to.
+ * @param random - Source of random numbers, for callers that need a repeatable selection.
  * @returns An array of distractor vehicles.
  */
 export function selectDistractors(
   correct: VehicleForDistractor,
   pool: VehicleForDistractor[],
   count = 3,
-  makeConstraint?: string[]
+  makeConstraint?: string[],
+  random: () => number = Math.random
 ): VehicleForDistractor[] {
   if (makeConstraint?.length) {
     const constrained = shuffle(
@@ -126,7 +132,8 @@ export function selectDistractors(
           makeConstraint.includes(v.make) &&
           v.id !== correct.id &&
           !(v.make === correct.make && v.model === correct.model)
-      )
+      ),
+      random
     );
     const seen = new Set<string>();
     const result: VehicleForDistractor[] = [];
@@ -152,12 +159,12 @@ export function selectDistractors(
 
   const correctCategories = new Set(correct.categorySlugs ?? []);
 
-  const sameMake            = shuffle(others.filter((v) => v.make === correct.make));
+  const sameMake            = shuffle(others.filter((v) => v.make === correct.make), random);
   const sameCategoryDiffMake = shuffle(others.filter(
     (v) => v.make !== correct.make && (v.categorySlugs ?? []).some((s) => correctCategories.has(s))
-  ));
-  const sameEraDiffMake     = shuffle(others.filter((v) => v.make !== correct.make && v.era === correct.era));
-  const fallback            = shuffle(others.filter((v) => v.make !== correct.make));
+  ), random);
+  const sameEraDiffMake     = shuffle(others.filter((v) => v.make !== correct.make && v.era === correct.era), random);
+  const fallback            = shuffle(others.filter((v) => v.make !== correct.make), random);
 
   const seen = new Set<string>();
   const result: VehicleForDistractor[] = [];
@@ -247,7 +254,7 @@ export function scoreRound({
   elapsedMs,
   timeLimitMs,
   mode,
-  panelsRevealed,
+  reveal,
   isDailyDiscovery = false,
 }: {
   makeCorrect: boolean;
@@ -256,7 +263,8 @@ export function scoreRound({
   elapsedMs: number;
   timeLimitMs: number;
   mode: GameMode;
-  panelsRevealed?: number;
+  /** Hardcore only: how the image was hidden, and how far it had cleared. */
+  reveal?: Reveal & { step: number };
   isDailyDiscovery?: boolean;
 }): {
   makePoints: number;
@@ -273,9 +281,8 @@ export function scoreRound({
     ? (modelCorrect ? 400 : 0)
     : (makeCorrect && modelCorrect ? 400 : 0);
 
-  const yearBonusApplies = ([GameMode.Standard, GameMode.Hardcore, GameMode.TimeAttack] as GameMode[]).includes(mode);
   const yearBonus =
-    yearBonusApplies && yearDelta !== null
+    needsYear(mode) && yearDelta !== null
       ? Math.max(0, Math.round(200 * (1 - yearDelta / 5)))
       : null;
 
@@ -285,28 +292,14 @@ export function scoreRound({
 
   // Time bonus only applies when at least the make is correct
   const timeBonus =
-    mode !== GameMode.Practice && makeCorrect
+    MODE_CONFIG[mode].hasSpeedPoints && makeCorrect
       ? Math.max(0, Math.round(100 * (1 - countedMs / timeLimitMs)))
       : 0;
 
-  const multipliers: Record<GameMode, number> = {
-    [GameMode.Daily]: 1.7,
-    [GameMode.Easy]: 1.0,
-    [GameMode.Custom]: 1.0,
-    [GameMode.Standard]: 1.7,
-    [GameMode.TimeAttack]: 2.0,
-    [GameMode.Practice]: 0,
-    [GameMode.Hardcore]: 1.0,
-  };
-
-  let modeMultiplier: number;
-  if (mode === GameMode.Hardcore && panelsRevealed !== undefined) {
-    // Scale from 4.0 (1 panel revealed) down to 1.0 (all 9 panels revealed)
-    const clamped = Math.max(1, Math.min(9, panelsRevealed));
-    modeMultiplier = 1.0 + 3.0 * (9 - clamped) / 8;
-  } else {
-    modeMultiplier = multipliers[mode] ?? 1.0;
-  }
+  const modeMultiplier =
+    mode === GameMode.Hardcore && reveal
+      ? getRevealMultiplier(reveal.step, reveal)
+      : MODE_CONFIG[mode].multiplier;
 
   const base = makePoints + modelPoints + (yearBonus ?? 0) + timeBonus;
   const isCorrect = makeCorrect && modelCorrect;
@@ -315,6 +308,54 @@ export function scoreRound({
   const pointsEarned = modeScore + dailyDiscoveryBonus;
 
   return { makePoints, modelPoints, yearBonus, timeBonus, modeMultiplier, dailyDiscoveryBonus, pointsEarned };
+}
+
+/** A score that isn't built from make, model, year and speed. */
+function createFlatScore(pointsEarned: number): ReturnType<typeof scoreRound> {
+  return {
+    makePoints: 0,
+    modelPoints: 0,
+    yearBonus: null,
+    timeBonus: 0,
+    modeMultiplier: 1,
+    dailyDiscoveryBonus: 0,
+    pointsEarned,
+  };
+}
+
+/**
+ * Scores a Higher or Lower pick. Later picks are worth more, because a game ends at the first miss.
+ *
+ * @param streak - How many picks in a row this one would make.
+ */
+export function scoreStreakRound(isCorrect: boolean, streak: number): ReturnType<typeof scoreRound> {
+  return createFlatScore(isCorrect ? HIGHER_LOWER.pointsPerStreak * streak : 0);
+}
+
+/** Scores a Time Attack answer, so that the total is the number of cars named correctly. */
+export function scoreTimeAttackRound(isCorrect: boolean): ReturnType<typeof scoreRound> {
+  return createFlatScore(isCorrect ? TIME_ATTACK.pointsPerCorrect : 0);
+}
+
+/**
+ * Returns the score of a perfect game: every answer exact and immediate, before bonuses.
+ */
+export function maxGameScore(mode: GameMode, rounds: number): number {
+  if (mode === GameMode.HigherLower) {
+    const { pointsPerStreak, topGradeStreak } = HIGHER_LOWER;
+    return (pointsPerStreak * topGradeStreak * (topGradeStreak + 1)) / 2;
+  }
+  if (mode === GameMode.TimeAttack) return TIME_ATTACK.topGradeScore;
+  const perfectRound = scoreRound({
+    makeCorrect: true,
+    modelCorrect: true,
+    yearDelta: 0,
+    elapsedMs: 0,
+    timeLimitMs: MODE_CONFIG[mode].timeLimitMs ?? DEFAULT_TIME_LIMIT_MS,
+    mode,
+    reveal: { type: "tiles", settings: getRevealType("tiles").defaults, step: 1 },
+  });
+  return perfectRound.pointsEarned * rounds;
 }
 
 /**
@@ -335,16 +376,3 @@ export function proLevelBonus(correctGuesses: number, incorrectGuesses: number):
   if (incorrectRatio > 0.50) return 100;
   return 0;
 }
-
-/**
- * Time limits (in milliseconds) for a single round, keyed by game mode.
- */
-export const TIME_LIMITS: Record<GameMode, number> = {
-  [GameMode.Daily]: 30_000,
-  [GameMode.Easy]: 30_000,
-  [GameMode.Custom]: 30_000,
-  [GameMode.Standard]: 30_000,
-  [GameMode.Hardcore]: 30_000,
-  [GameMode.TimeAttack]: 15_000,
-  [GameMode.Practice]: 30_000,
-};

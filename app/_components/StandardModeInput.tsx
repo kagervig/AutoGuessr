@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useModelOptions } from "@/app/_hooks/useModelOptions";
 import Combobox from "./Combobox";
 
 interface Props {
@@ -13,29 +14,19 @@ export default function StandardModeInput({ makes, disabled, onSubmit }: Props) 
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");
-  const [modelData, setModelData] = useState<{ make: string; models: string[] } | null>(null);
-  // Derived: loading whenever we have a make but no data for it yet
-  const loading = !!make && modelData?.make !== make;
-  const models = modelData?.make === make ? modelData.models : [];
+  const { models, loading } = useModelOptions(make);
 
   const handleMakeChange = (newMake: string) => {
     setMake(newMake);
     setModel("");
   };
 
-  useEffect(() => {
-    if (!make) return;
-    fetch(`/api/models?make=${encodeURIComponent(make)}`)
-      .then((r) => r.json())
-      .then((data) => setModelData({ make, models: data.models ?? [] }))
-      .catch(() => setModelData({ make, models: [] }));
-  }, [make]);
-
   const canSubmit = !!make && !!model && !!year;
 
   return (
     <div className="space-y-3">
       <Combobox
+        label="Make"
         value={make}
         onChange={handleMakeChange}
         options={makes}
@@ -43,6 +34,7 @@ export default function StandardModeInput({ makes, disabled, onSubmit }: Props) 
         disabled={disabled}
       />
       <Combobox
+        label="Model"
         value={model}
         onChange={setModel}
         options={models}
@@ -51,6 +43,7 @@ export default function StandardModeInput({ makes, disabled, onSubmit }: Props) 
       />
       <input
         type="number"
+        aria-label="Year"
         value={year}
         onChange={(e) => setYear(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter" && canSubmit) onSubmit(make, model, year); }}
@@ -58,12 +51,12 @@ export default function StandardModeInput({ makes, disabled, onSubmit }: Props) 
         min={1885}
         max={new Date().getFullYear() + 1}
         disabled={disabled}
-        className="w-full bg-white/5 border-2 border-white/10 rounded-xl px-4 py-3 text-white font-bold placeholder:text-white/25 focus:outline-none focus:border-primary transition-colors disabled:opacity-40"
+        className="w-full bg-white/5 border-2 border-white/10 rounded-xl px-4 py-3 text-white font-bold placeholder:text-white/50 focus:outline-none focus:border-primary transition-colors disabled:opacity-40"
       />
       <button
         disabled={disabled || !canSubmit}
         onClick={() => onSubmit(make, model, year)}
-        className="w-full py-3 rounded-xl bg-primary text-white font-black tracking-widest uppercase disabled:opacity-30 disabled:cursor-not-allowed hover:brightness-110 transition-all"
+        className="w-full py-3 rounded-xl bg-primary-strong text-white font-black tracking-widest uppercase disabled:opacity-30 disabled:cursor-not-allowed hover:brightness-110 transition-all"
       >
         Submit
       </button>

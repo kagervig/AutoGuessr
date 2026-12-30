@@ -4,9 +4,9 @@ import { render, screen, act, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import GameScreen from "./GameScreen";
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-}));
+// One stable router, as in Next.js: a different object per render would reload the game.
+const { mockRouter } = vi.hoisted(() => ({ mockRouter: { push: vi.fn(), replace: vi.fn() } }));
+vi.mock("next/navigation", () => ({ useRouter: () => mockRouter }));
 
 // Render motion elements as plain HTML tags so animations don't interfere.
 const MOTION_PROP_KEYS = new Set(["initial", "animate", "exit", "transition", "whileTap", "variants", "layout"]);
@@ -349,5 +349,54 @@ describe("GameScreen timer race condition", () => {
     });
 
     expect(guessCallCount).toBe(2);
+  });
+});
+
+describe("GameScreen replay and leaving", () => {
+  let gameRequests: number;
+
+  beforeEach(() => {
+    gameRequests = 0;
+    vi.stubGlobal("Image", class { onload: (() => void) | null = null; set src(val: string) { if (val) Promise.resolve().then(() => this.onload?.()); } });
+    vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
+    global.fetch = vi.fn((url: string) => {
+      if (url.startsWith("/api/game")) gameRequests++;
+      const body = url.startsWith("/api/game") ? GAME_DATA
+        : url === "/api/guess" ? { makeMatch: true, modelMatch: true, pointsEarned: 0, vehicle: { make: "Toyota", model: "Supra", year: 1994 } }
+        : {};
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) } as Response);
+    }) as never;
+  });
+
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  async function finishPractice() {
+    render(<GameScreen mode="practice" username="" filter="" />);
+    fireEvent.click(await screen.findByText("Toyota Supra"));
+    fireEvent.click(await screen.findByRole("button", { name: "Next" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Play Again" }));
+  }
+
+  it("returns to the first round when Garage is played again", async () => {
+    await finishPractice();
+    expect(await screen.findByRole("button", { name: /Toyota Supra/ })).toBeEnabled();
+  });
+
+  it("loads another game when Garage is played again", async () => {
+    await finishPractice();
+    await screen.findByText("Toyota Supra");
+    expect(gameRequests).toBe(2);
+  });
+
+  it("keeps the round when leaving is cancelled", async () => {
+    render(<GameScreen mode="easy" username="" filter="" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Home" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keep Playing" }));
+    expect(screen.getByText("Toyota Supra")).toBeInTheDocument();
+  });
+
+  it("shows the time left in the round", async () => {
+    render(<GameScreen mode="easy" username="" filter="" />);
+    expect(await screen.findByRole("timer")).toHaveTextContent("10s");
   });
 });

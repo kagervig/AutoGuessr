@@ -21,6 +21,8 @@ export const GameMode = {
   TimeAttack: "time_attack",
   Custom: "custom",
   Practice: "practice",
+  HigherLower: "higher_lower",
+  Decade: "decade",
 } as const;
 export type GameMode = (typeof GameMode)[keyof typeof GameMode];
 export const MODES = [
@@ -42,17 +44,27 @@ export const MODES = [
   {
     id: GameMode.Hardcore,
     label: "Hardcore",
-    description: "Standard rules, but images are heavily obscured.",
+    description: "Standard rules, but the image starts hidden and slowly clears.",
   },
   {
     id: GameMode.TimeAttack,
     label: "Time Attack",
-    description: "Beat the clock as the image slowly reveals itself.",
+    description: "Name as many cars as you can in 30 seconds. Multiple choice.",
+  },
+  {
+    id: GameMode.Decade,
+    label: "Decade",
+    description: "Standard rules, using only cars from the decade you pick.",
+  },
+  {
+    id: GameMode.HigherLower,
+    label: "Higher or Lower",
+    description: "Two cars. Pick the older one, and keep your streak alive.",
   },
   {
     id: GameMode.Custom,
     label: "Custom",
-    description: "Choose a category, region, or country — then identify cars from that collection.",
+    description: "Choose a category, region, or country — then type the make and model.",
   },
   {
     id: GameMode.Practice,

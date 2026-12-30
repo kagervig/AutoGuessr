@@ -45,6 +45,8 @@ enum GameMode {
   time_attack
   practice
   daily
+  higher_lower
+  decade
 }
 
 enum DimensionType {
@@ -140,6 +142,7 @@ model Image {
   vehicle              Vehicle     @relation(fields: [vehicleId], references: [id])
   stats                ImageStats?
   rounds               Round[]
+  comparisonRounds     Round[]     @relation("ComparisonImage")
   featuredDays         FeaturedVehicleOfDay[]
   reports              ImageReport[]
 
@@ -242,13 +245,18 @@ model Round {
   id             String      @id @default(cuid())
   gameId         String
   imageId        String
+  // The newer car in Higher or Lower. imageId is the older one, which is the right answer.
+  comparisonImageId String?
   sequenceNumber Int
   easyChoices    String[]
   proBonus       Int         @default(0)
   timeLimitMs    Int?
+  // Hardcore only: how the photo is hidden, as { type, settings }.
+  reveal         Json?
   presentedAt    DateTime    @default(now())
   session        GameSession @relation(fields: [gameId], references: [id])
   image          Image       @relation(fields: [imageId], references: [id])
+  comparisonImage Image?     @relation("ComparisonImage", fields: [comparisonImageId], references: [id])
   guess          Guess?
 
   @@index([gameId])
@@ -274,6 +282,13 @@ model Guess {
   pointsEarned         Int
   round                Round    @relation(fields: [roundId], references: [id])
   guessedVehicle       Vehicle? @relation(fields: [guessedVehicleId], references: [id])
+}
+
+// Settings an admin has changed for one way of hiding photos in Hardcore.
+model RevealSettings {
+  type      String   @id
+  settings  Json
+  updatedAt DateTime @updatedAt
 }
 
 model FeatureFlag {
@@ -416,6 +431,8 @@ model DailyChallengeSession {
   completedAt      DateTime?
   roundScores      Int[]
   totalScore       Int?
+  // breaks ties between equal scores
+  timeRemainingMs  Int            @default(0)
   challenge        DailyChallenge @relation(fields: [challengeId], references: [id])
   player           Player?        @relation(fields: [playerId], references: [id])
 

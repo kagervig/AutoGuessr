@@ -21,6 +21,7 @@ export function ModeCard({ title, description, icon, selected, featured, onClick
       whileHover={{ scale: 0.98 }}
       whileTap={{ scale: 0.95 }}
       onClick={onClick}
+      aria-pressed={selected}
       className={cn(
         "relative text-left group overflow-hidden rounded-xl transition-all duration-300",
         "border-2",
@@ -41,7 +42,7 @@ export function ModeCard({ title, description, icon, selected, featured, onClick
         <div className="flex items-start justify-between mb-4">
           <div className={cn(
             "p-3 rounded-lg transition-colors duration-300",
-            selected ? "bg-primary text-white" : "bg-white/5 text-muted-foreground group-hover:text-white group-hover:bg-white/10"
+            selected ? "bg-primary-strong text-white" : "bg-white/5 text-muted-foreground group-hover:text-white group-hover:bg-white/10"
           )}>
             {icon}
           </div>

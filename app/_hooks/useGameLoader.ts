@@ -2,12 +2,20 @@
 // Fetches game data and feature flags for a game session.
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { GameMode } from "@/app/lib/constants";
+import type { PairCar } from "@/app/_components/GameScreen/PairPicker";
+import type { Reveal } from "@/app/lib/reveal-types";
+import { cancelImageLoad, preloadRoundImage } from "@/app/lib/round-image";
 
 interface RoundData {
   roundId: string;
   sequenceNumber: number;
   imageId: string;
   imageUrl: string;
+  /** Higher or Lower only: the two cars to compare, in display order. */
+  pair?: PairCar[];
+  /** Hardcore only: how the photo is hidden. */
+  reveal?: Reveal;
 }
 
 interface Choice {
@@ -52,6 +60,8 @@ export function useGameLoader({ mode, username, filter, cfToken, playerId }: Par
   useEffect(() => {
     const controller = new AbortController();
     let cancelled = false;
+    // A bot-check token works only once, so a second request needs a fresh one from the player.
+    const canAutoRetry = attempt === 0 && !cfToken;
     const params = new URLSearchParams({ mode });
     if (username) params.set("username", username);
     if (filter) params.set("filter", filter);
@@ -70,8 +80,8 @@ export function useGameLoader({ mode, username, filter, cfToken, playerId }: Par
             typeof game.error === "string" &&
             game.error.toLowerCase().includes("not enough")
           ) {
-            router.replace(`/?filterError=${encodeURIComponent(game.error)}`);
-          } else if (attempt === 0) {
+            router.replace(`/?${new URLSearchParams({ filterError: game.error, mode, filter })}`);
+          } else if (canAutoRetry) {
             setRetrying(true);
             setAttempt(1);
           } else {
@@ -80,6 +90,7 @@ export function useGameLoader({ mode, username, filter, cfToken, playerId }: Par
             setLoading(false);
           }
         } else {
+          const crossOrigin = mode === GameMode.Hardcore ? "anonymous" : undefined;
           const firstUrl = game.rounds[0]?.imageUrl;
 
           const reveal = () => {
@@ -89,12 +100,13 @@ export function useGameLoader({ mode, username, filter, cfToken, playerId }: Par
             setMediumYearGuessing(flags?.medium_year_guessing === true);
             setLoading(false);
 
+            // These modes load their own images a few at a time, because most rounds are never reached
+            if (mode === GameMode.HigherLower || mode === GameMode.TimeAttack) return;
+
             // Kick off background preloads for rounds 2–N so images are cached by the time the player advances.
             for (const round of game.rounds.slice(1)) {
               if (cancelled) break;
-              const img = new Image();
-              preloadRefs.current.push(img);
-              img.src = round.imageUrl;
+              preloadRefs.current.push(preloadRoundImage(round.imageUrl, undefined, crossOrigin));
             }
           };
 
@@ -103,17 +115,13 @@ export function useGameLoader({ mode, username, filter, cfToken, playerId }: Par
             return;
           }
 
-          const firstImg = new Image();
-          preloadRefs.current.push(firstImg);
-          firstImg.onload = reveal;
-          firstImg.onerror = reveal;
-          firstImg.src = firstUrl;
+          preloadRefs.current.push(preloadRoundImage(firstUrl, reveal, crossOrigin));
         }
       })
       .catch((err) => {
         if (err.name !== "AbortError") {
           console.error("[GameScreen] Failed to load game:", err);
-          if (attempt === 0) {
+          if (canAutoRetry) {
             setRetrying(true);
             setAttempt(1);
           } else {
@@ -127,7 +135,7 @@ export function useGameLoader({ mode, username, filter, cfToken, playerId }: Par
     return () => {
       cancelled = true;
       controller.abort();
-      preloadRefs.current.forEach((img) => { img.src = ""; });
+      preloadRefs.current.forEach(cancelImageLoad);
       preloadRefs.current = [];
     };
     // NOTE: cfToken intentionally omitted — adding it would re-fetch and restart the game

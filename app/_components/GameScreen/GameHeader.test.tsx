@@ -10,6 +10,7 @@ const baseProps = {
   username: "kristina",
   currentIndex: 0,
   totalRounds: 5,
+  score: 1250,
   onBack: vi.fn(),
 };
 
@@ -19,15 +20,15 @@ beforeEach(() => {
 
 describe("GameHeader", () => {
   describe("back button", () => {
-    it("renders a Garage back button", () => {
+    it("renders a Home back button", () => {
       render(<GameHeader {...baseProps} />);
-      expect(screen.getByRole("button", { name: /garage/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /home/i })).toBeInTheDocument();
     });
 
-    it("calls onBack when the Garage button is clicked", async () => {
+    it("calls onBack when the Home button is clicked", async () => {
       const onBack = vi.fn();
       render(<GameHeader {...baseProps} onBack={onBack} />);
-      await userEvent.click(screen.getByRole("button", { name: /garage/i }));
+      await userEvent.click(screen.getByRole("button", { name: /home/i }));
       expect(onBack).toHaveBeenCalledOnce();
     });
   });
@@ -61,5 +62,15 @@ describe("GameHeader", () => {
       render(<GameHeader {...baseProps} currentIndex={0} totalRounds={10} />);
       expect(screen.getByText("1/10")).toBeInTheDocument();
     });
+  });
+
+  it("shows the running score", () => {
+    render(<GameHeader {...baseProps} />);
+    expect(screen.getByText(`${(1250).toLocaleString()} pts`)).toBeInTheDocument();
+  });
+
+  it("shows other progress instead of the round count when given", () => {
+    render(<GameHeader {...baseProps} totalRounds={50} progress={{ label: "Streak", value: 4 }} />);
+    expect(screen.getByText("Streak 4")).toBeInTheDocument();
   });
 });

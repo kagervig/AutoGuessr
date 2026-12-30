@@ -2,6 +2,7 @@
 // Tests for useRoundTimer.
 import { renderHook, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { getRevealType, type RevealTypeId } from "@/app/lib/reveal-types";
 import { useRoundTimer } from "./useRoundTimer";
 import type { GameData } from "./useGameLoader";
 
@@ -31,21 +32,6 @@ describe("useRoundTimer", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-  });
-
-  it("returns all-visible panels initially", () => {
-    const onTimeout = { current: vi.fn() };
-    const { result } = renderHook(() =>
-      useRoundTimer({
-        mode: "easy",
-        gameData: null,
-        currentIndex: 0,
-        introVisible: false,
-        onTimeout,
-      }),
-    );
-    expect(result.current.visiblePanels).toHaveLength(9);
-    expect(result.current.visiblePanels.every(Boolean)).toBe(true);
   });
 
   it("resets hasSubmittedRef to false when currentIndex changes", () => {
@@ -106,20 +92,33 @@ describe("useRoundTimer", () => {
     expect(onTimeout.current).not.toHaveBeenCalled();
   });
 
-  it("hides the first hardcore panel immediately when the round starts", () => {
-    const onTimeout = { current: vi.fn() };
-    const { result } = renderHook(() =>
-      useRoundTimer({
-        mode: "hardcore",
-        gameData: GAME_DATA,
-        currentIndex: 0,
-        introVisible: false,
-        onTimeout,
-      }),
-    );
+  describe("Hardcore reveal", () => {
+    function renderHardcore(type: RevealTypeId = "pixels") {
+      const reveal = { type, settings: getRevealType(type).defaults };
+      const rounds = GAME_DATA.rounds.map((round) => ({ ...round, reveal }));
+      const props = { mode: "hardcore", gameData: { ...GAME_DATA, rounds, timeLimitMs: 45_000 }, introVisible: false, onTimeout: { current: vi.fn() } };
+      return renderHook(({ currentIndex }) => useRoundTimer({ ...props, currentIndex }), { initialProps: { currentIndex: 0 } });
+    }
 
-    const hiddenCount = result.current.visiblePanels.filter((v) => !v).length;
-    expect(hiddenCount).toBe(1);
+    it.each([
+      ["tiles", 0, 1],
+      ["tiles", 4_000, 2],
+      ["tiles", 44_000, 12],
+      ["pixels", 2_000, 2],
+      ["pixels", 30_000, 11],
+      ["scrambled", 20_000, 11],
+    ] as const)("%s after %i ms is at step %i", (type, elapsedMs, step) => {
+      const { result } = renderHardcore(type);
+      act(() => { vi.advanceTimersByTime(elapsedMs); });
+      expect(result.current.revealStep).toBe(step);
+    });
+
+    it("starts over for the next car", () => {
+      const { result, rerender } = renderHardcore();
+      act(() => { vi.advanceTimersByTime(12_000); });
+      rerender({ currentIndex: 1 });
+      expect(result.current.revealStep).toBe(1);
+    });
   });
 
   it("populates currentRoundIdRef and currentRoundImageUrlRef for the active round", () => {
@@ -138,5 +137,13 @@ describe("useRoundTimer", () => {
     expect(result.current.currentRoundImageUrlRef.current).toBe(
       "https://example.com/car2.jpg",
     );
+  });
+
+  it("never times out in Garage", () => {
+    const onTimeout = { current: vi.fn() };
+    const gameData = { ...GAME_DATA, timeLimitMs: undefined };
+    renderHook(() => useRoundTimer({ mode: "practice", gameData, currentIndex: 0, introVisible: false, onTimeout }));
+    act(() => { vi.advanceTimersByTime(60 * 60 * 1000); });
+    expect(onTimeout.current).not.toHaveBeenCalled();
   });
 });

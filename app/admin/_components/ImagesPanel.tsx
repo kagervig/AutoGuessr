@@ -187,7 +187,7 @@ export default function ImagesPanel() {
     fetch("/api/admin/autocomplete?field=country")
       .then(safeJson)
       .then((d) => d && setCountryOptions(d));
-    fetch("/api/admin/copyright-holders")
+    fetch("/api/admin/autocomplete?field=copyright_holder")
       .then(safeJson)
       .then((d) => d && setCopyrightHolderOptions(d));
     fetch("/api/admin/regions")

@@ -1,3 +1,5 @@
+import type { FilterConfig } from "@/app/lib/filter-config";
+
 export interface GuessData {
   isCorrect: boolean;
   makePoints: number;
@@ -26,6 +28,8 @@ export interface RoundData {
       countryOfOrigin: string;
     };
   };
+  /** Higher or Lower only: the newer car of the pair. */
+  comparisonImage?: { vehicle: { make: string; model: string; year: number } } | null;
   guess: GuessData | null;
 }
 
@@ -34,5 +38,6 @@ export interface SessionData {
   mode: string;
   finalScore: number | null;
   rounds: RoundData[];
-  personalBest: number | null;
+  maxScore: number;
+  filterConfig?: FilterConfig | null;
 }

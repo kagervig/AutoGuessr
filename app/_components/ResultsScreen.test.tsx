@@ -52,7 +52,7 @@ const mockSession: SessionData = {
   id: "game-1",
   mode: "easy",
   finalScore: 5000,
-  personalBest: null,
+  maxScore: 10000,
   rounds: [],
 };
 
@@ -61,7 +61,6 @@ const baseProps = {
   hasToken: true,
   mode: "easy",
   username: "",
-  maxScore: 10000,
 };
 
 beforeEach(() => {
@@ -96,10 +95,10 @@ describe("ResultsScreen", () => {
         expect(screen.getByText("Session not found")).toBeInTheDocument();
       });
 
-      expect(screen.getByText("Back to Garage")).toBeInTheDocument();
+      expect(screen.getByText("Back to Home")).toBeInTheDocument();
     });
 
-    it("navigates to home when back button is clicked", async () => {
+    it("links to home from the error", async () => {
       global.fetch = vi.fn().mockResolvedValue({
         json: () => Promise.resolve({ error: "Session not found" }),
       } as Response);
@@ -107,11 +106,10 @@ describe("ResultsScreen", () => {
       render(<ResultsScreen {...baseProps} />);
 
       await waitFor(() => {
-        expect(screen.getByText("Back to Garage")).toBeInTheDocument();
+        expect(screen.getByText("Back to Home")).toBeInTheDocument();
       });
 
-      fireEvent.click(screen.getByText("Back to Garage"));
-      expect(mockRouterPush).toHaveBeenCalledWith("/");
+      expect(screen.getByRole("link", { name: "Back to Home" })).toHaveAttribute("href", "/");
     });
 
     it("shows fallback error when fetch throws", async () => {
@@ -151,11 +149,11 @@ describe("ResultsScreen", () => {
       });
     });
 
-    it("shows the 'Garage' button", async () => {
+    it("shows the 'Home' button", async () => {
       render(<ResultsScreen {...baseProps} />);
 
       await waitFor(() => {
-        expect(screen.getByText("Garage")).toBeInTheDocument();
+        expect(screen.getByText("Home")).toBeInTheDocument();
       });
     });
 
@@ -222,14 +220,14 @@ describe("ResultsScreen", () => {
       expect(mockRouterPush).toHaveBeenCalledWith("/game?mode=easy");
     });
 
-    it("navigates to home when 'Garage' is clicked", async () => {
+    it("navigates to home when 'Home' is clicked", async () => {
       render(<ResultsScreen {...baseProps} />);
 
       await waitFor(() => {
-        expect(screen.getByText("Garage")).toBeInTheDocument();
+        expect(screen.getByText("Home")).toBeInTheDocument();
       });
 
-      fireEvent.click(screen.getByText("Garage"));
+      fireEvent.click(screen.getByText("Home"));
       expect(mockRouterPush).toHaveBeenCalledWith("/");
     });
   });
@@ -277,11 +275,11 @@ describe("ResultsScreen", () => {
       });
     });
 
-    it("does NOT show the 'Garage' button", async () => {
+    it("does NOT show the 'Home' button", async () => {
       render(<ResultsScreen {...shareUrlProps} />);
 
       await waitFor(() => {
-        expect(screen.queryByText("Garage")).not.toBeInTheDocument();
+        expect(screen.queryByText("Home")).not.toBeInTheDocument();
       });
     });
 
@@ -314,6 +312,38 @@ describe("ResultsScreen", () => {
       fireEvent.click(screen.getByText("Different Game Mode"));
       expect(mockRouterPush).toHaveBeenCalledWith("/");
     });
+  });
+
+  it("replays with the filters the game was played with", async () => {
+    const filterConfig = { categorySlugs: [], regionSlugs: [], countries: ["JP"], makes: [] };
+    global.fetch = vi.fn().mockResolvedValue({ json: () => Promise.resolve({ ...mockSession, mode: "custom", filterConfig }) } as Response);
+    render(<ResultsScreen {...baseProps} mode="custom" />);
+    fireEvent.click(await screen.findByText("Play Again"));
+    const params = new URL(mockRouterPush.mock.calls[0][0], "http://localhost").searchParams;
+    expect(JSON.parse(params.get("filter")!)).toEqual(filterConfig);
+  });
+
+  it("grades against the maximum saved with the game", async () => {
+    render(<ResultsScreen {...baseProps} />);
+    expect(await screen.findByText("Scored 50% Overall")).toBeInTheDocument();
+  });
+
+  it("does nothing when the share sheet is cancelled", async () => {
+    const share = vi.fn().mockRejectedValue(new DOMException("Share canceled", "AbortError"));
+    vi.stubGlobal("navigator", { ...navigator, share });
+    render(<ResultsScreen {...baseProps} />);
+    fireEvent.click(await screen.findByText("Share Results"));
+    await waitFor(() => expect(share).toHaveBeenCalled());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
+  it("explains when sharing fails", async () => {
+    vi.stubGlobal("navigator", { ...navigator, share: vi.fn().mockRejectedValue(new DOMException("No", "NotAllowedError")) });
+    render(<ResultsScreen {...baseProps} />);
+    fireEvent.click(await screen.findByText("Share Results"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't share");
+    vi.unstubAllGlobals();
   });
 
   describe("with username", () => {

@@ -216,7 +216,7 @@ export default function RegionsPanel() {
                       {region.vehicleCount === 0 && (
                         <button
                           onClick={() => deleteRegion(region.id)}
-                          className="opacity-0 group-hover:opacity-100 text-xs text-red-400 hover:text-red-600 transition-opacity"
+                          className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 text-xs text-red-400 hover:text-red-600 transition-opacity"
                         >
                           delete
                         </button>

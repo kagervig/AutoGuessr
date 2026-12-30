@@ -1,34 +1,30 @@
 "use client";
-// Animated car image card with hardcore panel grid overlay and round label.
+// Animated car image card with the Hardcore reveal and round label.
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import Image, { ImageLoaderProps } from "next/image";
-
-const cloudinaryLoader = ({ src, width }: ImageLoaderProps) => {
-  // If it's a Cloudinary URL, replace the width parameter with the one requested by Next.js
-  // Cap it at 850px to ensure we never serve overly large images even on high-DPI screens
-  if (src.includes("res.cloudinary.com")) {
-    const effectiveWidth = Math.min(width, 850);
-    return src.replace(/w_\d+/, `w_${effectiveWidth}`);
-  }
-  return src;
-};
+import Image from "next/image";
+import type { Reveal } from "@/app/lib/reveal-types";
+import { ROUND_IMAGE_SIZES, roundImageLoader } from "@/app/lib/round-image";
+import { RevealCanvas } from "./RevealCanvas";
 
 interface Props {
   imageUrl: string;
   currentIndex: number;
-  isHardcore: boolean;
   roundState: "answering" | "revealed";
-  visiblePanels: boolean[];
+  /** Set in Hardcore, where the image starts covered. */
+  reveal?: Reveal;
+  revealStep?: number;
 }
 
-export function RoundImage({ imageUrl, currentIndex, isHardcore, roundState, visiblePanels }: Props) {
+export function RoundImage({ imageUrl, currentIndex, roundState, reveal, revealStep = 1 }: Props) {
   const [prevImageUrl, setPrevImageUrl] = useState(imageUrl);
   const [hasError, setHasError] = useState(false);
+  const [loadedImage, setLoadedImage] = useState<HTMLImageElement | null>(null);
 
   if (imageUrl !== prevImageUrl) {
     setPrevImageUrl(imageUrl);
     setHasError(false);
+    setLoadedImage(null);
   }
 
   return (
@@ -41,14 +37,16 @@ export function RoundImage({ imageUrl, currentIndex, isHardcore, roundState, vis
         className="relative rounded-2xl overflow-hidden aspect-video bg-card border border-white/10 shadow-xl"
       >
         <Image
-          loader={cloudinaryLoader}
+          loader={roundImageLoader}
           src={imageUrl}
           alt="Identify this car"
           fill
           priority
-          sizes="(max-width: 850px) 100vw, 850px"
+          sizes={ROUND_IMAGE_SIZES}
           className="absolute inset-0 w-full h-full object-cover"
           draggable={false}
+          crossOrigin={reveal && "anonymous"}
+          onLoad={(e) => setLoadedImage(e.currentTarget)}
           onError={() => setHasError(true)}
         />
 
@@ -57,22 +55,15 @@ export function RoundImage({ imageUrl, currentIndex, isHardcore, roundState, vis
           {hasError && <span className="text-sm text-muted-foreground">Image unavailable</span>}
         </div>
 
-        {/* Hardcore grid overlay — panels are removed every 5 seconds */}
-        {isHardcore && roundState === "answering" && (
-          <div className="absolute -inset-px grid grid-cols-3 grid-rows-3 pointer-events-none">
-            {visiblePanels.map((visible, i) => (
-              <div
-                key={i}
-                className="bg-black transition-opacity duration-500"
-                style={{ opacity: visible ? 1 : 0 }}
-              />
-            ))}
-          </div>
+        {reveal && roundState === "answering" && !hasError && (
+          loadedImage
+            ? <RevealCanvas image={loadedImage} reveal={reveal} step={revealStep} />
+            : <div data-testid="reveal-pending" className="absolute inset-0 bg-black" />
         )}
 
         {/* Round label */}
         <div className="absolute top-4 left-4 glass-panel px-3 py-1 rounded-full text-xs font-bold tracking-widest text-white/70 uppercase">
-          {isHardcore ? "Hardcore" : `Round ${currentIndex + 1}`}
+          {reveal ? "Hardcore" : `Round ${currentIndex + 1}`}
         </div>
       </motion.div>
     </AnimatePresence>

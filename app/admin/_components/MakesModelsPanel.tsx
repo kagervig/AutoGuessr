@@ -248,13 +248,13 @@ export default function MakesModelsPanel() {
                     <span className="text-xs text-gray-400">{row.count}</span>
                     <button
                       onClick={(e) => { e.stopPropagation(); setEditingMake(row.make); }}
-                      className="opacity-0 group-hover:opacity-100 text-xs text-gray-400 hover:text-gray-600 px-1 transition-opacity"
+                      className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 text-xs text-gray-400 hover:text-gray-600 px-1 transition-opacity"
                     >
                       edit
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); setConfirmDeleteMake(row.make); }}
-                      className="opacity-0 group-hover:opacity-100 text-xs text-red-400 hover:text-red-600 transition-opacity"
+                      className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 text-xs text-red-400 hover:text-red-600 transition-opacity"
                     >
                       del
                     </button>
@@ -335,13 +335,13 @@ export default function MakesModelsPanel() {
                         <span className="text-xs text-gray-400">{row.count} vehicle{row.count !== 1 ? "s" : ""}</span>
                         <button
                           onClick={() => setEditingModel(row.model)}
-                          className="opacity-0 group-hover:opacity-100 text-xs text-gray-400 hover:text-gray-600 px-1 transition-opacity"
+                          className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 text-xs text-gray-400 hover:text-gray-600 px-1 transition-opacity"
                         >
                           edit
                         </button>
                         <button
                           onClick={() => setConfirmDeleteModel(row.model)}
-                          className="opacity-0 group-hover:opacity-100 text-xs text-red-400 hover:text-red-600 transition-opacity"
+                          className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 text-xs text-red-400 hover:text-red-600 transition-opacity"
                         >
                           del
                         </button>

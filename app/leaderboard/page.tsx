@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LeaderboardScreen from "@/app/_components/LeaderboardScreen";
+import { getEnabledModes } from "@/app/lib/feature-flags-server";
 
 export const metadata: Metadata = { title: "Autoguessr — Leaderboard" };
 
@@ -14,5 +15,5 @@ export default async function LeaderboardPage({
 }) {
   const { mode } = await searchParams;
 
-  return <LeaderboardScreen initialMode={mode} />;
+  return <LeaderboardScreen initialMode={mode} enabledModes={await getEnabledModes()} />;
 }

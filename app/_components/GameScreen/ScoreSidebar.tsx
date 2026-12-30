@@ -5,10 +5,13 @@ import { Tachometer } from "@/app/components/ui/Tachometer";
 
 const MODE_DESCRIPTIONS: Record<string, string> = {
   easy: "Pick the right car from 4 choices.",
-  custom: "Pick the right car from 4 choices. Filtered to your chosen collection.",
+  custom: "Type make and model. Filtered to your chosen collection.",
   standard: "Type make, model, and year.",
-  hardcore: "Same as Standard. Panels are removed every 5 seconds to reveal the car.",
-  time_attack: "Race the clock — faster answers earn bonus points.",
+  hardcore: "Same as Standard, but each image starts hidden, then clears.",
+  time_attack: "One point per correct answer. Wrong answers cost nothing but time.",
+  daily: "Pick the right car from 4 choices. One attempt per day.",
+  higher_lower: "Pick the older car. One miss ends the game.",
+  decade: "Type make, model, and year. Every car is from your decade.",
   practice: "No leaderboard pressure. Drill your knowledge.",
 };
 
@@ -19,9 +22,11 @@ interface Props {
   maxTotalScore: number;
   currentIndex: number;
   totalRounds: number;
+  /** Shown in place of the round count and maximum, in games without a set length. */
+  progress?: { label: string; value: number };
 }
 
-export function ScoreSidebar({ mode, modeLabel, score, maxTotalScore, currentIndex, totalRounds }: Props) {
+export function ScoreSidebar({ mode, modeLabel, score, maxTotalScore, currentIndex, totalRounds, progress }: Props) {
   return (
     <div className="flex flex-col items-center gap-5 lg:sticky lg:top-20">
       {/* Tachometer */}
@@ -32,19 +37,21 @@ export function ScoreSidebar({ mode, modeLabel, score, maxTotalScore, currentInd
         <Tachometer score={score} maxScore={maxTotalScore} size={300} />
         <div className="mt-4 w-full space-y-2">
           <div className="flex justify-between text-xs font-mono text-muted-foreground">
-            <span>ROUND</span>
+            <span className="uppercase">{progress?.label ?? "Round"}</span>
             <span className="text-white font-bold">
-              {currentIndex + 1} / {totalRounds}
+              {progress?.value ?? `${currentIndex + 1} / ${totalRounds}`}
             </span>
           </div>
           <div className="flex justify-between text-xs font-mono text-muted-foreground">
             <span>TOTAL SCORE</span>
             <span className="text-white font-bold">{score.toLocaleString()}</span>
           </div>
-          <div className="flex justify-between text-xs font-mono text-muted-foreground">
-            <span>MAX POSSIBLE</span>
-            <span className="text-white/40">{maxTotalScore.toLocaleString()}</span>
-          </div>
+          {!progress && (
+            <div className="flex justify-between text-xs font-mono text-muted-foreground">
+              <span>MAX POSSIBLE</span>
+              <span className="text-white/60">{maxTotalScore.toLocaleString()}</span>
+            </div>
+          )}
         </div>
       </div>
 

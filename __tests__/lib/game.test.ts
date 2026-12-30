@@ -16,6 +16,8 @@ import {
 // levenshtein
 // ---------------------------------------------------------------------------
 
+const PIXELS = { type: "pixels", settings: { stepSeconds: 2, stepCount: 10 } } as const;
+
 describe("levenshtein", () => {
   it("should return 0 for identical strings", () => {
     expect(levenshtein("supra", "supra")).toBe(0);
@@ -300,13 +302,8 @@ describe("scoreRound", () => {
       expect(yearBonus).toBeNull();
     });
 
-    it("should apply year bonus in time_attack mode", () => {
-      const { yearBonus } = scoreRound({ ...BASE_ARGS, mode: GameMode.TimeAttack, yearDelta: 0 });
-      expect(yearBonus).toBe(200);
-    });
-
     it("should apply year bonus in hardcore mode", () => {
-      const { yearBonus } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, yearDelta: 0, panelsRevealed: 5 });
+      const { yearBonus } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, yearDelta: 0, reveal: { ...PIXELS, step: 5 } });
       expect(yearBonus).toBe(200);
     });
   });
@@ -344,29 +341,24 @@ describe("scoreRound", () => {
       expect(modeMultiplier).toBe(1.7);
     });
 
-    it("should use 2.0 for time_attack mode", () => {
-      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.TimeAttack });
-      expect(modeMultiplier).toBe(2.0);
-    });
-
     it("should use 0 for practice mode", () => {
       const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Practice });
       expect(modeMultiplier).toBe(0);
     });
 
-    it("should use 4.0 for hardcore with 1 panel revealed", () => {
-      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, panelsRevealed: 1 });
+    it("should use 4.0 for hardcore at the first reveal step", () => {
+      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, reveal: { ...PIXELS, step: 1 } });
       expect(modeMultiplier).toBe(4.0);
     });
 
-    it("should use 1.0 for hardcore with 9 panels revealed", () => {
-      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, panelsRevealed: 9 });
+    it("should use 1.0 for hardcore once the image is clear", () => {
+      const { modeMultiplier } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, reveal: { ...PIXELS, step: 11 } });
       expect(modeMultiplier).toBe(1.0);
     });
 
-    it("should clamp hardcore multiplier for out-of-range panel counts", () => {
-      const { modeMultiplier: low } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, panelsRevealed: 0 });
-      const { modeMultiplier: high } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, panelsRevealed: 99 });
+    it("should clamp hardcore multiplier for out-of-range reveal steps", () => {
+      const { modeMultiplier: low } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, reveal: { ...PIXELS, step: 0 } });
+      const { modeMultiplier: high } = scoreRound({ ...BASE_ARGS, mode: GameMode.Hardcore, reveal: { ...PIXELS, step: 119 } });
       expect(low).toBe(4.0);
       expect(high).toBe(1.0);
     });

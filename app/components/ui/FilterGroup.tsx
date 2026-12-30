@@ -33,6 +33,7 @@ export function FilterGroup({ title, options, selectedValues, onChange }: Filter
     <div className="border border-white/10 rounded-xl bg-card/50 overflow-hidden backdrop-blur-sm">
       <button
         onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
         className="w-full px-6 py-4 flex items-center justify-between hover:bg-white/5 transition-colors"
       >
         <div className="flex items-center gap-3">
@@ -40,7 +41,7 @@ export function FilterGroup({ title, options, selectedValues, onChange }: Filter
             {title}
           </h4>
           {hasSelection && (
-            <span className="bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full">
+            <span className="bg-primary-strong text-white text-xs font-bold px-2 py-0.5 rounded-full">
               {selectedValues.length}
             </span>
           )}
@@ -68,10 +69,11 @@ export function FilterGroup({ title, options, selectedValues, onChange }: Filter
                   <button
                     key={option.value}
                     onClick={() => toggleOption(option.value)}
+                    aria-pressed={isSelected}
                     className={cn(
                       "px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border",
                       isSelected
-                        ? "bg-primary border-primary text-white shadow-[0_0_15px_rgba(220,38,38,0.3)]"
+                        ? "bg-primary-strong border-primary text-white shadow-[0_0_15px_rgba(220,38,38,0.3)]"
                         : "bg-white/5 border-white/10 text-muted-foreground hover:bg-white/10 hover:text-white hover:border-white/20"
                     )}
                   >

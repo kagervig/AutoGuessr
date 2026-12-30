@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowLeft, Trophy } from "lucide-react";
-import { MODES, GameMode } from "@/app/lib/constants";
+import { MODES, type ModeId } from "@/app/lib/constants";
+import { LEADERBOARD_MODES } from "@/app/lib/modes";
 import { cn } from "@/app/lib/utils";
 
 const PERIODS = [
@@ -14,8 +15,7 @@ const PERIODS = [
 ] as const;
 type PeriodId = (typeof PERIODS)[number]["id"];
 
-// Leaderboard excludes practice mode
-const LEADERBOARD_MODES = MODES.filter((m) => m.id !== GameMode.Practice);
+const MODE_OPTIONS = MODES.filter((m) => LEADERBOARD_MODES.includes(m.id));
 
 const RANK_COLORS: Record<number, string> = {
   1: "text-yellow-400",
@@ -33,12 +33,13 @@ interface LeaderboardEntry {
 
 interface Props {
   initialMode?: string;
+  enabledModes: ModeId[];
 }
 
-export default function LeaderboardScreen({ initialMode }: Props) {
+export default function LeaderboardScreen({ initialMode, enabledModes }: Props) {
   const router = useRouter();
   const [period, setPeriod] = useState<PeriodId>("alltime");
-  const [mode, setMode] = useState(initialMode ?? "");
+  const [mode, setMode] = useState<string>(MODE_OPTIONS.find((m) => m.id === initialMode)?.id ?? "");
   const [leaderboardData, setLeaderboardData] = useState<{
     period: PeriodId;
     mode: string;
@@ -62,7 +63,7 @@ export default function LeaderboardScreen({ initialMode }: Props) {
       .catch(() => setLeaderboardData({ period, mode, entries: [], error: "Failed to load leaderboard." }));
   }, [period, mode]);
 
-  const modeLabel = LEADERBOARD_MODES.find((m) => m.id === mode)?.label;
+  const modeLabel = MODE_OPTIONS.find((m) => m.id === mode)?.label;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -73,7 +74,7 @@ export default function LeaderboardScreen({ initialMode }: Props) {
             onClick={() => router.push("/")}
             className="flex items-center gap-2 text-muted-foreground hover:text-white transition-colors text-sm font-bold"
           >
-            <ArrowLeft className="w-4 h-4" /> Garage
+            <ArrowLeft className="w-4 h-4" /> Home
           </button>
           <div className="flex items-center gap-2">
             <Trophy className="w-5 h-5 text-primary" />
@@ -93,10 +94,11 @@ export default function LeaderboardScreen({ initialMode }: Props) {
             <button
               key={p.id}
               onClick={() => setPeriod(p.id)}
+              aria-pressed={period === p.id}
               className={cn(
                 "flex-1 rounded-lg py-2 text-sm font-bold tracking-wider uppercase transition-colors",
                 period === p.id
-                  ? "bg-primary text-white"
+                  ? "bg-primary-strong text-white"
                   : "text-muted-foreground hover:text-white"
               )}
             >
@@ -109,6 +111,7 @@ export default function LeaderboardScreen({ initialMode }: Props) {
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setMode("")}
+            aria-pressed={mode === ""}
             className={cn(
               "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
               mode === ""
@@ -118,10 +121,11 @@ export default function LeaderboardScreen({ initialMode }: Props) {
           >
             All modes
           </button>
-          {LEADERBOARD_MODES.map((m) => (
+          {MODE_OPTIONS.filter((m) => enabledModes.includes(m.id)).map((m) => (
             <button
               key={m.id}
               onClick={() => setMode(m.id)}
+              aria-pressed={mode === m.id}
               className={cn(
                 "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                 mode === m.id
@@ -140,7 +144,7 @@ export default function LeaderboardScreen({ initialMode }: Props) {
           </div>
         )}
 
-        {error && <p className="text-center text-red-400">{error}</p>}
+        {error && <p role="alert" className="text-center text-red-400">{error}</p>}
 
         {!loading && !error && entries.length === 0 && (
           <p className="text-center text-muted-foreground py-12">
@@ -156,7 +160,7 @@ export default function LeaderboardScreen({ initialMode }: Props) {
           >
             {entries.map((entry) => {
               const rankColor = RANK_COLORS[entry.rank] ?? "text-muted-foreground";
-              const entryMode = LEADERBOARD_MODES.find((m) => m.id === entry.mode);
+              const entryMode = MODE_OPTIONS.find((m) => m.id === entry.mode);
 
               return (
                 <div

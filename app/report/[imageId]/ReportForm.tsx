@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { ErrorScreen } from "@/app/components/ui/ErrorScreen";
+import { LoadingScreen } from "@/app/components/ui/LoadingScreen";
 import { cn } from "@/app/lib/utils";
 
 interface VehicleData {
@@ -31,8 +33,8 @@ const BODY_STYLES = [
 const ERAS = ["classic", "retro", "modern", "contemporary"];
 const RARITIES = ["common", "uncommon", "rare", "ultra_rare"];
 
-const INPUT_CLASS = "w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-white/30";
-const LABEL_CLASS = "block text-xs text-white/50 mb-1";
+const INPUT_CLASS = "w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white/30";
+const LABEL_CLASS = "block text-xs text-white/60 mb-1";
 const SECTION_CLASS = "space-y-3";
 
 interface Props {
@@ -77,21 +79,8 @@ export default function ReportForm({ imageId, returnTo }: Props) {
       .catch(() => setFetchError("Failed to load image details."));
   }, [imageId]);
 
-  if (fetchError) {
-    return (
-      <main className="min-h-screen bg-background flex items-center justify-center px-4">
-        <p className="text-red-400">{fetchError}</p>
-      </main>
-    );
-  }
-
-  if (!imageData) {
-    return (
-      <main className="min-h-screen bg-background flex items-center justify-center">
-        <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-      </main>
-    );
-  }
+  if (fetchError) return <ErrorScreen message={fetchError} />;
+  if (!imageData) return <LoadingScreen label="Loading image" />;
 
   const cv = imageData.vehicle;
   const hasVehicleChange =
@@ -150,7 +139,7 @@ export default function ReportForm({ imageId, returnTo }: Props) {
   if (submitted) {
     return (
       <main className="min-h-screen bg-background flex items-center justify-center px-4">
-        <p className="text-white text-lg">Thank you! Your report has been submitted and will be reviewed shortly.</p>
+        <p role="status" className="text-white text-lg">Thank you! Your report has been submitted and will be reviewed shortly.</p>
       </main>
     );
   }
@@ -187,40 +176,40 @@ export default function ReportForm({ imageId, returnTo }: Props) {
             <h2 className="text-sm font-semibold text-white/70 uppercase tracking-wider">Vehicle Details</h2>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className={LABEL_CLASS}>Make</label>
-                <input className={INPUT_CLASS} value={make} onChange={(e) => setMake(e.target.value)} placeholder={cv.make} />
+                <label htmlFor="report-make" className={LABEL_CLASS}>Make</label>
+                <input id="report-make" className={INPUT_CLASS} value={make} onChange={(e) => setMake(e.target.value)} placeholder={cv.make} />
               </div>
               <div>
-                <label className={LABEL_CLASS}>Model</label>
-                <input className={INPUT_CLASS} value={model} onChange={(e) => setModel(e.target.value)} placeholder={cv.model} />
+                <label htmlFor="report-model" className={LABEL_CLASS}>Model</label>
+                <input id="report-model" className={INPUT_CLASS} value={model} onChange={(e) => setModel(e.target.value)} placeholder={cv.model} />
               </div>
               <div>
-                <label className={LABEL_CLASS}>Year</label>
-                <input className={INPUT_CLASS} type="number" value={year} onChange={(e) => setYear(e.target.value)} placeholder={String(cv.year)} />
+                <label htmlFor="report-year" className={LABEL_CLASS}>Year</label>
+                <input id="report-year" className={INPUT_CLASS} type="number" value={year} onChange={(e) => setYear(e.target.value)} placeholder={String(cv.year)} />
               </div>
               <div>
-                <label className={LABEL_CLASS}>Trim</label>
-                <input className={INPUT_CLASS} value={trim} onChange={(e) => setTrim(e.target.value)} placeholder={cv.trim ?? "—"} />
+                <label htmlFor="report-trim" className={LABEL_CLASS}>Trim</label>
+                <input id="report-trim" className={INPUT_CLASS} value={trim} onChange={(e) => setTrim(e.target.value)} placeholder={cv.trim ?? "—"} />
               </div>
               <div className="col-span-2">
-                <label className={LABEL_CLASS}>Country of Origin</label>
-                <input className={INPUT_CLASS} value={countryOfOrigin} onChange={(e) => setCountryOfOrigin(e.target.value)} placeholder={cv.countryOfOrigin} />
+                <label htmlFor="report-country-of-origin" className={LABEL_CLASS}>Country of Origin</label>
+                <input id="report-country-of-origin" className={INPUT_CLASS} value={countryOfOrigin} onChange={(e) => setCountryOfOrigin(e.target.value)} placeholder={cv.countryOfOrigin} />
               </div>
               <div>
-                <label className={LABEL_CLASS}>Body Style</label>
-                <select className={INPUT_CLASS} value={bodyStyle} onChange={(e) => setBodyStyle(e.target.value)}>
+                <label htmlFor="report-body-style" className={LABEL_CLASS}>Body Style</label>
+                <select id="report-body-style" className={INPUT_CLASS} value={bodyStyle} onChange={(e) => setBodyStyle(e.target.value)}>
                   {BODY_STYLES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
               <div>
-                <label className={LABEL_CLASS}>Era</label>
-                <select className={INPUT_CLASS} value={era} onChange={(e) => setEra(e.target.value)}>
+                <label htmlFor="report-era" className={LABEL_CLASS}>Era</label>
+                <select id="report-era" className={INPUT_CLASS} value={era} onChange={(e) => setEra(e.target.value)}>
                   {ERAS.map((e) => <option key={e} value={e}>{e}</option>)}
                 </select>
               </div>
               <div className="col-span-2">
-                <label className={LABEL_CLASS}>Rarity</label>
-                <select className={INPUT_CLASS} value={rarity} onChange={(e) => setRarity(e.target.value)}>
+                <label htmlFor="report-rarity" className={LABEL_CLASS}>Rarity</label>
+                <select id="report-rarity" className={INPUT_CLASS} value={rarity} onChange={(e) => setRarity(e.target.value)}>
                   {RARITIES.map((r) => <option key={r} value={r}>{r}</option>)}
                 </select>
               </div>
@@ -231,6 +220,7 @@ export default function ReportForm({ imageId, returnTo }: Props) {
           <section className={SECTION_CLASS}>
             <h2 className="text-sm font-semibold text-white/70 uppercase tracking-wider">Comment</h2>
             <textarea
+              aria-label="Comment"
               className={cn(INPUT_CLASS, "resize-none h-24")}
               placeholder="Additional comments (optional)"
               value={comment}
@@ -241,9 +231,10 @@ export default function ReportForm({ imageId, returnTo }: Props) {
           {/* Certainty */}
           <section className={SECTION_CLASS}>
             <h2 className="text-sm font-semibold text-white/70 uppercase tracking-wider">Certainty</h2>
-            <label className={LABEL_CLASS}>How certain are you that something is wrong?</label>
+            <label htmlFor="report-certainty" className={LABEL_CLASS}>How certain are you that something is wrong?</label>
             <div className="flex items-center gap-4">
               <input
+                id="report-certainty"
                 type="range"
                 min={0}
                 max={100}
@@ -254,15 +245,15 @@ export default function ReportForm({ imageId, returnTo }: Props) {
               />
               <span className="text-sm text-white w-12 text-right">{certainty}%</span>
             </div>
-            <p className="text-xs text-white/40 mt-1">The image will be flagged for review by our team.</p>
+            <p className="text-xs text-white/60 mt-1">The image will be flagged for review by our team.</p>
           </section>
 
-          {submitError && <p className="text-sm text-red-400">{submitError}</p>}
+          {submitError && <p role="alert" className="text-sm text-red-400">{submitError}</p>}
 
           <button
             type="submit"
             disabled={!canSubmit}
-            className="w-full py-3 rounded-xl text-sm font-bold bg-primary text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors"
+            className="w-full py-3 rounded-xl text-sm font-bold bg-primary-strong text-white disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 transition-colors"
           >
             {submitting ? "Submitting…" : "Submit Report"}
           </button>
