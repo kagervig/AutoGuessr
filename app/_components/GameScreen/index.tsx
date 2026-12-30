@@ -5,10 +5,8 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import { GameMode } from "@/app/lib/constants";
 import { getModeLabel } from "@/app/lib/modes";
-import {
-  ScoringIntro,
-  shouldShowIntro,
-} from "@/app/components/ui/ScoringIntro";
+import { RulePack } from "../RulePack/RulePack";
+import { isRulesHidden, setRulesHidden, shouldAutoOpenRules } from "../RulePack/dismissal";
 import { CountdownBar } from "@/app/components/ui/CountdownBar";
 import { ErrorScreen } from "@/app/components/ui/ErrorScreen";
 import { BotCheck } from "../BotCheck";
@@ -55,7 +53,11 @@ function Game({ mode, username, cfToken, onReplay }: GameProps) {
   const playerId = usePlayerId();
 
   const { gameData, loading, error, retrying } = useGameLoader({ mode, username, cfToken, playerId });
-  const [introVisible, setIntroVisible] = useState(() => shouldShowIntro(mode));
+  // introVisible gates the clock (it waits while the rules show). isRulesOpen is the ? button and must never
+  // reach useRoundTimer, or pressing ? would restart the round.
+  const [introVisible, setIntroVisible] = useState(() => shouldAutoOpenRules(mode));
+  const [isRulesOpen, setIsRulesOpen] = useState(false);
+  const [isHidden, setIsHidden] = useState(() => isRulesHidden(mode));
 
   // currentIndex is declared here so it can be passed to both useRoundTimer and useGameSession.
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -115,6 +117,9 @@ function Game({ mode, username, cfToken, onReplay }: GameProps) {
     revealIntervalRef,
   });
 
+  // If the round ends (answer or timeout) while the ? rules are open, close them so the result shows.
+  if (roundState === "revealed" && isRulesOpen) setIsRulesOpen(false);
+
   if (loading) return <GameLoadingScreen isRetrying={retrying} />;
   if (error) return <ErrorScreen message={error} onRetry={onReplay} />;
   if (isSessionLost) return <SessionLostScreen onReplay={onReplay} />;
@@ -127,11 +132,21 @@ function Game({ mode, username, cfToken, onReplay }: GameProps) {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <AnimatePresence>
-        {introVisible && (
-          <ScoringIntro mode={mode} onDismiss={() => setIntroVisible(false)} />
-        )}
-      </AnimatePresence>
+      {(introVisible || isRulesOpen) && (
+        <RulePack
+          mode={mode as GameMode}
+          isReplay={isRulesOpen && !introVisible}
+          isHidden={isHidden}
+          onHiddenChange={(hidden) => {
+            setIsHidden(hidden);
+            setRulesHidden(mode, hidden);
+          }}
+          onClose={() => {
+            setIntroVisible(false);
+            setIsRulesOpen(false);
+          }}
+        />
+      )}
 
       <GameHeader
         modeLabel={modeLabel}
@@ -141,6 +156,8 @@ function Game({ mode, username, cfToken, onReplay }: GameProps) {
         score={score}
         progress={progress}
         onBack={() => setIsLeaving(true)}
+        mode={mode as GameMode}
+        onOpenRules={() => setIsRulesOpen(true)}
       />
 
       {/* Main layout */}

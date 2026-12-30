@@ -1,0 +1,21 @@
+/* Prototype plumbing: fonts, the bar on top and the pretend game. Don't port this. */
+@font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:500;src:url(fonts/manrope-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:700;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-weight:800;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2')}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;background:#0a0a0b;color:#fafafa;font:500 16px/1.45 Manrope,system-ui,sans-serif}
+ol,ul{padding:0;list-style:none}img,svg{display:block}img{max-width:100%;-webkit-user-drag:none}
+button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.bar{display:flex;flex:none;gap:8px;align-items:center;padding:6px 8px;overflow-x:auto;background:#f4f4f5;color:#0a0a0b;font-size:13px;font-weight:700;white-space:nowrap}.bar select{height:36px;max-width:190px;font:inherit}.bar button{height:36px;padding:0 10px;border-radius:8px;background:#dcdce0}.bar [aria-pressed=true]{background:#0a0a0b;color:#fff}
+#frame{position:relative;flex:1;min-height:0;width:100%}#frame.phone{flex:0 1 760px;width:390px;margin:auto}#stage{position:absolute;inset:0;overflow:hidden}
+.game{position:absolute;inset:0}.game header{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 8px 0 14px;font-weight:700}
+.help{width:44px;height:44px;border-radius:50%;background:var(--mode-color);color:var(--mode-ink);font:400 26px/44px Anton,Impact,sans-serif}
+.photo,.clock,.answers{max-width:560px;margin:0 auto 12px;padding:0 14px}.photo img{width:100%;border-radius:14px}.is-covered .photo img{filter:blur(16px)}
+.clock{display:flex;align-items:center;gap:10px}.clock span{flex:1;height:10px;overflow:hidden;border-radius:5px;background:#242428}.clock i{display:block;height:100%;background:var(--mode-color);transform-origin:0 50%}.clock b{font:400 24px/1 Anton,Impact,sans-serif}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.answers span{padding:16px 12px;border-radius:12px;background:#1d1d21;font-weight:700}
+.sealed{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:20px;cursor:pointer}.sealed img{width:min(240px,60%)}
+.cover{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:var(--mode-color);color:var(--mode-ink);font:italic 400 40px Anton,Impact,sans-serif}
+.note{position:absolute;z-index:8;right:16px;bottom:20px;left:16px;max-width:420px;margin:0 auto;padding:13px 16px;border-radius:12px;background:#fafafa;color:#0a0a0b;font-weight:700;text-align:center}
