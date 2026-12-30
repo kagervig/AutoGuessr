@@ -33,6 +33,12 @@ dump_table "FeatureFlag" 'SELECT * FROM "FeatureFlag"'
 dump_table "KnownMake"   'SELECT * FROM "KnownMake"'
 dump_table "KnownModel"  'SELECT * FROM "KnownModel"'
 
+# Prod only has this table once its migration has been deployed there
+HAS_CAR_STATS="$(psql_prod -c "SELECT to_regclass('\"CarStats\"') IS NOT NULL")"
+if [[ "$HAS_CAR_STATS" == "t" ]]; then
+  dump_table "CarStats"  'SELECT * FROM "CarStats"'
+fi
+
 # Resolve selected vehicle IDs once to avoid re-running the expensive join for every table
 echo "  Resolving vehicle IDs..."
 VEHICLE_IDS=$(psql_prod -c "
@@ -62,7 +68,7 @@ echo "Loading into local DB (container: ${CONTAINER})..."
 # Truncate in dependency order before loading
 docker exec "$CONTAINER" psql -U postgres autoguessr_local -c "
   TRUNCATE \"ImageStats\", \"Image\", \"VehicleCategory\", \"VehicleAlias\", \"Vehicle\",
-           \"KnownModel\", \"KnownMake\", \"FeatureFlag\", \"Region\", \"Category\" CASCADE;
+           \"CarStats\", \"KnownModel\", \"KnownMake\", \"FeatureFlag\", \"Region\", \"Category\" CASCADE;
 "
 
 load_table() {
@@ -101,6 +107,11 @@ load_table "Region"
 load_table "FeatureFlag"
 load_table "KnownMake"
 load_table "KnownModel"
+if [[ "$HAS_CAR_STATS" == "t" ]]; then
+  load_table "CarStats"
+else
+  echo "  ! CarStats: not in prod yet, so run scripts/import-car-stats.ts --apply to fill it"
+fi
 load_table "Vehicle"
 load_table "VehicleAlias"
 load_table "VehicleCategory"

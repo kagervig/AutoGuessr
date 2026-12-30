@@ -45,6 +45,8 @@ PostgreSQL, accessed via Prisma ORM.
 
 **`Vehicle`** — make, model, year, trim, countryOfOrigin, bodyStyle, era, rarity. Many-to-many with `Category` via `VehicleCategory`. One-to-many with `Image` and `VehicleAlias`.
 
+**`CarStats`** — the seven numbers on a card, in the order of `BATTLE_STATS` (`app/lib/battle-stats.ts`): power, top speed, 0 to 100 km/h (`999` means it can't), weight, engine size (`0` means electric), market value and number built. Also `ranks`, where each stat falls among all cars from 0 to 1, and `cardRarity`, which is for cards only: the guessing games score with `Vehicle.rarity`. One-to-many with `Vehicle`, because one car can have several vehicle rows. Every stat is required, and a vehicle with no `carStatsId` has no card. Filled by `scripts/import-car-stats.ts` from `prisma/data/`.
+
 **`Category`** — slug (@unique), label. Many-to-many with `Vehicle`.
 
 **`VehicleCategory`** — join table. Composite PK `[vehicleId, categoryId]`.
@@ -147,6 +149,7 @@ FeaturedVehicleOfDay >── Image
 - `Round` → `Image`: many-to-one
 - `Image` → `Vehicle`: many-to-one
 - `Vehicle` ↔ `Category`: many-to-many via `VehicleCategory`
+- `Vehicle` → `CarStats`: many-to-one (optional)
 - `GameSession` → `Player`: many-to-one (optional)
 - `GameSession` → `DailyChallenge`: many-to-one (optional, legacy)
 - `Player` → `PlayerStats`: one-to-one
