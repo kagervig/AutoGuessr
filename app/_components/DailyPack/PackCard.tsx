@@ -1,11 +1,12 @@
 "use client";
-// One trading card: its patterned back, the mystery photo, and the finished card once the car is identified.
+// One trading card: its back, the mystery photo, and the finished card once the car is identified.
 import { useEffectEvent, useLayoutEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { DailyChallengeRound } from "@/app/_hooks/useDailyChallengeLoader";
 import type { DailyChallengeReveal } from "@/app/_hooks/useDailyChallengeSession";
 import { DAILY_DISCOVERY_BONUS, DAILY_HARDCORE_BONUS, DAILY_RARE_FIND_BONUS } from "@/app/lib/constants";
 import { cn } from "@/app/lib/utils";
+import { CardBack } from "./CardBack";
 import { CardPhoto, FinishedFace } from "./FinishedFace";
 import { SteeringWheel } from "./SteeringWheel";
 import styles from "./DailyPack.module.css";
@@ -61,7 +62,7 @@ export function PackCard({
   return (
     <div ref={cardRef} data-front={isFront} aria-hidden={!isFront} className={styles.card} {...inspectProps}>
       <div className={styles.back} aria-hidden="true">
-        <SteeringWheel />
+        <CardBack />
       </div>
       <div className={styles.front}>
         <div className={cn(styles.mystery, reveal && !reveal.correct && styles.missed)}>
