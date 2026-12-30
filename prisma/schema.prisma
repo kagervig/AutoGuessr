@@ -86,7 +86,10 @@ model Vehicle {
   bodyStyle       BodyStyle
   era             Era
   rarity          Rarity
+  // Empty until the car's stats are imported. A car without stats has no card.
+  carStatsId      String?
   region          Region            @relation(fields: [regionId], references: [id])
+  carStats        CarStats?         @relation(fields: [carStatsId], references: [id])
   categories      VehicleCategory[]
   images          Image[]
   aliases         VehicleAlias[]
@@ -94,6 +97,33 @@ model Vehicle {
   trivia          VehicleTrivia?
   featuredDays    FeaturedVehicleOfDay[]
   playerCards     PlayerCard[]
+
+  @@index([carStatsId])
+}
+
+// One real car's numbers for its card. Vehicle rows for the same car share it.
+model CarStats {
+  id             String    @id @default(cuid())
+  // make|model|year|trim in lower case with no punctuation, so an import can find it again.
+  key            String    @unique
+  // The engine or trim the numbers are for.
+  version        String
+  powerHp        Int
+  topSpeedKmh    Int
+  // Seconds. 999 means it can't reach 100 km/h.
+  zeroTo100      Float
+  weightKg       Int
+  // 0 means electric.
+  engineCc       Int
+  marketValueUsd Int
+  numberBuilt    Int
+  // Where each stat ranks among all cars, 0 to 1, in the order of BATTLE_STATS.
+  ranks          Float[]
+  // For cards only. The guessing games score with Vehicle.rarity.
+  cardRarity     Rarity
+  isEstimate     Boolean   @default(true)
+  updatedAt      DateTime  @updatedAt
+  vehicles       Vehicle[]
 }
 
 model Category {

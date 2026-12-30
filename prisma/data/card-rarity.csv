@@ -1,0 +1,1751 @@
+﻿make,model,year,trim,database_rarity,card_rarity,market_value_usd,number_built
+BMW,328 Kamm Coupe,1939,Mille Miglia,common,ultra_rare,6000000,1
+Alfa Romeo,33 Stradale,1967,,uncommon,ultra_rare,12000000,18
+Ferrari,250 GTO,1962,,ultra_rare,ultra_rare,50000000,36
+Porsche,Vision Gran Turismo,2021,,common,ultra_rare,3000000,1
+Nissan,Hyper Force Concept,2023,,common,ultra_rare,3000000,1
+Pagani,Zonda F,2005,,ultra_rare,ultra_rare,5500000,50
+Lamborghini,Aventador J,2012,,rare,ultra_rare,2800000,1
+Maserati,MC12,2004,,rare,ultra_rare,4000000,50
+Pagani,Zonda,2010,,ultra_rare,ultra_rare,7000000,140
+Pagani,Zonda,2015,,ultra_rare,ultra_rare,7000000,140
+Lamborghini,Sián FKP 37,2020,,ultra_rare,ultra_rare,3500000,63
+Pagani,Huayra Roadster,2017,,ultra_rare,ultra_rare,3800000,100
+Pagani,Huayra,2014,,ultra_rare,ultra_rare,3000000,100
+Lamborghini,Diablo GT,1999,,rare,ultra_rare,1500000,80
+Lamborghini,Miura,1968,,common,ultra_rare,1900000,275
+Ferrari,LaFerrari,2016,,ultra_rare,ultra_rare,4200000,499
+Ferrari,LaFerrari,2014,,ultra_rare,ultra_rare,4200000,499
+Ferrari,LaFerrari,2015,,ultra_rare,ultra_rare,4200000,499
+Bugatti,Type 35,1923,,ultra_rare,ultra_rare,2000000,340
+Maserati,MC20 GT2,2023,,rare,ultra_rare,600000,30
+Maserati,MC20 GT2,2018,,ultra_rare,ultra_rare,600000,30
+Ferrari,LaFerrari,2017,,ultra_rare,ultra_rare,4200000,499
+Shelby,Cobra,1967,,ultra_rare,ultra_rare,1800000,348
+Lanica,Rally 037 Stradale,1981,,ultra_rare,ultra_rare,850000,207
+McLaren,P1,2014,,ultra_rare,ultra_rare,1800000,375
+AC,Cobra,1965,,uncommon,ultra_rare,1200000,348
+Ferrari,250 GT Lusso,1963,,rare,ultra_rare,1700000,351
+Lamborghini,Countach,1979,,ultra_rare,ultra_rare,700000,237
+Shelby,Cobra,1965,,ultra_rare,ultra_rare,1200000,348
+Bugatti,Chiron,2020,,ultra_rare,ultra_rare,3300000,501
+Bugatti,Chiron,2018,,ultra_rare,ultra_rare,3300000,501
+Honda,NSX,2019,GT3,uncommon,ultra_rare,450000,35
+Ford,GT,2004,Heritage Edition,ultra_rare,ultra_rare,650000,346
+BMW,328,1939,,ultra_rare,ultra_rare,850000,464
+McLaren,Senna,2019,,ultra_rare,ultra_rare,1200000,500
+McLaren,Senna,2018,,ultra_rare,ultra_rare,1200000,500
+McLaren,Senna,2016,,ultra_rare,ultra_rare,1200000,500
+Lamborghini,Diablo,1999,,ultra_rare,ultra_rare,480000,337
+Lamborghini,Diablo,2000,VT 6.0,rare,ultra_rare,480000,337
+Aston Martin,DB5,1964,,ultra_rare,ultra_rare,900000,1059
+Lamborghini,Countach,1985,,rare,ultra_rare,550000,610
+Ferrari,F40,1994,,ultra_rare,ultra_rare,2800000,1311
+Lamborghini,Aventador SV,2016,,rare,ultra_rare,520000,1100
+Lamborghini,Aventador,2016,LP 750-4 SV,rare,ultra_rare,520000,1100
+Mercedes-Benz,300 SL Gullwing,1955,,uncommon,ultra_rare,1800000,1400
+Mercedes-Benz,300 SL,1955,,ultra_rare,ultra_rare,1800000,1400
+Nissan,Leaf Nismo RC,2018,,common,ultra_rare,250000,6
+Nissan,Leaf Nismo RC,2020,,ultra_rare,ultra_rare,250000,6
+Ferrari,250 GTE,1960,GTE,common,ultra_rare,450000,954
+Ferrari,250 GTE,1960,,common,ultra_rare,450000,954
+Ford,GT,12018,,common,ultra_rare,950000,1350
+McLaren,620R,2020,620R,common,ultra_rare,280000,350
+Ferrari,Dino 246 GTS,1973,,common,ultra_rare,475000,1274
+Lamborghini,Temerario,2025,,ultra_rare,ultra_rare,390000,600
+Ferrari,246 GTS,1970,,uncommon,ultra_rare,475000,1274
+Ferrari,246 GTS,1963,,rare,ultra_rare,475000,1274
+Alfa Romeo,Giulia Sprint,1966,GTA Stradale,uncommon,ultra_rare,300000,500
+Dodge,Charger,1969,Daytona,uncommon,ultra_rare,300000,503
+Lamborghini,Aventador SVJ,2019,,rare,ultra_rare,650000,1763
+Lamborghini,Aventador,2020,,rare,ultra_rare,650000,1763
+Aston Martin,Vantage,2024,V12 Vantage,rare,ultra_rare,300000,582
+Aston Martin,Vantage,2022,V12 Vantage,common,ultra_rare,300000,582
+McLaren,765LT,2020,LT,common,ultra_rare,420000,1530
+McLaren,765LT,2020,,rare,ultra_rare,420000,1530
+McLaren,675LT,2015,,rare,ultra_rare,280000,1000
+Mercedes-Benz,SLR McLaren,2008,Roadster,uncommon,ultra_rare,480000,2157
+Porsche,911 GT2 RS,2018,991.2,rare,ultra_rare,420000,2000
+Lamborghini,Revuelto,2024,,ultra_rare,ultra_rare,700000,3500
+Mercedes-Benz,SLR McLaren,2005,,common,ultra_rare,400000,2157
+Ferrari,458,2014,Speciale,rare,ultra_rare,500000,3000
+Mercedes-Benz,SLR McLaren,2006,,ultra_rare,rare,400000,2157
+Mercedes-Benz,SLR McLaren,2008,,common,rare,400000,2157
+Mercedes-Benz,SLR McLaren,2007,,rare,rare,400000,2157
+Ferrari,488,2018,Pista,rare,rare,500000,3500
+Mercedes-Benz,SLR McLaren,2004,,ultra_rare,rare,400000,2157
+Porsche,911,2022,GT3 Cup,rare,rare,260000,1300
+Lamborghini,Huracan,2021,STO,rare,rare,370000,1900
+Ferrari,488,2019,Pista,rare,rare,500000,3500
+AC,16/80,1938,,uncommon,rare,150000,42
+Lamborghini,Huracan,2021,STO,ultra_rare,rare,370000,1900
+Lamborghini,Huracan,2021,640-2 STO,ultra_rare,rare,370000,1900
+Porsche,911 GT3 Cup,2022,,rare,rare,260000,1300
+Ferrari,Dino 246 GT,1972,,ultra_rare,rare,375000,2295
+Ferrari,458,2012,Challenge,rare,rare,170000,250
+Ferrari,430 Scuderia,2008,,rare,rare,290000,1900
+Ford,GT,2006,,rare,rare,450000,4038
+Lamborghini,Gallardo Spyder Performante,2011,,rare,rare,190000,450
+Porsche,911 GT3 RS,2000,,rare,rare,220000,682
+Ford,GT,2005,,uncommon,rare,450000,4038
+Lamborghini,Jarama,1974,,common,rare,140000,328
+Maserati,Ghibli,1970,,ultra_rare,rare,220000,1295
+Lamborghini,Huracan,2023,Tecnica,common,rare,310000,2900
+Ferrari,SF90 Stradale,2021,,rare,rare,420000,4500
+Maserati,Ghibli,1968,,uncommon,rare,220000,1295
+Lamborghini,Gallardo Superleggera,2011,,rare,rare,200000,600
+Maserati,Ghibli,1969,,rare,rare,220000,1295
+Maserati,Ghibli,1967,,uncommon,rare,220000,1295
+Lamborghini,Gallardo,2013,LP 570-4 Superleggera,ultra_rare,rare,195000,600
+Maserati,Bora,1973,,uncommon,rare,170000,564
+Maserati,Bora,1974,,rare,rare,170000,564
+Ferrari,512 TR,1992,,rare,rare,250000,2261
+Ferrari,F8,2020,Spider,rare,rare,340000,4200
+Ferrari,812,2019,Superfast,rare,rare,390000,5500
+Ferrari,812,2018,Superfast,rare,rare,390000,5500
+Shelby,GT350,1967,,ultra_rare,rare,170000,1175
+Porsche,911 GT3 RS,2023,,rare,rare,380000,5500
+Ferrari,812 Superfast,2021,,rare,rare,390000,5500
+Ferrari,F8,2020,Tributo,common,rare,300000,4800
+Porsche,356 Speedster,1955,,rare,rare,330000,4854
+Ferrari,F8,2019,Tributo,common,rare,300000,4800
+Abarth,750,1958,GT Zagato,rare,rare,130000,600
+Shelby,GT500,1967,,rare,rare,210000,2048
+Lamborghini,Espada,1972,,common,rare,150000,1226
+Lamborghini,Espada,1973,,common,rare,150000,1226
+Lamborghini,Espada,1970,400 GTE,common,rare,150000,1226
+Lamborghini,Espada,1975,,rare,rare,150000,1226
+McLaren,600LT,2019,Spider,rare,rare,200000,1700
+Shelby,GT500 Eleanor,1967,,rare,rare,210000,2048
+Lamborghini,Espada,1974,,rare,rare,150000,1226
+Shelby,Mustang,1967,GT500,ultra_rare,rare,210000,2048
+Ferrari,F12,2013,Berlinetta,rare,rare,260000,5200
+McLaren,600LT,2019,,common,rare,200000,1700
+Ferrari,F12,2014,Berlinetta,rare,rare,260000,5200
+Ferrari,F12,2016,,rare,rare,260000,5200
+Ferrari,296 GTB,2022,,common,rare,320000,7000
+Ferrari,F12,2015,Berlinetta,rare,rare,260000,5200
+Abarth,750,1963,GT Zagato,rare,rare,130000,600
+Ferrari,488 Spider,2017,,rare,rare,260000,6500
+Dodge,Charger,1969,500,rare,rare,110000,392
+Aston Martin,DB12,2024,,rare,rare,220000,4500
+Ferrari,488 Spider,2016,,rare,rare,260000,6500
+Ferrari,GTC4Lusso,2017,,rare,rare,180000,2600
+Porsche,911,2007,GT3 Cup,rare,rare,130000,1400
+Rolls-Royce,Dawn,2018,,rare,rare,210000,4500
+Rolls-Royce,Dawn,1999,,common,rare,210000,4500
+Maserati,MC20,2022,,rare,rare,200000,3600
+Rolls-Royce,Dawn,2017,,common,rare,210000,4500
+Morgan,Plus 8,2015,,common,rare,110000,600
+Lamborghini,Aventador,2018,S Roadster,common,rare,430000,11831
+Ferrari,488 GTB,2017,,rare,rare,230000,7500
+Ferrari,488 GTB,2015,,rare,rare,230000,7500
+Acura,NSX,2017,,common,rare,135000,2908
+Ferrari,488,2015,GTB,rare,rare,230000,7500
+Ferrari,488,2017,,rare,rare,230000,7500
+Ferrari,488,2017,GTB,rare,rare,230000,7500
+Dodge,Challenger,2018,SRT Demon,rare,rare,135000,3300
+Shelby,GT350,1968,,ultra_rare,rare,120000,1657
+Acura,NSX,2018,,common,rare,135000,2908
+Ferrari,488,2016,GTB,rare,rare,230000,7500
+Lamborghini,Aventador,2018,,rare,rare,370000,11831
+Lamborghini,Aventador,2017,,uncommon,rare,370000,11831
+Lamborghini,Aventador,2015,,rare,rare,370000,11831
+McLaren,GT,2021,,common,rare,145000,3800
+Lamborghini,Aventador,2014,,rare,rare,370000,11831
+McLaren,GT,2020,,rare,rare,145000,3800
+Lamborghini,Aventador,2013,LP700-4,common,rare,370000,11831
+Lamborghini,Aventador,2016,,common,rare,370000,11831
+Lamborghini,Aventador,2012,,rare,rare,370000,11831
+Mercedes-AMG,GT R,2019,,uncommon,rare,145000,4500
+Alfa Romeo,GT 1300 Junior Zagato,1971,,common,rare,95000,1117
+Peraves,Monotracer,2008,,ultra_rare,rare,75000,70
+Lamborghini,Urraco,1974,,common,rare,85000,520
+Honda,NSX,2017,,common,rare,130000,2908
+McLaren,Artura,2022,,rare,rare,180000,5500
+Lamborghini,Urraco,1974,P250,common,rare,85000,520
+Ferrari,Roma,2021,,common,rare,200000,7300
+Ferrari,Roma,2022,,rare,rare,200000,7300
+Maserati,GranTurismo,2023,,common,rare,140000,5500
+Ferrari,Testarossa,1988,,rare,rare,160000,7177
+McLaren,720S,2020,,rare,rare,220000,10000
+McLaren,720S,2017,,common,rare,220000,10000
+McLaren,720S,2019,,rare,rare,220000,10000
+McLaren,720S,2018,,common,rare,220000,10000
+McLaren,650S,2016,,rare,rare,130000,5000
+McLaren,720S,2016,,rare,rare,220000,10000
+Toyota,Century,2018,,common,rare,110000,2500
+McLaren,720S,2019,Spider,rare,rare,220000,10000
+Mercedes-Benz,280 SE,1970,3.5,common,rare,130000,4502
+McLaren,650S,2015,Spider,rare,rare,130000,5000
+Ferrari,458 Italia,2014,,rare,rare,230000,13000
+Ferrari,458,2012,Italia,rare,rare,230000,13000
+Ferrari,458,2010,Italia,rare,rare,230000,13000
+Ferrari,458,2012,,rare,rare,230000,13000
+Porsche,911 GT3,2008,997,rare,rare,130000,5600
+Ford,Mustang,1971,Boss 351,uncommon,rare,85000,1806
+Plymouth,AAR 'Cuda,1970,,rare,rare,95000,2724
+Ferrari,458 Italia,2012,Italia,common,rare,230000,13000
+Ferrari,458,2015,,rare,rare,230000,13000
+Ferrari,458 Italia,2012,,rare,rare,230000,13000
+Porsche,718 Cayman GT4,2016,,uncommon,rare,95000,2500
+Nissan,Skyline,2000,GT-R,common,rare,210000,11578
+Ferrari,458 Italia,2013,,uncommon,rare,230000,13000
+Alpine,A110,1970,,rare,rare,130000,7176
+Nissan,Skyline GT-R,1999,R32,uncommon,rare,210000,11578
+Nissan,Skyline GT-R,1999,R34,uncommon,rare,210000,11578
+Nissan,Skyline GT-R,2000,R34,rare,rare,210000,11578
+Aston Martin,DB11,2020,Volante,rare,rare,135000,8200
+McLaren,MP4-12C,2012,,rare,rare,95000,3500
+De Tomaso,Pantera GTS,1972,,rare,rare,130000,7260
+McLaren,MP4-12C,2014,,rare,rare,95000,3500
+Pontiac,GTO,1969,The Judge,common,rare,120000,6833
+Porsche,356,1955,,uncommon,rare,130000,7627
+Morgan,Plus 4,2020,,rare,rare,75000,1500
+Ferrari,California T,2015,,rare,rare,125000,8000
+Ferrari,California,2015,T,rare,rare,125000,8000
+Lancia,Delta HF Integrale,1992,,common,rare,120000,8000
+McLaren,570S,2016,,rare,rare,125000,8500
+McLaren,570S,2017,,rare,rare,125000,8500
+McLaren,570S,2019,,rare,rare,125000,8500
+Buick,Super Estate,1953,,rare,rare,70000,1830
+McLaren,570S,2020,,ultra_rare,rare,125000,8500
+Ferrari,308,1982,,rare,rare,85000,3790
+Ford,Escort,1994,RS Cosworth,ultra_rare,rare,95000,7145
+Ford,Escort,1992,RS Cosworth,rare,rare,95000,7145
+The Flintstones,Flintmobile,1994,,common,rare,50000,1
+GAZ,13 Chaika,1965,,rare,rare,75000,3189
+Aston Martin,Vantage,2019,,rare,rare,95000,7500
+Porsche,718 Cayman GT4,2018,,uncommon,rare,115000,9000
+Porsche,718 Cayman GT4,2021,,rare,rare,115000,9000
+Plymouth,Barracuda,1971,Cuda,common,rare,85000,6602
+Aston Martin,DB11,2018,,uncommon,rare,105000,8200
+Aston Martin,Vantage,2018,,rare,rare,95000,7500
+Lamborghini,Gallardo,2011,LP550,ultra_rare,rare,135000,14022
+Bentley,S3,1963,,rare,rare,60000,1286
+Ferrari,360 Modena,2002,Spider,rare,rare,95000,7565
+Ferrari,F430,2005,,rare,rare,135000,15000
+Jaguar,XK140,1956,,ultra_rare,rare,105000,8937
+Lamborghini,Huracan,2021,,rare,rare,260000,29795
+Lamborghini,Gallardo,2010,,rare,rare,130000,14022
+Lamborghini,Gallardo LP560-4,2010,,rare,rare,130000,14022
+Lamborghini,Gallardo LP 560-4,2010,,rare,rare,130000,14022
+Lamborghini,Huracan,2020,,uncommon,rare,260000,29795
+Lamborghini,Huracan,2020,EVO,common,rare,260000,29795
+Ferrari,F430,2007,,rare,rare,135000,15000
+Triumph,TR5,1968,,uncommon,rare,65000,2947
+Lamborghini,Huracan,2023,,rare,rare,260000,29795
+Lamborghini,Huracan,2019,EVO,common,rare,260000,29795
+Ferrari,308 GT4,1977,,ultra_rare,rare,65000,2826
+Lamborghini,Huracan,2021,EVO,common,rare,260000,29795
+Lamborghini,Huracan,2019,,common,rare,260000,29795
+Ferrari,California,2012,,rare,rare,100000,10000
+Lamborghini,Huracan,2022,,rare,rare,260000,29795
+Jaguar,XK120,1952,,rare,rare,115000,12055
+Ferrari,360 Modena,2000,Modena,rare,rare,95000,8800
+Ferrari,360 Modena,2003,,common,rare,95000,8800
+Bentley,Continental GT,2022,,rare,rare,180000,22000
+Ferrari,400i,1982,,rare,rare,55000,1305
+Dodge,Coronet,1970,R/T or Super Bee (performance trim suggested by hood scoop and color),common,rare,60000,2615
+Bentley,Continental GT,2020,,uncommon,rare,180000,22000
+Bentley,Continental GTC,2015,,uncommon,rare,85000,9200
+Chevrolet,Chevelle SS,1970,,rare,rare,85000,8773
+Audi,R8,2018,,ultra_rare,rare,135000,19500
+Rolls-Royce,Ghost,2015,,uncommon,rare,110000,13000
+Audi,R8,2017,,common,rare,135000,19500
+Lotus,Cortina,1965,,ultra_rare,rare,65000,3306
+Acura,NSX,2000,,rare,rare,130000,18685
+Honda,NSX,1998,,rare,rare,130000,18685
+Lamborghini,Huracan,2018,Spyder,rare,rare,220000,29795
+Lamborghini,Huracan,2018,,rare,rare,210000,29795
+Buick,Limited,1958,,uncommon,rare,75000,7438
+Lamborghini,Huracan,2016,,rare,rare,210000,29795
+Lamborghini,Gallardo,2007,,rare,rare,110000,14022
+Lamborghini,Urus,2023,,rare,rare,250000,38000
+Acura,NSX,1999,,rare,rare,130000,18685
+Lamborghini,Gallardo,2008,,rare,rare,110000,14022
+Lamborghini,Huracan,2015,,rare,rare,210000,29795
+Lamborghini,Huracan,2017,,common,rare,210000,29795
+Lamborghini,Gallardo,2006,,uncommon,rare,110000,14022
+Lamborghini,Gallardo,2005,,rare,rare,110000,14022
+Audi,Quattro,1985,,common,rare,85000,11452
+Hummer,H1,2002,Truck,uncommon,rare,85000,11818
+Dodge,Viper,1999,GTS,common,rare,80000,10422
+BMW,M3 Touring,2023,,common,rare,105000,17000
+Porsche,356,1958,,uncommon,rare,120000,21045
+Mercedes-Benz,190 SL,1960,W121,uncommon,rare,130000,25881
+Dodge,Challenger,1970,R/T,ultra_rare,rare,110000,18512
+Mercedes-Benz,190SL,1960,,rare,rare,130000,25881
+Shelby,Mustang,2020,GT500,uncommon,rare,85000,14000
+Lancia,Delta HF Integrale,1990,,common,rare,75000,9841
+Mercedes-Benz,190 SL,1961,,uncommon,rare,130000,25881
+Mercedes-Benz,190 SL,1959,,rare,uncommon,130000,25881
+Ford,Mustang,2020,Shelby GT500,common,uncommon,85000,14000
+Lamborghini,Urus,2020,,rare,uncommon,200000,38000
+Lamborghini,Urus,2022,,uncommon,uncommon,200000,38000
+Honda,NSX,1992,,common,uncommon,95000,18685
+Mercury,Cougar,1969,Eliminator,common,uncommon,55000,4676
+Lamborghini,Urus,2021,,uncommon,uncommon,200000,38000
+Mercedes-Benz,SL,1968,,uncommon,uncommon,115000,23885
+Mercedes-Benz,280 SL,1970,,uncommon,uncommon,115000,23885
+Mercedes-Benz,190 SL,1968,W113,uncommon,uncommon,130000,25881
+Dodge,Charger R/T,1969,,rare,uncommon,100000,20057
+Dodge,Charger,1969,R/T,rare,uncommon,100000,20057
+Mercedes-Benz,SL-Class,1969,W113,rare,uncommon,115000,23885
+Mercedes-Benz,SL,1969,W113,rare,uncommon,115000,23885
+BMW,M3,1989,E30,common,uncommon,85000,17970
+Mercedes-Benz,SL-Class,1968,,uncommon,uncommon,115000,23885
+BMW,M3,1988,,common,uncommon,85000,17970
+BMW,M3,1988,E30,common,uncommon,85000,17970
+DMC,DeLorean,1981,,ultra_rare,uncommon,65000,8975
+Chevrolet,Camaro Z/28,1969,,rare,uncommon,95000,20302
+Chevrolet,Camaro,1969,Z/28,common,uncommon,95000,20302
+DMC,Delorean,1981,,ultra_rare,uncommon,65000,8975
+Alfa Romeo,Giulietta Spider,1960,,rare,uncommon,85000,17096
+Morgan,Plus 4,2015,,common,uncommon,48000,2200
+Jaguar,E-Type,1970,,rare,uncommon,85000,18809
+GMC,Hummer EV,2023,,rare,uncommon,85000,18000
+BMW,M3,1988,E30,common,uncommon,85000,17970
+Dodge,Viper,1996,,rare,uncommon,55000,6700
+Jaguar,E-Type,1965,,common,uncommon,130000,38419
+Austin-Healy,3000,1965,,uncommon,uncommon,75000,17712
+Porsche,911 Safari,1980,,rare,uncommon,200000,58740
+Porsche,356,1963,,rare,uncommon,115000,30963
+Fiat,Dino Coupe,1969,,uncommon,uncommon,45000,3670
+GMC,Hummer EV,2025,SUV,rare,uncommon,85000,22000
+Bentley,Continental GT,2015,,uncommon,uncommon,75000,19000
+Nissan,Skyline GT-R,1996,R32,uncommon,uncommon,70000,16668
+Audi,R8,2013,,rare,uncommon,95000,26000
+GMC,Hummer EV,2023,SUV,uncommon,uncommon,85000,22000
+Audi,e-tron GT,2025,,common,uncommon,115000,37000
+Abarth,500,1970,,uncommon,uncommon,45000,3500
+Audi,e-tron GT,2026,,common,uncommon,115000,37000
+Ferrari,Mondial,1983,QV,common,uncommon,40000,1145
+Volvo,EX90,2024,,common,uncommon,80000,22000
+Mercedes-Benz,AMG GT,2018,,uncommon,uncommon,90000,28000
+Mercedes-AMG,GT,2018,,uncommon,uncommon,85000,28000
+Austin-Healy,3000,1960,,rare,uncommon,65000,13650
+BMW,Mini,2020,John Cooper Works GP,rare,uncommon,45000,3000
+Mercedes-Benz,S-Class,2022,Maybach,uncommon,uncommon,140000,55000
+Mercedes-AMG,E63,2018,AMG,common,uncommon,68000,18000
+Mercedes-AMG,GT,2016,,uncommon,uncommon,85000,28000
+Oldsmobile,Cutlass 442,1970,,rare,uncommon,70000,19330
+Mercedes-AMG,GT,2017,,uncommon,uncommon,85000,28000
+Ford,Focus,1999,RS,rare,uncommon,45000,4501
+MG,Cyberster,2024,,common,uncommon,60000,14000
+Ford,Mustang,2024,Dark Horse,rare,uncommon,60000,14000
+Citroën,SM,1972,,uncommon,uncommon,55000,12920
+Toyota,Supra,1998,,common,uncommon,110000,45000
+Buick,Roadmaster,1958,75 Riviera,rare,uncommon,60000,14054
+Nissan,GT-R,2020,,rare,uncommon,115000,48000
+Toyota,Supra,1995,,uncommon,uncommon,110000,45000
+Nissan,GT-R,2018,,rare,uncommon,115000,48000
+Alfa Romeo,Giulia GT,1965,,rare,uncommon,65000,21902
+Alfa Romeo,Giulia GT,1970,,rare,uncommon,65000,21902
+Toyota,Supra,1994,,common,uncommon,110000,45000
+AITO,RT,2024,,common,uncommon,35000,1000
+Nissan,GT-R,2017,,rare,uncommon,115000,48000
+Austin,A90,1958,Atlantic,ultra_rare,uncommon,45000,7981
+Austin,A90,1950,Atlantic,ultra_rare,uncommon,45000,7981
+Alfa Romeo,Giulia,2022,Quadrifolio,rare,uncommon,58000,17000
+Audi,R8,2010,,common,uncommon,70000,26000
+Imperial,Southampton,1961,,rare,uncommon,50000,12258
+Mercedes-AMG,G 63,2020,,common,uncommon,160000,75000
+Stelato,S9T,2025,,common,uncommon,48000,9000
+Austin,A90,1949,Atlantic,ultra_rare,uncommon,45000,7981
+BMW,i8,2015,,common,uncommon,60000,20500
+Ineos,Grenadier,2024,,uncommon,uncommon,72000,30000
+Holden,Torana,1976,,uncommon,uncommon,75000,35800
+BMW,3.0 CS,1973,E9,uncommon,uncommon,75000,30546
+Polestar,3,2024,,common,uncommon,62000,25000
+Chevrolet,Camaro,2014,ZL1,uncommon,uncommon,42000,8500
+Plymouth,Cuda,1970,,rare,uncommon,90000,55499
+Bentley,Continental GTC,2008,,uncommon,uncommon,42000,8300
+Shelby,GT350,2016,,rare,uncommon,58000,24000
+Nissan,GT-R,2015,,uncommon,uncommon,85000,48000
+Auto Union,1000 SP,1960,,common,uncommon,40000,6640
+Shelby,Mustang,2016,GT350,rare,uncommon,58000,24000
+Chevrolet,Camaro,2015,ZL1,uncommon,uncommon,42000,8500
+Chrysler,Imperial,1958,,rare,uncommon,50000,16133
+Nissan,GT-R,2012,,uncommon,uncommon,85000,48000
+Mercedes-Benz,S-Class,2018,Maybach,uncommon,uncommon,85000,60000
+Bentley,Continental GT Convertible,2008,,uncommon,uncommon,42000,8300
+BMW,M5,1992,E34,common,uncommon,45000,12254
+Mitsubishi,Lancer Evolution IX,2006,,uncommon,uncommon,50000,18000
+BMW,X6 M,2016,,common,uncommon,42000,11000
+Audi,e-tron GT,2024,,common,uncommon,65000,37000
+Nissan,GT-R,2008,,rare,uncommon,75000,48000
+Chevrolet,Camaro ZL1,2013,,common,uncommon,40000,8500
+Dodge,Charger,2018,SRT Hellcat,uncommon,uncommon,55000,27000
+Audi,e-tron GT,2022,,uncommon,uncommon,65000,37000
+Nio,ES7,2023,,common,uncommon,55000,26000
+NIO,ES7,2022,,common,uncommon,55000,26000
+Chevrolet,Nova SS,1970,,rare,uncommon,48000,19558
+BMW,M4,2022,,common,uncommon,75000,60000
+Aston Martin,DB9,2010,,rare,uncommon,45000,16500
+Ford,Mustang,1969,Mach 1,rare,uncommon,85000,72458
+Nissan,Skyline GT-R,1994,R32,rare,uncommon,60000,43937
+Subaru,Impreza WRX,1999,STi,rare,uncommon,42000,13000
+Nissan,Skyline GT-R,1990,R32,uncommon,uncommon,60000,43937
+Plymouth,Barracuda,1970,,uncommon,uncommon,65000,55499
+BMW,M3,2021,G80,common,uncommon,72000,62000
+Chevrolet,Corvette,1959,,rare,uncommon,80000,69015
+Maserati,GranTurismo,2013,,rare,uncommon,50000,28805
+Nissan,Skyline GT-R,1992,R32,rare,uncommon,60000,43937
+Chevrolet,Corvette,1959,C1,uncommon,uncommon,80000,69015
+Chevrolet,Corvette C1,1959,,uncommon,uncommon,80000,69015
+Chevrolet,Corvette C1,1958,,uncommon,uncommon,80000,69015
+AMC,AMX,1969,390,common,uncommon,45000,19134
+Nissan,Skyline GT-R,1991,R32,rare,uncommon,60000,43937
+Ford,Focus,2010,RS,rare,uncommon,38000,11500
+Porsche,911,1985,,common,uncommon,85000,76473
+Honda,Integra Type R,1998,,common,uncommon,48000,28000
+Porsche,911,1987,,uncommon,uncommon,85000,76473
+Ford,Focus RS,2009,,uncommon,uncommon,38000,11500
+Zimmer,Golden Spirit,1985,,ultra_rare,uncommon,28000,1500
+Mazda,RX-7,2001,,common,uncommon,68000,68589
+Mazda,RX-7,1999,,uncommon,uncommon,68000,68589
+Mazda,RX-7,2000,,rare,uncommon,68000,68589
+Chevrolet,El Camino SS,1970,,uncommon,uncommon,52000,40000
+BMW,2002,1973,,uncommon,uncommon,50000,38703
+BMW,M6,2015,,common,uncommon,38000,13000
+BMW,M5,2000,,common,uncommon,42000,20482
+Dodge,Challenger,2018,SRT Hellcat Widebody,common,uncommon,62000,62000
+Mitsubishi,Lancer Evolution,2005,,uncommon,uncommon,42000,24000
+Honda,Civic Type R,1998,,uncommon,uncommon,38000,16000
+BMW,2002,1974,,uncommon,uncommon,50000,38703
+Chevrolet,Chevelle SS,1972,,rare,uncommon,42000,24946
+Dodge,Super Bee,1970,Super Bee,common,uncommon,70000,83000
+GAZ,12 ZIM,1950,,rare,uncommon,40000,21527
+Lotus,Elise,2009,,common,uncommon,42000,22000
+Plymouth,Road Runner,1971,,rare,uncommon,50000,55000
+Dodge,Coronet Super Bee,1970,,rare,uncommon,65000,83000
+BMW,M2,2019,CSL,common,uncommon,50000,58000
+Mazda,RX-7,1998,,common,uncommon,58000,68589
+Mazda,RX-7,1995,,common,uncommon,58000,68589
+Ford,Fairlane Sunliner,1956,,rare,uncommon,50000,58147
+Mazda,RX-7,1995,FD3S,common,uncommon,58000,68589
+Dodge,Challenger,2018,SRT Hellcat,rare,uncommon,55000,62000
+Volvo,P1800,1965,,rare,uncommon,45000,39407
+Dodge,Coronet Super Bee,1968,,rare,uncommon,65000,83000
+Chevrolet,Corvette C2,1965,,uncommon,uncommon,78000,117966
+Nissan,Silvia,2000,,uncommon,uncommon,45000,43000
+Chevrolet,Corvette,1964,,common,uncommon,75000,117966
+BMW,Z4,2020,,common,uncommon,50000,60000
+Ford,Capri EV,2025,,common,uncommon,45000,45000
+Cadillac,DeVille,1959,,rare,uncommon,70000,108000
+Chevrolet,El Camino SS,1968,,uncommon,uncommon,45000,40000
+Chevrolet,Chevelle,1969,SS 396,common,uncommon,60000,86307
+Mercedes-AMG,C63S,2017,Coupe Edition 1,rare,uncommon,55000,75000
+Mercedes-Benz,560 SEC,1985,C126,common,uncommon,38000,28929
+Bentley,Continental GT,2008,,uncommon,uncommon,35000,23500
+Porsche,718 Cayman,2020,,uncommon,uncommon,55000,75000
+Cadillac,Coupe de Ville,1959,,uncommon,uncommon,65000,108000
+Ford,Capri,2024,,common,uncommon,45000,45000
+Ford,Thunderbird,1956,,rare,uncommon,45000,53166
+Porsche,Cayman,2014,,uncommon,uncommon,42000,38000
+Bentley,Continental GT,2006,,common,uncommon,35000,23500
+Toyota,Supra,2020,,common,uncommon,48000,65000
+Mercedes-AMG,C 63 S,2018,,common,uncommon,52000,75000
+Toyota,Supra,2020,GR,common,uncommon,48000,65000
+Toyota,GR Supra,2020,,uncommon,uncommon,48000,65000
+Cadillac,Coupe DeVille,1960,,rare,uncommon,65000,108000
+Mercedes-Benz,AMG C63,2017,,common,uncommon,50000,75000
+Dodge,Charger,1967,,rare,uncommon,45000,53132
+Toyota,Supra,2022,,uncommon,uncommon,48000,65000
+Plymouth,Barracuda,1971,,rare,uncommon,65000,126000
+Pontiac,Firebird Trans Am,1977,,uncommon,uncommon,48000,68745
+Mercedes-AMG,C-Class,2018,AMG,common,uncommon,48000,75000
+Porsche,Boxster,2014,981,common,uncommon,40000,40000
+Ford,Thunderbird,1955,,rare,uncommon,42000,53166
+Cadillac,Series 62,1959,,rare,uncommon,65000,140000
+Pontiac,GTO,1973,,uncommon,uncommon,25000,4806
+Plymouth,Cuda,1972,,rare,uncommon,60000,126000
+Jaguar,Mark 2,1960,,rare,uncommon,50000,83976
+Chevrolet,Chevelle SS,1966,,rare,uncommon,65000,135400
+Jaguar,Mark 2,1965,,rare,uncommon,50000,83976
+Jaguar,F-Type,2021,,uncommon,uncommon,50000,87731
+Chevrolet,Chevelle SS 396,1967,,rare,uncommon,65000,135400
+Triumph,TR4A,1966,,common,uncommon,34000,28465
+Honda,Civic Type R,2020,FK8,uncommon,uncommon,40000,47200
+Cadillac,Series 62,1958,,rare,uncommon,65000,140000
+Lotus,Elise S,2005,,rare,uncommon,32000,22000
+Lincoln,Continental,1961,,rare,uncommon,50000,87395
+TVR,Chimaera,1995,,rare,uncommon,24000,5256
+Jaguar,F-Type,2020,,rare,uncommon,50000,87731
+Volkswagen,California,2017,,common,uncommon,55000,105000
+Honda,Civic,2019,Type R,uncommon,uncommon,38000,47200
+Porsche,Taycan,2022,,uncommon,uncommon,70000,170000
+Avatr,11,2023,,common,uncommon,40000,48000
+Honda,Civic,2017,Type R,uncommon,uncommon,38000,47200
+Pontiac,Firebird Trans Am,1978,,uncommon,uncommon,50000,93341
+BMW,M3,2010,,common,uncommon,42000,65985
+Honda,Civic,2018,Type R,common,uncommon,38000,47200
+Chevrolet,Impala,1958,,rare,uncommon,75000,181500
+Dodge,Challenger,1970,,common,uncommon,65000,165437
+Mercedes-Benz,G-Class,2020,,rare,uncommon,115000,270000
+Buick,Riviera,1965,,uncommon,uncommon,50000,112244
+Mitsubishi,Lancer,2012,Evolution X,uncommon,uncommon,34000,36000
+BMW,M3,2010,E92,uncommon,uncommon,42000,65985
+Mitsubishi,Lancer Evolution X,2010,,uncommon,uncommon,34000,36000
+Dodge,Challenger,1971,,uncommon,uncommon,65000,165437
+Mitsubishi,Lancer,2010,Evolution X,uncommon,uncommon,34000,36000
+Mitsubishi,Lancer Evolution,2012,Evolution,common,uncommon,34000,36000
+Mercedes-Benz,SL-Class,2016,,uncommon,uncommon,45000,75000
+Honda,Civic Type R,2018,,uncommon,uncommon,36000,47200
+Porsche,911,2017,,common,uncommon,90000,233540
+Skoda,Felicia,1962,,rare,uncommon,28000,14863
+Mercedes-Benz,E63 AMG,2012,,common,uncommon,30000,20000
+Renault,Espace,2023,E-Tech,common,uncommon,36000,50000
+BMW,M4,2017,,common,uncommon,42000,75000
+VinFast,VF 7,2020,,common,uncommon,32000,30000
+Chevrolet,Corvette,2020,,uncommon,uncommon,68000,194892
+Chevrolet,Corvette C8,2022,,common,uncommon,68000,194892
+Toyota,4Runner,2025,TRD,common,uncommon,50000,130000
+Chevrolet,Corvette,2022,,rare,uncommon,68000,194892
+Alfa Romeo,GT Junior,1970,,uncommon,uncommon,45000,91964
+Porsche,944,1989,,uncommon,uncommon,28000,14071
+BMW,M4,2016,F82,common,uncommon,42000,75000
+Alfa Romeo,GT Junior,1972,,rare,uncommon,45000,91964
+BMW,M4,2016,,uncommon,uncommon,42000,75000
+BMW,M4,2015,,common,uncommon,42000,75000
+Ford,Mustang,2008,Bullitt,common,uncommon,22000,6900
+Lotus,Elise,2001,,uncommon,uncommon,30000,22000
+Volkswagen,Golf,2024,R,common,uncommon,42000,80000
+BMW,M4,12018,,uncommon,uncommon,42000,75000
+Volkswagen,Golf,2023,R,common,uncommon,42000,80000
+XPeng,G9,2023,,common,uncommon,36000,60000
+Chevrolet,Impala,1957,,rare,uncommon,60000,181500
+Opel,Diplomat,1967,,common,uncommon,24000,9152
+Honda,Civic,2014,Type R,common,uncommon,26000,15000
+Maserati,Quattroporte,2015,,uncommon,uncommon,32000,42000
+Infiniti,Q60,2018,,uncommon,uncommon,32000,45000
+Volkswagen,Golf,2022,R,common,uncommon,42000,80000
+Subaru,Impreza WRX STI,2018,,common,uncommon,36000,65000
+Dodge,Charger,1968,,uncommon,uncommon,75000,231875
+Subaru,Impreza WRX STi,2018,,common,uncommon,36000,65000
+Autobianchi,Bianchina Trasformabile,1959,,uncommon,uncommon,32000,34500
+Subaru,WRX STI,2018,,common,uncommon,36000,65000
+Plymouth,Road Runner,1970,,uncommon,uncommon,55000,170800
+Dodge,Charger,1969,,rare,uncommon,75000,231875
+Nissan,Fairlady Z,1975,,common,uncommon,40000,80000
+Audi,S5,2018,,common,uncommon,34000,60000
+Plymouth,Road Runner,1969,,rare,uncommon,55000,170800
+Ford,Mustang,1971,Mach 1,rare,uncommon,42000,99344
+Dodge,Demon,1971,Six Pack,common,uncommon,45000,127000
+Opel,Grandland,2025,,common,uncommon,36000,70000
+Fiat,1200 Cabriolet,1960,,uncommon,uncommon,25000,14385
+Mercedes-Benz,C-Class,2013,AMG,uncommon,uncommon,32000,40000
+Dodge,Challenger,2021,Scat Pack Widebody,rare,uncommon,46000,150000
+Dodge,Challenger,2020,Widebody,rare,uncommon,46000,150000
+Buick,Wildcat,1970,,uncommon,uncommon,26000,23615
+Mercedes-Benz,G-Class,2010,,common,uncommon,60000,230000
+Mercedes-Benz,170V,1938,W136,uncommon,uncommon,35000,75006
+BMW,1802 Touring,1973,,uncommon,uncommon,28000,30206
+Mercedes-Benz,G-Class,2015,,common,uncommon,60000,230000
+Pontiac,GTO,1968,,rare,uncommon,58000,216200
+Pontiac,GTO,1969,,rare,uncommon,58000,216200
+Pontiac,GTO,1971,,rare,uncommon,58000,216200
+Alta,200,1965,,ultra_rare,uncommon,15000,100
+Pontiac,GTO,1970,,uncommon,uncommon,58000,216200
+Mercedes-Benz,S-Class,2021,,uncommon,uncommon,75000,320000
+Triumph,GT6,1972,,rare,uncommon,22000,13042
+Dodge,Challenger,1972,,ultra_rare,uncommon,45000,165437
+Pontiac,GTO,1965,,rare,uncommon,65000,286470
+Pontiac,GTO,1966,,uncommon,uncommon,65000,286470
+Tank,500,2022,,common,uncommon,50000,200000
+Datsun,240Z,1972,,uncommon,uncommon,45000,168584
+Dodge,Challenger,1973,,ultra_rare,uncommon,45000,165437
+Tank,500,2023,,common,uncommon,50000,200000
+Triumph,TR3,1958,,uncommon,uncommon,30000,58236
+Audi,S5 Sportback,2018,,common,uncommon,34000,85000
+Ford,Edge L,2023,,common,uncommon,30000,60000
+Dodge,Challenger,2018,SRT,uncommon,uncommon,40000,150000
+Honda,S2000,2004,,common,uncommon,35000,113889
+Lexus,LBX,2024,,common,uncommon,33000,90000
+Subaru,Impreza WRX STI,2004,,uncommon,uncommon,32000,80000
+Mercedes-Benz,220S,1958,W180,uncommon,uncommon,28000,55279
+Lexus,LBX,2023,,common,uncommon,33000,90000
+Honda,S2000,2005,,common,uncommon,35000,113889
+Subaru,Impreza WRX STi,2004,,uncommon,uncommon,32000,80000
+Toyota,Chaser,1999,,uncommon,uncommon,35000,120000
+Honda,S2000,2006,,uncommon,uncommon,35000,113889
+Hummer,H3T,2009,,rare,uncommon,18000,6100
+Subaru,Impreza WRX STI,2010,,common,uncommon,28000,55000
+Ford,Mustang,1972,Mach 1,rare,uncommon,32000,99344
+BMW,X6,2020,,uncommon,uncommon,54000,270000
+Dodge,Challenger,2015,SRT,rare,uncommon,38000,150000
+Dodge,Challenger,2018,R/T Scat Pack,rare,uncommon,36000,150000
+Ford,Model B,1932,,ultra_rare,uncommon,35000,133539
+Pontiac,Firebird,1968,,uncommon,uncommon,50000,277476
+Hummer,H3T,2007,,ultra_rare,uncommon,18000,6100
+MG,MGA,1960,,uncommon,uncommon,32000,101476
+Xiaomi,YU7,2025,,common,uncommon,37000,152344
+Jaguar,XK,2010,,uncommon,uncommon,27000,54000
+Jaguar,XK,2012,,common,uncommon,27000,54000
+VinFast,Limo Green,2022,,common,uncommon,28000,60000
+Chevrolet,Corvette C7,2015,,common,uncommon,42000,189507
+Mini,Cooper Electric,2024,Electric,common,uncommon,32000,85000
+Mercedes-Benz,SLC,2017,AMG SLC 43,common,uncommon,36000,160000
+Cadillac,Escalade,2018,,uncommon,uncommon,42000,200000
+Pontiac,Firebird,1969,,rare,uncommon,50000,277476
+Opel,GT,1970,,uncommon,uncommon,32000,103463
+Ford,Model 18,1932,,uncommon,uncommon,50000,298647
+NSU,Ro 80,1969,,common,uncommon,24000,37398
+Pontiac,Firebird,1967,,uncommon,uncommon,50000,277476
+Subaru,Impreza,2002,STi,rare,uncommon,30000,80000
+NSU,TT,1967,,uncommon,uncommon,28000,63289
+NSU,Ro 80,1975,,rare,uncommon,24000,37398
+BMW,Isetta,1955,,ultra_rare,uncommon,35000,161728
+BMW,Isetta,1966,,rare,uncommon,35000,161728
+Renault,5 E-Tech Electric,2024,,common,uncommon,32000,120000
+Kia,Stinger,2019,GT,uncommon,uncommon,32000,130000
+Buick,Riviera,1972,,uncommon,uncommon,32000,101618
+Plymouth,Barracuda,1967,,uncommon,uncommon,32000,140000
+Zeekr,X,2023,,common,uncommon,30000,90000
+Opel,GT,1968,,common,uncommon,32000,103463
+Audi,A5 Cabriolet,2019,,common,uncommon,30000,95000
+Volkswagen,Golf,2018,R,common,uncommon,32000,150000
+Datsun,240Z,1975,,rare,uncommon,35000,168584
+Audi,A5 Cabriolet,2018,,common,uncommon,30000,95000
+Oldsmobile,Rocket 98,1950,,ultra_rare,uncommon,30000,106220
+smart,#1,2023,,uncommon,uncommon,30000,95000
+Volkswagen,Scirocco,2015,R,rare,uncommon,22000,45000
+AITO,M5,2023,,common,uncommon,33000,167373
+Jaguar,F-Pace,2021,,uncommon,uncommon,46000,330000
+Mercedes-Benz,500 SL,1985,,common,uncommon,40000,237287
+Toyota,Corolla AE86 Trueno,1985,,common,uncommon,42000,260000
+Nio,ES6,2023,,common,uncommon,45000,290000
+Dodge,Charger,1973,,rare,uncommon,45000,349000
+AMC,Javelin,1972,,uncommon,uncommon,28000,94000
+Toyota,Sprinter Trueno,1986,AE86,rare,uncommon,42000,260000
+Skoda,Enyaq iV,2026,85,common,uncommon,48000,370000
+AMC,Javelin,1973,,uncommon,uncommon,28000,94000
+Zeekr,001,2025,,common,uncommon,42000,288500
+Ford,Falcon XP,1965,,rare,uncommon,25000,70998
+Volkswagen,Golf,2024,GTI,common,uncommon,32000,170000
+Toyota,Sprinter Trueno (AE86),1985,,common,uncommon,42000,260000
+Dodge,Charger,1972,,rare,uncommon,45000,349000
+Volkswagen,Golf,2020,GTI,common,uncommon,32000,170000
+Chevrolet,Camaro,1969,SS,uncommon,uncommon,78000,699138
+Chevrolet,Camaro SS,1968,,rare,uncommon,76000,699138
+Chevrolet,Camaro,1969,SS 396,common,uncommon,78000,699138
+Zeekr,001,2022,,uncommon,uncommon,42000,288500
+Nissan,Silvia,1995,,uncommon,uncommon,26000,85000
+Nissan,Silvia,1996,,common,uncommon,26000,85000
+Chevrolet,Camaro,1968,SS,common,uncommon,75000,699138
+Nissan,300ZX,1993,,rare,uncommon,32000,164170
+Chevrolet,Camaro SS,1969,,rare,uncommon,76000,699138
+Plymouth,VIP,1967,,uncommon,uncommon,18000,18500
+VinFast,VF e34,2022,,common,uncommon,20000,40000
+Nissan,Silvia,1997,,common,uncommon,26000,85000
+Volkswagen,ID.5,2022,,common,uncommon,28000,100000
+Volkswagen,Scirocco,2016,R,common,uncommon,22000,45000
+Pontiac,Grand Prix,1969,,uncommon,uncommon,28000,112486
+Dodge,Charger,1971,,common,uncommon,45000,349000
+Nissan,300ZX,1994,,common,uncommon,32000,164170
+Nissan,Fairlady,1994,Z,rare,uncommon,32000,164170
+Toyota,MR2,1998,,uncommon,uncommon,28000,138000
+Mini,Cooper,2024,S,common,uncommon,33000,210000
+MINI,Cooper,2024,S,common,uncommon,33000,210000
+Toyota,MR2,1995,,uncommon,uncommon,28000,138000
+Porsche,Panamera S E-Hybrid,2015,,common,uncommon,30000,163000
+Porsche,Boxster,2008,987,common,uncommon,24000,72000
+Porsche,Panamera,2015,S E-Hybrid,common,uncommon,30000,163000
+DS Automobiles,DS 4,2022,,common,uncommon,24000,75000
+Ford,Thunderbird,1959,,uncommon,uncommon,32000,198191
+Volkswagen,Golf,2022,GTI,common,uncommon,32000,170000
+Chevrolet,Confederate,1932,,uncommon,uncommon,40000,313404
+Chevrolet,Camaro SS,1967,,rare,uncommon,65000,699138
+Toyota,MR2,1994,,common,uncommon,28000,138000
+Mercedes-Benz,S-Class,2018,W222,uncommon,uncommon,50000,500000
+MEBEA,Robin,1976,,uncommon,uncommon,10000,600
+VinFast,Lux A2.0,2019,,rare,uncommon,18000,25000
+Porsche,Panamera,2012,S,common,uncommon,28000,163000
+Arcfox,Kaola,2023,,common,uncommon,18000,25000
+DS,4,2021,,common,uncommon,22000,75000
+Porsche,Panamera,2012,,uncommon,uncommon,28000,163000
+Dodge,Polara,1964,,common,uncommon,25000,95000
+Chevrolet,Colorado,2023,,common,uncommon,34000,250000
+Genesis,G80,2022,,common,uncommon,38000,330000
+Nissan,Skyline,1974,,rare,uncommon,60000,670562
+MG,VS,2023,,common,uncommon,18000,30000
+Peugeot,204 Cabriolet,1968,,uncommon,uncommon,15000,18181
+Porsche,Panamera,2011,,common,uncommon,28000,163000
+Porsche,Panamera,2014,,uncommon,uncommon,28000,163000
+Alfa Romeo,Spider,1975,,uncommon,uncommon,25000,124105
+Audi,TT,2017,,common,uncommon,27000,153000
+BMW,6 Series Gran Coupe,2013,,uncommon,uncommon,20000,62000
+Audi,TT,2018,,uncommon,uncommon,27000,153000
+Chevrolet,Camaro,1969,RS (Rally Sport),common,uncommon,58000,699138
+Cadillac,Eldorado,1968,,rare,uncommon,24000,100000
+MG,VS,2022,,common,uncommon,18000,30000
+Pontiac,Deluxe,1939,,uncommon,uncommon,25000,144340
+Toyota,Crown,2018,,common,uncommon,26000,150000
+Nissan,180SX,1991,,common,uncommon,24000,120000
+Dodge,Challenger,2010,SRT8,rare,uncommon,25000,150000
+Hongqi,H7,2017,,common,uncommon,16000,25000
+Hongqi,H7,2018,,common,uncommon,16000,25000
+Mitsubishi,Triton,2024,,common,uncommon,33000,300000
+Chevrolet,Camaro,1969,,common,uncommon,50000,699138
+Chevrolet,Camaro,1968,,uncommon,uncommon,50000,699138
+AITO,M7,2022,,common,uncommon,38000,404708
+Dodge,Coronet,1966,440,common,uncommon,32000,250842
+Mercedes-Benz,W123 Coupe,1980,,uncommon,uncommon,22000,99884
+Jaguar,XK,2008,,common,uncommon,18000,54000
+Chevrolet,Corvette C3,1971,Stingray,uncommon,uncommon,42000,542861
+Chevrolet,Corvette,2008,,uncommon,uncommon,28000,215123
+Jaguar,XK,2007,,uncommon,uncommon,18000,54000
+Ford,Bronco,2022,Black Diamond,common,uncommon,45000,620000
+AION,RT,2022,,common,uncommon,18000,55000
+Chevrolet,Corvette,1969,,rare,uncommon,42000,542861
+Chevrolet,Corvette Stingray,1971,,uncommon,common,42000,542861
+Chevrolet,Camaro,1967,,common,common,48000,699138
+Ford,Bronco,2024,Black Diamond,common,common,45000,620000
+Chevrolet,Camaro,1966,,rare,common,48000,699138
+Buick,Riviera,1969,,common,common,28000,227669
+Jeep,Gladiator,2020,Mojave,common,common,36000,430000
+Buick,Riviera,1968,,uncommon,common,28000,227669
+Jeep,Gladiator,2022,,common,common,36000,430000
+Nissan,370Z,2015,,common,common,22000,130000
+Isuzu,MU-X,2020,,common,common,32000,330000
+Toyota,Supra,1991,,uncommon,common,28000,241471
+Datsun,280Z,1977,,common,common,28000,230128
+Chevrolet,Corvette,1969,Stingray,common,common,42000,542861
+Ford,F-100,1955,,rare,common,38000,470000
+Cupra,Born,2023,,common,common,25000,190000
+Isuzu,MU-X,2021,B7 Plus,common,common,32000,330000
+Nissan,Fairlady 280Z,1978,,common,common,28000,230128
+Chevrolet,Corvette,1971,,rare,common,42000,542861
+Ford,Deluxe,1938,,ultra_rare,common,35000,410000
+Nissan,370Z,2010,,common,common,22000,130000
+Alfa Romeo,Alfetta,1974,GT,uncommon,common,22000,136275
+Cupra,Born,2024,,common,common,25000,190000
+Mitsubishi,XFORCE,2023,,common,common,20000,95000
+Oldsmobile,Cutlass 442,1976,442,common,common,15000,37000
+Oldsmobile,Dynamic 88,1961,,uncommon,common,22000,142000
+Mitsubishi,XForce,2023,,common,common,20000,95000
+Mercedes-Benz,220S,1962,W111,uncommon,common,22000,161119
+Land Rover,Defender 110,2013,,common,common,50000,850000
+Mitsubishi,Xforce,2023,,common,common,20000,95000
+Li Auto,L6,2024,,common,common,33000,400000
+Skoda,Enyaq iV,2022,,common,common,32000,370000
+Nissan,280,1975,Fairlady Z,uncommon,common,28000,230128
+Toyota,Supra,1992,,rare,common,28000,241471
+Chevrolet,Impala,1960,,rare,common,60000,984000
+Toyota,Supra,1989,,uncommon,common,28000,241471
+Subaru,Impreza WRX,2018,,common,common,24000,190000
+Chevrolet,Impala,1959,,rare,common,60000,984000
+Xiaomi,SU7,2024,,common,common,32000,397506
+Volkswagen,Tiguan,2025,,common,common,40000,600000
+Subaru,BRZ,2015,,common,common,18000,80000
+Subaru,Impreza WRX,2016,,common,common,24000,190000
+Ford,Thunderbird,1965,,common,common,27000,236600
+Alfa Romeo,Giulia,2020,,common,common,24000,195000
+Mercedes-Benz,SLK-Class,2014,,common,common,22000,160000
+Land Rover,Defender,2008,,common,common,48000,850000
+Mini,Pickup,1979,,uncommon,common,16000,58179
+Jeep,Avenger,2023,,common,common,28000,270000
+Renault,Megane,2022,E-Tech Electric,common,common,24000,190000
+Land Rover,Defender,2015,,common,common,48000,850000
+Chery,Tiggo 9,2023,,common,common,26000,230000
+Buick,Century/Special,1955,,uncommon,common,45000,738814
+Mercedes-Benz,C-Class Coupe,2017,AMG Line,common,common,24000,200000
+Volkswagen,Tiguan,2024,,common,common,38000,600000
+VinFast,VF 5,2023,,common,common,19000,110000
+Alfa Romeo,Giulia,2018,,uncommon,common,24000,195000
+Subaru,BRZ,2016,,common,common,18000,80000
+Nissan,Pao,1990,,common,common,14000,31352
+VinFast,VF 5,2022,,common,common,19000,110000
+Toyota,bZ4X,2023,,common,common,26000,240000
+Land Rover,Defender,1994,90,common,common,45000,850000
+Auto Union,1000 Coupe,1961,,common,common,22000,171008
+Ford,Mustang Mach-E,2021,,uncommon,common,28000,330000
+Mercedes-Benz,SL-Class,1985,,rare,common,25000,237287
+Mercedes-Benz,SL,1980,R107,common,common,25000,237287
+Dodge,3700 GT,1972,,rare,common,12000,17500
+Xpeng,G3i,2021,,common,common,16000,65000
+Deepal,S07,2023,,common,common,24000,210000
+Deepal,S7,2023,,common,common,24000,210000
+Ford,Gran Torino,1972,,uncommon,common,32000,496645
+Porsche,Macan,2021,S,common,common,48000,900000
+Mercedes-Benz,SL-Class,1982,,uncommon,common,25000,237287
+Nissan,240SX,1994,,uncommon,common,17000,80000
+Chevrolet,Bel Air,1958,,uncommon,common,35000,592000
+Mercedes-Benz,SL-Class,1980,,uncommon,common,25000,237287
+Mercedes-Benz,S-Class,2015,W222,uncommon,common,32000,500000
+Jaguar,XJS,1985,,uncommon,common,18000,115413
+AM General,Humvee,1994,,uncommon,common,25000,281000
+Fiat,500,2024,,common,common,22000,200000
+Volkswagen,Karmann Ghia,1965,,rare,common,30000,445238
+AM General,Humvee,1990,,uncommon,common,25000,281000
+BMW,7 Series,2017,,uncommon,common,26000,328000
+Toyota,FJ Cruiser,2011,,common,common,30000,470000
+Volkswagen,Golf,1980,GTI,common,common,30000,461690
+Mercedes-Benz,230 C,1980,,common,common,17000,99884
+Ford,Fairlane 500,1957,,rare,common,32000,637161
+Honda,Civic Type R,2003,,uncommon,common,12000,35000
+Toyota,FJ Cruiser,2008,,common,common,30000,470000
+Toyota,FJ Cruiser,2012,,common,common,30000,470000
+Ford,F-Series,1951,,ultra_rare,common,32000,630000
+Aeolus,Haohan,2023,,common,common,14000,60000
+Deepal,SL03,2023,,common,common,20000,190000
+Honda,Civic,2004,Type R,common,common,12000,35000
+Toyota,Soarer,1988,,common,common,18000,141000
+Volkswagen,Karmann Ghia,1970,,uncommon,common,28000,445238
+Kia,Niro,2024,,common,common,28000,420000
+Mercury,Monterey,1963,,uncommon,common,20000,210000
+Kia,Niro EV,2021,,common,common,20000,215000
+Mercury,Monterey,1962,,uncommon,common,20000,210000
+Honda,Civic,2003,Type R,common,common,12000,35000
+Lexus,UX,2019,260h,common,common,25000,360000
+Mercedes-Benz,280SE,1969,,uncommon,common,25000,383361
+JMC,Vigus Pro,2022,,uncommon,common,15000,90000
+Borgward,Isabella,1958,,uncommon,common,20000,202862
+Lexus,UX,2022,,common,common,25000,360000
+Toyota,MR2,1986,,common,common,18000,163000
+Mercury,Cougar,1968,,uncommon,common,28000,437000
+Ford,F-1,1951,,uncommon,common,32000,630000
+Toyota,bZ3,2023,,common,common,18000,160000
+Mercedes-Benz,E 220 Cabriolet,2015,,common,common,18000,150000
+Mercedes-Benz,280SE,1965,W111,uncommon,common,25000,383361
+Dodge,Durango,2022,,common,common,37000,850000
+Volvo,S90,2020,,common,common,27000,430000
+Jaguar,E-Pace,2018,,uncommon,common,20000,200000
+Toyota,Innova Cross,2023,,common,common,28000,450000
+Mercedes-Benz,GLE,2021,,common,common,45000,1200000
+Kia,Niro EV,2020,,common,common,20000,215000
+Mercedes-Benz,280SE,1970,W108,uncommon,common,25000,383361
+Ford,Ranger,2024,,common,common,38000,900000
+Ford,Ranger,2023,,common,common,38000,900000
+Jaguar,XE,2018,25t,common,common,18000,200000
+Audi,A7 Sportback,2015,,common,common,22000,250000
+Porsche,944,1985,,uncommon,common,18000,163192
+Anadol,A1,1970,,rare,common,9000,19715
+Ford,Mustang,2021,,common,common,38000,900000
+Ford,Fairlane,1965,,common,common,19000,223954
+Toyota,86,2015,,common,common,19000,220000
+Toyota,GR 86,2017,,common,common,19000,220000
+Toyota,86,2018,,common,common,19000,220000
+BMW,3 Series GT,2015,,uncommon,common,16000,145000
+Toyota,86,2017,,common,common,19000,220000
+Toyota,GR 86,2018,,common,common,19000,220000
+Toyota,Alphard,2018,,uncommon,common,32000,700000
+Mercury,Comet,1962,,rare,common,17000,165305
+Chery,Fulwin T9,2024,,common,common,20000,260000
+Opel,Grandland,2022,,common,common,24000,420000
+Jaguar,XF,2016,,uncommon,common,17000,170000
+Porsche,Macan,2019,,common,common,34000,900000
+Jaguar,XJ,1985,Series 3,uncommon,common,15000,132952
+Honda,Civic Si,2008,,common,common,14000,110000
+Forthing,T5 EVO,2022,,common,common,15000,140000
+Forthing,T5 EVO,2021,,common,common,15000,140000
+BMW,2002,1970,,uncommon,common,32000,861940
+Citroën,DS,1969,,rare,common,45000,1455746
+Jaguar,XF,2018,,uncommon,common,17000,170000
+Fiat,Topolino,2023,,common,common,9000,30000
+Volkswagen,Tiguan,2024,eHybrid 330 TSI,common,common,27000,600000
+Chevrolet,Camaro,2015,SS,common,common,26000,500000
+Chevrolet,Camaro,1970,SS,common,common,55000,1811973
+Dacia,Duster,2024,,common,common,22000,400000
+Chevrolet,Bel Air,1957,,ultra_rare,common,65000,2140000
+Suzuki,XL7,2021,,common,common,16000,170000
+Subaru,360,1965,,uncommon,common,22000,392000
+Opel,Manta A,1972,,uncommon,common,24000,498553
+Lincoln,Continental Mark V,1978,,uncommon,common,18000,228262
+Chevrolet,Bel Air,1954,,uncommon,common,35000,1000000
+Chrysler,300S,2024,,common,common,30000,700000
+Chevrolet,Bel Air,1957,Bel Air,common,common,65000,2140000
+BMW,2002,1972,,uncommon,common,32000,861940
+Venucia,D60EV,2022,,common,common,11000,60000
+Suzuki,XL7,2020,,common,common,16000,170000
+Chevrolet,Corvette,2000,,common,common,18000,248715
+Toyota,MR2,2005,,uncommon,common,12000,77840
+Citroën,DS,1970,,uncommon,common,45000,1455746
+Fiat,124,1975,Sport Spider,uncommon,common,17000,198120
+BMW,1 Series,2021,128ti,common,common,30000,720000
+Pontiac,Firebird/Trans Am/Formula,1973,,rare,common,40000,1340000
+Suzuki,Twin,2004,,common,common,5000,10000
+Chevrolet,Biscayne,1960,,uncommon,common,26000,630000
+Chevrolet,Bel Air,1957,Wagon,uncommon,common,60000,2140000
+Chevrolet,Corvette C5,2000,,common,common,18000,248715
+Mercedes-Benz,GLB-Class,2021,,common,common,30000,850000
+Subaru,Chiffon,2018,,common,common,8000,25000
+Cadillac,Fleetwood Brougham,1977,,common,common,14000,112000
+Hyundai,Palisade,2020,,common,common,33000,1000000
+BMW,4 Series Gran Coupe,2017,,common,common,21000,395000
+Hyundai,Palisade,2022,,common,common,33000,1000000
+Volkswagen,Golf,2018,GTI,common,common,24000,500000
+Jeep,Wrangler,2024,Unlimited 4WD,common,common,46000,1650000
+Chevrolet,Bel Air Wagon,1957,,uncommon,common,60000,2140000
+Citroën,C5 Aircross,2022,,common,common,22000,470000
+Dodge,Challenger,2018,,uncommon,common,29000,780000
+Toyota,Land Cruiser 70 Series,2014,,common,common,55000,2000000
+Volkswagen,Tayron,2022,,common,common,26000,650000
+Ford,Fiesta,2015,ST,uncommon,common,14000,160000
+Peugeot,RCZ,2012,,common,common,11000,67980
+MG,One,2022,,common,common,15000,190000
+Citroën,C5 Aircross,2023,,common,common,22000,470000
+Chevrolet,Bel Air,1956,,uncommon,common,55000,2140000
+Chevrolet,Camaro RS/SS,1971,,rare,common,48000,1811973
+Kia,Carens,2023,,common,common,19000,330000
+Ford,Territory,2020,,common,common,22000,500000
+Cadillac,DeVille,1966,,rare,common,28000,800000
+Ford,Territory,2022,,common,common,22000,500000
+Chevrolet,Camaro,2012,,common,common,22000,500000
+Hyundai,Kona,2023,,common,common,25000,650000
+Mercedes-Benz,A-Class Sedan,2020,,common,common,22000,450000
+Citroën,DS,1965,,rare,common,40000,1455746
+Chevrolet,Camaro SS,1971,,rare,common,48000,1811973
+Chevrolet,Bel Air,1962,,uncommon,common,35000,1310000
+Hyundai,Kona,2024,,common,common,25000,650000
+Chevrolet,Bel Air,1955,,uncommon,common,55000,2140000
+Nissan,350Z,2006,Z33,common,common,17000,250000
+BMW,1-Series,2022,,common,common,26000,720000
+Ford,Territory,2023,,common,common,22000,500000
+Nissan,350Z,2006,,uncommon,common,17000,250000
+Citroën,C4,2022,,common,common,18000,330000
+Ford,Territory,2023,Titanium X,common,common,22000,500000
+Suzuki,Jimny,2020,,common,common,25000,700000
+Hyundai,Bayon,2023,,common,common,16000,240000
+Toyota,Land Cruiser,1994,,common,common,32000,1100000
+Ford,Territory,2026,,common,common,22000,500000
+Ford,Mustang,1968,Fastback,rare,common,75000,2981259
+Lincoln,Continental Mark IV,1974,,rare,common,17000,278599
+DFSK,Glory 560,2020,,uncommon,common,10000,75000
+Hyundai,Bayon,2021,,common,common,16000,240000
+Audi,TT,2012,,common,common,15000,232000
+Toyota,Fortuner,2020,,common,common,32000,1300000
+Chevrolet,Traverse,2021,,common,common,26000,800000
+Buick,Electra 225,1972,,uncommon,common,20000,480000
+Suzuki,Jimny,2022,Sierra,common,common,25000,700000
+Ford,Mustang,1967,GT,common,common,70000,2981259
+Nissan,Patrol,2005,,common,common,25000,780000
+Citroën,Traction Avant,1948,,ultra_rare,common,25000,759111
+Toyota,Fortuner,2021,,common,common,32000,1300000
+Toyota,Celica GT,1972,,rare,common,32000,1210951
+BMW,4 Series,2015,Gran Coupe,common,common,18000,395000
+Ford,Mustang,2016,,common,common,27000,900000
+Ford,Galaxie,1964,,common,common,28000,923232
+Oldsmobile,Cutlass,1965,,uncommon,common,28000,900000
+Nissan,Laurel C33,1990,,common,common,17000,300000
+Toyota,Fortuner,2018,,common,common,32000,1300000
+Nissan,350Z,2002,Coupe,uncommon,common,15000,250000
+Chevrolet,Chevelle,1967,,common,common,38000,1700000
+Nissan,Patrol,2000,,common,common,25000,780000
+Subaru,Impreza,2002,WRX,common,common,15000,250000
+Land Rover,Series III,1975,,common,common,18000,440000
+Mitsubishi,Pajero,2015,,common,common,20000,500000
+Kia,Niro,2020,,common,common,20000,520000
+Porsche,Cayenne,2012,,common,common,20000,535903
+Land Rover,Range Rover Sport,2016,,common,common,24000,700000
+Ford,Explorer,2020,ST-Line,common,common,30000,1250000
+BMW,4 Series,2016,,common,common,18000,410000
+Ford,Mustang,2015,,rare,common,27000,900000
+Toyota,Crown,1972,,rare,common,16000,289000
+Nissan,350Z,2003,,uncommon,common,15000,250000
+Toyota,Fortuner,2017,,common,common,32000,1300000
+Subaru,Impreza WRX,2004,,common,common,15000,250000
+Subaru,Impreza WRX,2001,,common,common,15000,250000
+Toyota,Land Cruiser,2018,Prado,common,common,42000,1900000
+Mazda,Carol,2018,,common,common,7000,40000
+Peugeot,308 CC,2012,,common,common,8000,64000
+VinFast,VF 3,2024,,common,common,9000,85000
+Subaru,Impreza WRX,2002,,uncommon,common,15000,250000
+Buick,Regal,2022,,common,common,21000,620000
+Dodge,Challenger,2015,,common,common,24000,780000
+Jeep,Wrangler,2020,Unlimited 4WD,common,common,35000,1650000
+Chevrolet,Chevelle,1966,,uncommon,common,38000,1700000
+Volkswagen,Golf,2015,GTI,uncommon,common,19000,500000
+Buick,Regal,2021,,common,common,21000,620000
+Nissan,350Z,2005,,common,common,15000,250000
+Chevrolet,Opala Caravan,1977,,rare,common,13000,180000
+Mazda,RX-7,1983,,common,common,18000,471018
+Jeep,Wrangler,2020,Sahara,common,common,35000,1650000
+BMW,4 Series,2015,,common,common,18000,410000
+Dodge,Challenger,2016,,common,common,24000,780000
+Ford,Explorer,2023,ST-Line,common,common,30000,1250000
+Suzuki,Swift,2024,,common,common,18000,450000
+Mahindra,XUV3X0,2022,,uncommon,common,12000,170000
+Chevrolet,Camaro,1970,,uncommon,common,38000,1811973
+Chevrolet,Opala Caravan,1978,,common,common,13000,180000
+Volkswagen,ID.3,2020,,uncommon,common,21000,650000
+Infiniti,QX60,2018,,uncommon,common,18000,420000
+Chevrolet,Camaro RS,1971,,rare,common,38000,1811973
+Volkswagen,ID.3,2022,,common,common,21000,650000
+Pontiac,Firebird,1972,,rare,common,30000,1340000
+Citroën,C3,2024,,common,common,17000,400000
+Mercedes-Benz,S-Class,1978,W116,uncommon,common,18000,473035
+MG,MGB Roadster,1972,,rare,common,19000,523836
+MG,MGB Roadster,1970,,rare,common,19000,523836
+Ford,Fairlane,1956,Town Sedan,common,common,20000,645306
+Audi,A1 Sportback,2019,,common,common,19000,520000
+Lincoln,MKS,2014,,uncommon,common,9000,90000
+Dodge,Durango,2018,,common,common,24000,850000
+Ford,Capri,1970,,uncommon,common,28000,1172900
+Daihatsu,Copen,2002,,common,common,7000,66444
+VinFast,VF 3,2023,,common,common,9000,85000
+VinFast,VF 3,2022,,common,common,9000,85000
+Ford,Mustang,1968,,common,common,55000,2981259
+Chevrolet,Impala,1962,Super Sport,common,common,55000,2920000
+Chevrolet,Impala,1962,SS,common,common,55000,2920000
+Chevrolet,C10,1964,,rare,common,32000,1600000
+Suzuki,XL6,2021,,common,common,13000,200000
+Pontiac,LeMans,1971,,uncommon,common,25000,1000000
+Jaguar,XE,2016,,common,common,13000,200000
+Fiat,500,2015,Abarth,uncommon,common,13000,200000
+Volkswagen,ID.4,2022,,common,common,26000,1000000
+MG,MGB,1970,,uncommon,common,18000,523836
+Ford,Mustang,1967,,uncommon,common,55000,2981259
+Mahindra,XUV3X0,2023,,common,common,12000,170000
+Nissan,280,1982,Fairlady Z,uncommon,common,17000,415000
+Nissan,Patrol,1992,,common,common,22000,700000
+Chevrolet,Corvette,1978,,uncommon,common,18000,542861
+Skoda,Kamiq,2024,,common,common,21000,700000
+Skoda,Kamiq,2021,,common,common,21000,700000
+Chevrolet,Chevelle,1970,,common,common,40000,2250000
+Toyota,Veloz,2022,,common,common,17000,420000
+Mercedes-Benz,S-Class,1976,W116,uncommon,common,18000,473035
+Toyota,Veloz,2022,Cross,common,common,17000,420000
+Chevrolet,C/K C10,1965,,uncommon,common,32000,1600000
+Chevrolet,C10,1965,,uncommon,common,32000,1600000
+Oldsmobile,Cutlass,1971,,uncommon,common,32000,1550000
+Chevrolet,Chevelle,1971,,rare,common,40000,2250000
+Dodge,Charger,2018,,common,common,25000,1100000
+Chevrolet,Impala,1962,,rare,common,48000,2920000
+Ford,F-100,1964,,rare,common,26000,1250000
+Chrysler,Newport,1966,,uncommon,common,17000,450000
+Ford,Kuga,2022,,common,common,22000,900000
+Scion,tC,2014,,common,common,9000,110000
+Honda,CR-Z,2012,,common,common,9000,125000
+Ford,F-100,1963,,uncommon,common,26000,1250000
+Mercedes-Benz,CLS-Class,2006,,uncommon,common,11000,170000
+Chevrolet,Impala,1963,,common,common,48000,2920000
+Oldsmobile,Cutlass,1970,,uncommon,common,32000,1550000
+BYD,Atto 3,2022,,common,common,24000,1087352
+Buick,LaCrosse,2019,,common,common,20000,760000
+Chevrolet,Corvette,1978,C3,common,common,18000,542861
+Chevrolet,Impala,1964,,uncommon,common,48000,2920000
+Peugeot,407,2008,Coupé,common,common,6000,70000
+Mazda,MX-5 Miata,1989,NA,common,common,16000,431506
+Pontiac,Catalina,1966,,uncommon,common,22000,900000
+MG,ZS,2001,,common,common,5000,60000
+Toyota,Blade,2007,,common,common,5000,60000
+Pontiac,Firebird,1975,,uncommon,common,26000,1340000
+Honda,CR-X,1990,,common,common,14000,390000
+Honda,CRX,1990,,common,common,14000,390000
+Pontiac,Firebird,1976,,uncommon,common,26000,1340000
+Chevrolet,Malibu,1966,,uncommon,common,32000,1700000
+MG,ZS,2003,,rare,common,5000,60000
+Renault,Scénic,2019,,common,common,14000,380000
+Pontiac,Firebird,1977,,uncommon,common,26000,1340000
+Pontiac,Catalina,1967,,uncommon,common,22000,900000
+Chevrolet,Chevelle,1968,,rare,common,35000,2250000
+BMW,7 Series,1998,E38,uncommon,common,13000,327599
+Ford,Kuga,2020,,common,common,22000,900000
+Renault,Scenic,2018,,common,common,14000,380000
+Mitsubishi,Pajero,1985,,common,common,18000,620000
+BMW,5 Series,2021,525Li,common,common,34000,2150000
+Chrysler,300,2015,,common,common,18000,700000
+Peugeot,407 Coupe,2007,,common,common,6000,70000
+Chevrolet,Chevelle,1969,,rare,common,35000,2250000
+Cadillac,Brougham,1990,,uncommon,common,12000,250000
+Toyota,Fortuner,2013,,common,common,22000,950000
+Fiat,1100 TV,1955,,uncommon,common,30000,1700000
+Chevrolet,Camaro,1972,,common,common,32000,1811973
+Toyota,Fortuner,2015,,common,common,22000,950000
+Chrysler,300S,2015,,common,common,18000,700000
+Lexus,IS,2003,,uncommon,common,13000,330000
+Toyota,Land Cruiser,1992,Prado,common,common,15000,500000
+Mazda,MX-5 Miata,1993,,common,common,14000,431506
+Chevrolet,Bel Air,1968,Wagon,rare,common,22000,1100000
+BYD,Dolphin,2023,240,common,common,21000,934860
+BMW,X5,2015,,common,common,20000,900000
+Mazda,MX-5 Miata,1994,,common,common,14000,431506
+Lexus,IS 300,2003,,common,common,13000,330000
+Chevrolet,Bel Air,1967,Wagon,rare,common,22000,1100000
+Ford,Mustang,1965,,uncommon,common,42000,2981259
+Ford,Everest,2010,,common,common,11000,230000
+Chevrolet,Chevelle,1963,,uncommon,common,28000,1700000
+Lexus,IS,2002,,uncommon,common,13000,330000
+BMW,X3,2022,,common,common,32000,2100000
+Chevrolet,Bel Air,1965,Wagon,rare,common,22000,1100000
+Fulu,Jinjunma,2018,,uncommon,common,3000,50000
+Mazda,MX-5 Miata,1995,,common,common,14000,431506
+Ford,Mustang,2012,,common,common,21000,1000000
+MG,HS,2022,,common,common,17000,650000
+BMW,X3,2018,,common,common,32000,2100000
+Volvo,V60,2014,,common,common,13000,370000
+Ford,Mustang,1969,,common,common,42000,2981259
+Jeep,Commander,2010,,uncommon,common,9000,204000
+Citroën,C3 Aircross,2021,,common,common,15000,500000
+Mazda,MX-5 Miata,1992,,common,common,14000,431506
+Peugeot,2008,2022,,common,common,22000,1100000
+Smart,Forfour,2016,,common,common,9000,200000
+Mazda,RX-8,2005,,uncommon,common,9000,192094
+Chevrolet,Opala,1973,,uncommon,common,20000,1000000
+Lincoln,Continental,1978,,uncommon,common,15000,560000
+Ford,Mustang,1966,,uncommon,common,42000,2981259
+SEAT,Mii,2016,,common,common,7000,150000
+BMW,5 Series,2020,,common,common,32000,2150000
+Cadillac,Fleetwood Brougham,1980,,uncommon,common,11000,250000
+Daihatsu,Terios,2018,,common,common,12000,350000
+Ford,Customline,1953,,uncommon,common,18000,761662
+Chevrolet,Opala,1975,,common,common,20000,1000000
+Smart,Forfour,2018,,common,common,9000,200000
+BMW,3 Series,2023,,common,common,32000,2300000
+Jeep,Commander,2006,,common,common,9000,204000
+Chery,Tiggo 8 Pro,2022,,common,common,21000,1150000
+Lancia,Beta,1981,1600,rare,common,9000,194914
+Lincoln,MKZ,2010,,common,common,7000,150000
+Ford,Puma,2021,,common,common,19000,950000
+BMW,1 Series,2020,,common,common,17000,720000
+Ford,Puma,2020,ST-Line,common,common,19000,950000
+Ford,Puma,2022,,common,common,19000,950000
+Mazda,3,2020,,common,common,20000,1200000
+Aion,S,2020,,common,common,14000,520000
+Dodge,Dart,1970,Swinger,rare,common,32000,2380000
+Toyota,Land Cruiser,1992,70,common,common,28000,2000000
+Fiat,1500,1960,,uncommon,common,15000,600000
+Toyota,Yaris Cross,2022,,common,common,23000,1400000
+Chery,Tiggo 4 Pro,2023,,common,common,14000,560000
+Tesla,Model 3,2024,,common,common,38000,3000000
+BMW,3 Series,2020,,common,common,32000,2300000
+Fiat,500X,2019,,common,common,17000,760000
+Tofaş,Murat 124,1971,,rare,common,6000,134867
+Daihatsu,Terios,2017,,common,common,12000,350000
+Fiat,500X,2020,,common,common,17000,760000
+Mitsubishi,Delica,1998,,uncommon,common,11000,320000
+Tofaş,Murat 124,1970,,common,common,6000,134867
+Honda,Prelude,1992,,common,common,11000,320000
+Volkswagen,Magotan,2020,,common,common,19000,1000000
+Tofaş,Murat 124,1976,,uncommon,common,6000,134867
+Toyota,Land Cruiser,1990,70,common,common,28000,2000000
+BMW,3-Series,2021,,common,common,31000,2300000
+Chevrolet,Chevy II Nova,1968,,rare,common,32000,2300000
+Mercedes-Benz,M-Class,2013,,common,common,14000,550000
+Mini,Cooper,2018,,common,common,22000,1450000
+Ford,Mustang,1963,,common,common,35000,2981259
+Alfa Romeo,155,1996,,common,common,8000,195526
+Mitsubishi,Triton,2020,,common,common,22000,1350000
+Chevrolet,C-10,1968,,rare,common,38000,3400000
+Honda,Prelude,1993,,uncommon,common,11000,320000
+Tofaş,Murat 124,1974,,rare,common,6000,134867
+Chevrolet,Nova,1970,,uncommon,common,30000,2300000
+Rambler,American,1960,,uncommon,common,12000,370000
+Chevrolet,C10,1970,,uncommon,common,38000,3400000
+Mitsubishi,Triton,2019,Athlete,common,common,22000,1350000
+Rambler,American,1962,,ultra_rare,common,12000,370000
+Chevrolet,Nova,1969,,uncommon,common,30000,2300000
+Lexus,GS,2007,,common,common,10000,290000
+Buick,GL8,2017,ES,common,common,18000,1050000
+Mazda,MX-5 Miata,2002,,common,common,10000,290123
+Mitsubishi,Xpander,2022,,common,common,16000,850000
+Chevrolet,Fleetline,1951,,uncommon,common,24000,1610000
+BMW,1 Series,2009,Cabriolet,common,common,11000,370000
+Toyota,Venza,2010,,common,common,10000,300000
+Dodge,Dart,1968,GT,rare,common,30000,2380000
+Alfa Romeo,MiTo,2016,,common,common,9000,293428
+Audi,A5,2014,,common,common,15000,760000
+BMW,1 Series,2010,,common,common,11000,370000
+Land Rover,Freelander,2015,,common,common,10000,320000
+Mini,Cooper,2022,,common,common,22000,1450000
+Plymouth,Fury,1965,,uncommon,common,20000,1350000
+BMW,1 Series,2010,E82,common,common,11000,370000
+Ford,Everest,2005,,common,common,8000,230000
+Lexus,GS,2006,300,common,common,9000,290000
+Mercedes-Benz,W110,1965,,uncommon,common,14000,628282
+BMW,1 Series Convertible,2010,,common,common,11000,370000
+Fiat,Argenta,1983,,uncommon,common,4000,127986
+Mercedes-Benz,E-Class,2019,,common,common,28000,2300000
+GAZ,21 Volga,1965,,rare,common,14000,639478
+Kia,Soluto,2020,,common,common,9000,300000
+Toyota,Crown,1980,,uncommon,common,12000,400000
+Mini,Cooper,2023,,common,common,22000,1450000
+MG,MG 5,2022,,common,common,12000,450000
+Audi,A5,2014,Sportback,common,common,15000,760000
+Daihatsu,Feroza,2000,,common,common,6000,180000
+Plymouth,Fury,1968,,uncommon,common,20000,1350000
+Kia,Soluto,2018,,common,common,9000,300000
+Buick,GL8,2017,,common,common,18000,1050000
+Lexus,CT 200h,2012,,common,common,10000,380000
+BMW,323i,1980,E21,common,common,20000,1364039
+Buick,Skylark,1964,,uncommon,common,22000,1650000
+Volvo,V40,2016,,common,common,14000,690000
+Daihatsu,Feroza,1995,,common,common,6000,180000
+Buick,Skylark,1965,,uncommon,common,22000,1650000
+Volvo,XC60,2017,,common,common,24000,1700000
+Changan,Benben E-Star,2020,,common,common,7000,230000
+Toyota,Innova,2019,,common,common,17000,900000
+Mercedes-Benz,GLC-Class,2019,,common,common,30000,2600000
+Ford,Mustang,1972,,rare,common,32000,2981259
+Ford,Galaxie 500,1966,,rare,common,24000,1900000
+Mercedes-Benz,GLC-Class,2020,,common,common,30000,2600000
+Volkswagen,Type 2,1970,,common,common,32000,3292272
+Kia,Soluto,2021,,common,common,9000,300000
+Mercedes-Benz,E-Class,2018,,common,common,28000,2300000
+Suzuki,Ignis,2022,,common,common,12000,500000
+Mercedes-Benz,S-Class,1981,,uncommon,common,14000,818063
+Volkswagen,Golf,2021,,common,common,23000,1800000
+Suzuki,Ignis,2021,,common,common,12000,500000
+Toyota,iQ,2014,,common,common,6000,190000
+Suzuki,Ignis,2020,,common,common,12000,500000
+Ford,Granada GXL,1974,,uncommon,common,14000,846609
+Mahindra,XUV500,2015,,common,common,8000,280000
+Peugeot,3008,2020,,common,common,18000,1350000
+MINI,Cooper,2018,,common,common,20000,1450000
+MINI,Cooper,2021,,common,common,20000,1450000
+Renault,Kadjar,2017,,common,common,14000,700000
+Volkswagen,Type 2,1975,,common,common,32000,3292272
+Mercedes-Benz,S-Class,2008,,uncommon,common,12000,516000
+Tesla,Model Y,2022,,common,common,33000,4300000
+Acura,TSX,2005,,common,common,6000,215000
+Alfa Romeo,Giulietta,2015,,common,common,10000,420000
+Land Rover,Discovery,1995,,common,common,9000,392443
+Tesla,Model Y,2023,,common,common,33000,4300000
+Mercedes-Benz,C-Class,2020,,common,common,27000,2500000
+Peugeot,3008,2018,,common,common,18000,1350000
+Tesla,Model Y,2020,,common,common,33000,4300000
+Volvo,C30,2010,,common,common,6000,209000
+Renault,Kadjar,2018,,common,common,14000,700000
+Land Rover,Discovery Sport,2015,,common,common,13000,650000
+Chevrolet,Impala,1965,,rare,common,34000,5000000
+Venucia,D60 Plus,2022,,common,common,9000,420000
+Chevrolet,Impala,1966,,rare,common,34000,5000000
+BMW,1 Series,2018,,uncommon,common,17000,1300000
+Toyota,C-HR,2018,,common,common,18000,1500000
+Chevrolet,Impala,1967,,uncommon,common,34000,5000000
+Land Rover,Range Rover Sport,2007,,uncommon,common,9000,415000
+Renault,Captur,2020,,common,common,16000,1100000
+SEAT,600,1965,D,common,common,14000,797319
+Chevrolet,Caprice Classic,1975,,uncommon,common,18000,1500000
+Buick,LeSabre,1975,,common,common,13000,750000
+BMW,1 Series,2015,,common,common,17000,1300000
+Toyota,Highlander,2011,,common,common,13000,800000
+BMW,1 Series,2017,,common,common,17000,1300000
+Chevrolet,Camaro,1979,,uncommon,common,20000,1811973
+MG,MGB,1980,,common,common,11000,523836
+Tofaş,Murat 131,1982,,uncommon,common,5000,220000
+Ford,Taunus,1967,,uncommon,common,12000,668187
+Ford,Mustang,2007,,common,common,15000,1000000
+Volkswagen,T-Cross,2021,,common,common,18000,1500000
+Toyota,Crown,2002,,common,common,7000,350000
+Skoda,Yeti,2016,,common,common,12000,685500
+Kia,Sonet,2021,,common,common,12000,700000
+Rover,45,2002,,uncommon,common,2000,160000
+Chevrolet,Camaro,1980,,common,common,20000,1811973
+Honda,Amaze,2019,,common,common,8000,400000
+Honda,Amaze,2018,,common,common,8000,400000
+Subaru,Forester,2010,,common,common,14000,900000
+Peugeot,307,2005,CC,uncommon,common,4000,210000
+Volkswagen,T-Cross,2020,,common,common,18000,1500000
+Rover,75,1999,,uncommon,common,4000,211175
+BMW,X1,2018,,common,common,18000,1500000
+Dacia,Duster,2022,,common,common,16000,1300000
+Honda,Amaze,2020,,uncommon,common,8000,400000
+Volvo,XC60,2012,,common,common,14000,968000
+Volvo,XC60,2015,,common,common,14000,968000
+BMW,3 Series,1988,E30,common,common,22000,2339520
+Rover,75,2002,,common,common,4000,211175
+Volkswagen,T-Roc,2020,,common,common,20000,1900000
+Chevrolet,Nova,1973,,rare,common,22000,2300000
+Ford,Ranger,2017,Wildtrak,common,common,22000,2400000
+Toyota,Crown Comfort,2008,,common,common,7000,400000
+Honda,City,2022,RS,common,common,18000,1700000
+BMW,3 Series,1988,,common,common,22000,2339520
+Smart,Fortwo,2016,,common,common,9000,500000
+Fiat,Tipo,2020,,common,common,12000,850000
+Suzuki,Alto,2015,Lapin,common,common,7000,400000
+Toyota,Yaris,2020,,common,common,17000,1500000
+Toyota,Comfort,2012,,common,common,7000,400000
+Toyota,Crown Comfort,2010,,common,common,7000,400000
+Buick,Skylark,1975,,common,common,9000,610000
+Ford,Anglia,1960,,uncommon,common,14000,1288956
+BMW,3 Series,1989,,uncommon,common,22000,2339520
+Jeep,Grand Cherokee,2017,,common,common,24000,2800000
+Fiat,Tipo,2019,,common,common,12000,850000
+Toyota,Crown Comfort,2000,,common,common,7000,400000
+Geely,Coolray,2021,,common,common,15000,1350000
+Mercedes-Benz,A-Class,2014,,common,common,14000,1300000
+Ford,Focus,2019,,common,common,18000,1900000
+Toyota,Comfort,2010,,common,common,7000,400000
+Honda,Prelude,1988,,common,common,9000,640000
+Dodge,D-Series,1973,,uncommon,common,20000,2100000
+Suzuki,Vitara,2016,,common,common,16000,1500000
+Chevrolet,Caprice,1974,,uncommon,common,16000,1500000
+Mercedes-Benz,A-Class,2015,,common,common,14000,1300000
+Jeep,Grand Cherokee Trailhawk,2019,,common,common,24000,2800000
+Jeep,Grand Cherokee,2018,Trailhawk,common,common,24000,2800000
+Honda,Prelude,1990,,common,common,9000,640000
+Fiat,Tipo,2021,,common,common,12000,850000
+Chevrolet,Camaro,1975,,uncommon,common,18000,1811973
+Mercedes-Benz,A-Class,2017,,common,common,14000,1300000
+Toyota,Hilux,2020,,common,common,28000,5000000
+Chery,eQ1,2016,,common,common,6000,370000
+Geely,Coolray,2022,,common,common,15000,1350000
+Land Rover,Freelander,2007,,common,common,5000,320000
+Daihatsu,Terios,2011,,common,common,8000,500000
+Mercedes-Benz,A-Class,2016,,common,common,14000,1300000
+Suzuki,Vitara,2019,,common,common,16000,1500000
+Chery,eQ1,2019,,common,common,6000,370000
+Volkswagen,Passat,2018,,common,common,18000,2000000
+Daihatsu,Terios,2015,,common,common,8000,500000
+Buick,Skylark,1977,,common,common,9000,610000
+Honda,Accord,2020,,common,common,22000,2600000
+Volkswagen,Passat,2020,,common,common,18000,2000000
+Morris,Mini-Minor,1960,,uncommon,common,28000,5387862
+Chevrolet,Monte Carlo,1975,,uncommon,common,15000,1430000
+Mercury,Marquis,1980,,common,common,8000,600000
+Toyota,Auris,2016,,common,common,12000,900000
+BMW,X1,2012,,common,common,10000,730000
+BMW,Mini,2012,,common,common,11000,860000
+Jetour,X70,2019,,common,common,11000,850000
+Toyota,Hilux,2018,,common,common,28000,5000000
+Toyota,Corolla Cross,2022,,common,common,24000,3300000
+Renault Samsung,SM3,2012,,common,common,5000,330000
+Peugeot,301,2019,,common,common,8000,550000
+Buick,Regal,1985,,common,common,14000,1400000
+Mercedes-Benz,C-Class,2018,,common,common,20000,2500000
+Daihatsu,Tanto,2020,,common,common,9000,750000
+Renault,Twingo,2019,,common,common,9000,750000
+Mercedes-Benz,C-Class,2016,W205,common,common,20000,2500000
+Ford,Focus,2025,,common,common,18000,1900000
+Renault,Espace,2005,,common,common,4000,365000
+Toyota,Corolla Cross,2023,,common,common,24000,3300000
+BMW,3 Series,1980,E21,common,common,14000,1364039
+Tofaş,Kartal,1990,,uncommon,common,4000,330000
+Ford,S-Max,2008,,common,common,5000,400000
+Renault,Espace,2011,,common,common,4000,365000
+Mercedes-Benz,C-Class,2016,,common,common,20000,2500000
+Renault,Espace,2004,,common,common,4000,365000
+Renault,Twingo,2016,,common,common,9000,750000
+Peugeot,208,2020,,common,common,16000,1800000
+Citroën,Ami 6,1965,,uncommon,common,12000,1039384
+Chevrolet,Styleline Deluxe,1950,,uncommon,common,22000,3400000
+Ford,Cortina Mk3,1972,,uncommon,common,12000,1126559
+Tesla,Model 3,2019,,common,common,22000,3000000
+VAZ,2102,1975,,uncommon,common,8000,666989
+Suzuki,Jimny,2005,,common,common,11000,980000
+Suzuki,Jimny,2010,,common,common,11000,980000
+Renault,Espace,2008,,common,common,4000,365000
+Jaguar,X-Type,2005,,uncommon,common,4000,355227
+Nissan,Kicks,2022,,common,common,17000,2100000
+Suzuki,Jimny,2003,,common,common,11000,980000
+Ford,Corcel,1970,,uncommon,common,7000,650000
+Jeep,Cherokee,2016,,common,common,14000,1550000
+Dacia,Sandero Stepway,2022,Stepway,common,common,14000,1500000
+Simca,Aronde,1958,,uncommon,common,12000,1274859
+Fiat,1100,1960,,uncommon,common,15000,1700000
+Toyota,Matrix,2005,,common,common,5000,480000
+Tesla,Model 3,2018,Dual Motor,common,common,21000,3000000
+Opel,Astra,2018,,common,common,12000,1250000
+Moskvitch,408,1968,,rare,common,7000,600000
+Geely,Binyue,2020,,common,common,12000,1350000
+Audi,A1,2012,,common,common,9000,900000
+Ford,LTD,1970,,common,common,14000,1650000
+Volkswagen,Tiguan,2023,,common,common,24000,5200000
+Dacia,Sandero Stepway,2021,Stepway,common,common,14000,1500000
+Chevrolet,Corvair,1962,,uncommon,common,15000,1835170
+Toyota,Matrix,2005,XR,common,common,5000,480000
+Changan,Lumin,2019,,common,common,6000,549638
+Opel,Astra Sports Tourer,2018,,common,common,12000,1250000
+Subaru,Forester,2017,,common,common,14000,1600000
+Dodge,Dart,1968,,common,common,18000,2380000
+Toyota,Matrix,2007,,common,common,5000,480000
+Mitsubishi,Outlander,2014,,common,common,13000,1500000
+Mitsubishi,Outlander,2018,,rare,common,13000,1500000
+BMW,X3,2006,,common,common,6000,614824
+Honda,City,2020,,common,common,14000,1700000
+Volkswagen,Tiguan,2018,,common,common,24000,5200000
+Ford,Fusion,2017,,common,common,14000,1700000
+Nissan,NV200,2015,,common,common,8000,850000
+Nissan,Qashqai,2019,,common,common,16000,2300000
+Chevrolet,Malibu,1976,,common,common,14000,1650000
+Kia,Forte,2019,,common,common,14000,1800000
+Nissan,Pathfinder,2008,Aventura,common,common,9000,900000
+Kia,Soul,2015,,common,common,9000,1050000
+Austin,Mini,1967,,common,common,22000,5387862
+Ford,Fusion,2018,,common,common,14000,1700000
+Tesla,Model 3,2018,,common,common,19000,3000000
+Ford,Fiesta,2018,,common,common,13000,1500000
+Hyundai,Tucson,2018,,common,common,18000,2700000
+Mitsubishi,Outlander,2016,,common,common,13000,1500000
+Mitsubishi,Pajero,1998,,common,common,10000,1240000
+Hindustan,Ambassador,1980,,common,common,8000,900000
+Mini,Cooper,2004,,common,common,6000,694000
+Mercedes-Benz,230,1974,W114,uncommon,common,14000,1919056
+Mitsubishi,Outlander,2015,,common,common,13000,1500000
+Lancia,Ypsilon,2015,,common,common,6000,620000
+MG,ZS,2021,,common,common,12000,1400000
+Ford,Taunus,1974,,uncommon,common,10000,1202487
+Ford,Taunus,1973,,uncommon,common,10000,1202487
+Morris,Minor 1000,1960,,uncommon,common,13000,1619958
+Toyota,Mark II,1984,,uncommon,common,9000,1000000
+Nissan,Primera,2001,,common,common,2000,400000
+Audi,A6,2012,,common,common,14000,1900000
+Nissan,Primera,2005,,common,common,2000,400000
+MG,ZS,2022,,common,common,12000,1400000
+Ford,Crown Victoria,2011,Police Interceptor,uncommon,common,7000,850000
+Kia,Forte,2020,,common,common,14000,1800000
+MG,ZS,2018,,common,common,12000,1400000
+MG,ZS,2020,,common,common,12000,1400000
+Saab,9-3,2006,,common,common,5000,600000
+Mini,Cooper,2010,,common,common,8000,860000
+Kia,Sportage,2015,,common,common,14000,1900000
+Morris,Minor,1958,,rare,common,13000,1619958
+BMW,320i,1988,E30,common,common,15000,2339520
+Ford,Ka,2010,,common,common,4000,520000
+Mazda,Mazda 2,2018,,common,common,12000,1500000
+Citroën,2CV,1960,,common,common,20000,3872583
+Hyundai,Tucson,2019,,common,common,18000,2700000
+RAM,1500,2015,,common,common,18000,3300000
+MG,ZS,2019,,common,common,12000,1400000
+Suzuki,Spacia,2018,,common,common,8000,1000000
+Ford,Galaxie 500,1972,,rare,common,13000,1700000
+Ford,Crown Victoria,2007,Police Interceptor,common,common,7000,850000
+Ford,Crown Victoria,2005,Police Interceptor,common,common,7000,850000
+Ford,Mustang,1976,,uncommon,common,9000,1107718
+Vauxhall,Frontera,1995,,uncommon,common,4000,550000
+Jeep,Compass,2018,,common,common,15000,2500000
+Audi,A6,2013,,common,common,14000,1900000
+Kia,Sportage,2018,,common,common,14000,2000000
+Ford,Crown Victoria,2010,Police Interceptor,uncommon,common,7000,850000
+Ford,Model A,1929,Roadster,common,common,20000,4858644
+Skoda,Fabia,2016,,common,common,9000,1200000
+Ram,1500,2015,,common,common,18000,3300000
+Rover,400,1997,,common,common,2000,470000
+SEAT,Leon,2008,,common,common,5000,675000
+Ford,Model A,1930,,uncommon,common,20000,4858644
+Fiat,500,1963,,common,common,18000,3893294
+Honda,Civic,1975,,common,common,14000,2100000
+Volkswagen,Transporter,2003,,common,common,9000,1300000
+SEAT,Leon,2002,,common,common,3000,534797
+Subaru,Impreza,1999,,uncommon,common,6000,850000
+Fiat,500,1969,,uncommon,common,18000,3893294
+BMW,Mini,2015,,common,common,11000,1450000
+Nissan,Note,2017,,common,common,9000,1350000
+Jeep,Renegade,2018,,common,common,14000,2100000
+Zastava,750,1970,,rare,common,7000,923487
+Opel,Kadett C,1975,,common,common,12000,1701076
+Toyota,Highlander,2005,,common,common,7000,950000
+Mercedes-Benz,200,1970,W114,uncommon,common,13000,1919056
+BMW,5 Series,2008,,common,common,9000,1359830
+Fiat,600,1965,,uncommon,common,16000,2695197
+Fiat,500,1966,,common,common,18000,3893294
+Morris,Minor,1955,,uncommon,common,12000,1619958
+Mercedes-Benz,200,1970,,uncommon,common,13000,1919056
+Mercedes-Benz,E-Class,2015,,common,common,13000,2100000
+Mercedes-Benz,200,1972,W115,uncommon,common,13000,1919056
+BMW,5 Series,2005,E60,common,common,9000,1359830
+Ford,Maverick,1971,,common,common,14000,2100000
+Ford,Maverick,1975,,common,common,14000,2100000
+Ford,Maverick,1972,,uncommon,common,14000,2100000
+BMW,5 Series,2010,,common,common,9000,1359830
+Honda,Civic,2018,,common,common,18000,4500000
+Toyota,Highlander,2004,,common,common,7000,950000
+BMW,5 Series,1990,,common,common,9000,1333412
+Citroën,2CV,1968,,common,common,18000,3872583
+Citroën,2CV,1969,,common,common,18000,3872583
+Fiat,500,1965,,uncommon,common,18000,3893294
+Lancia,Ypsilon,2006,,common,common,3000,570000
+Audi,A3 Sedan,2016,,common,common,14000,2200000
+Mitsubishi,Outlander,2007,,common,common,5000,800000
+Fiat,500,1970,,common,common,18000,3893294
+Mercedes-Benz,200,1970,D,uncommon,common,13000,1919056
+Subaru,Impreza,2005,,common,common,6000,900000
+Mercedes-Benz,E-Class,2010,,common,common,13000,2100000
+Mercedes-Benz,E-Class,2013,,common,common,13000,2100000
+Toyota,Corolla,2022,,common,common,20000,7000000
+Zastava,750,1968,,common,common,7000,923487
+Fiat,Panda,2018,Cross,common,common,14000,2300000
+Volkswagen,Passat,1995,,common,common,4000,690000
+Toyota,Corona,1985,,common,common,5000,850000
+Skoda,Rapid,2015,,common,common,8000,1300000
+Lada,2103,1977,,uncommon,common,8000,1304899
+Citroën,2CV,1969,6 Special,common,common,18000,3872583
+Oldsmobile,Cutlass Supreme,1977,,common,common,14000,2300000
+Smart,Fortwo,2010,,common,common,5000,850000
+Alfa Romeo,147,2005,,common,common,3000,651823
+Alfa Romeo,156,2000,,uncommon,common,4000,673435
+Fiat,500,1971,,uncommon,common,18000,3893294
+Hindustan,Ambassador,2000,,uncommon,common,6000,900000
+Alfa Romeo,147,2002,,common,common,3000,651823
+Fiat,500,1967,,common,common,18000,3893294
+Suzuki,Wagon R+,2004,,common,common,2000,600000
+Mercedes-Benz,200-Series,1980,,common,common,14000,2696915
+Alfa Romeo,147,2006,,common,common,3000,651823
+Daihatsu,Tanto Custom,2015,,common,common,7000,1150000
+Mercedes-Benz,E-Class,2014,,common,common,13000,2100000
+Smart,Fortwo,2013,,common,common,5000,850000
+Citroën,2CV,1980,,common,common,17000,3872583
+VAZ,2103,1975,,uncommon,common,8000,1304899
+Alfa Romeo,147,2004,,common,common,3000,651823
+Mazda,3,2016,,common,common,13000,2300000
+Mercedes-Benz,W123,1982,,common,common,14000,2696915
+Mini,Classic Mini,1995,,common,common,18000,5387862
+Mercedes-Benz,230 E,1980,W123,common,common,14000,2696915
+Suzuki,SX4,2010,,common,common,6000,1000000
+Mercedes-Benz,W123,1980,,uncommon,common,14000,2696915
+Mercedes-Benz,E-Class,1990,W124,common,common,14000,2737860
+Kia,Sportage,2007,,common,common,5000,900000
+Fiat,124,1970,,rare,common,9000,1543000
+Audi,A4,2006,,common,common,6000,1050000
+Mercedes-Benz,W123,1979,,uncommon,common,14000,2696915
+Citroën,C2,2005,,common,common,2000,675000
+Toyota,Innova,2010,,common,common,10000,1700000
+Chevrolet,Malibu,1982,,uncommon,common,9000,1530000
+Mercedes-Benz,E-Class,1990,,common,common,14000,2737860
+Fiat,124,1969,,uncommon,common,9000,1543000
+Citroën,C3,2018,,common,common,10000,1700000
+Fiat,500,1972,R,uncommon,common,16000,3893294
+Toyota,Innova,2014,,common,common,10000,1700000
+Ford,Galaxie 500,1977,,uncommon,common,10000,1700000
+Daihatsu,Tanto,2010,,common,common,4000,850000
+Toyota,Corona,1994,,uncommon,common,4000,800000
+Tofaş,Şahin/Doğan,1985,,common,common,4000,900000
+BMW,525i,2006,525i,common,common,8000,1359830
+Chevrolet,Impala,1973,,rare,common,14000,2700000
+Peugeot,407,2009,,common,common,4000,890000
+GAZ,24 Volga,1975,,uncommon,common,8000,1481561
+Mercedes-Benz,E-Class,1994,,uncommon,common,14000,2737860
+Citroën,Saxo,2002,,common,common,6000,1100000
+Changan,Eado,2020,,common,common,9000,1700000
+Mini,Classic Mini,1993,,common,common,18000,5387862
+Suzuki,Celerio,2017,,uncommon,common,6000,1050000
+Jeep,Renegade,2016,Longitude Diesel,common,common,11000,2100000
+Fiat,124,1973,,uncommon,common,9000,1543000
+Volkswagen,Lavida,2020,,common,common,13000,2600000
+BMW,3 Series,2015,,common,common,13000,2650000
+Hyundai,Elantra,2020,,common,common,15000,3400000
+Mini,Classic Mini,1990,,common,common,18000,5387862
+Skoda,Favorit,1990,,common,common,3000,783167
+Volkswagen,Lavida,2020,280 TSI,common,common,13000,2600000
+Peugeot,404,1965,,uncommon,common,14000,2885374
+BMW,5 Series,2012,,common,common,12000,2300000
+Dacia,Sandero,2020,,common,common,9000,1650000
+BMW,3 Series,2014,,common,common,13000,2650000
+Suzuki,Swift,2020,,common,common,12000,2500000
+BMW,3 Series,2012,,common,common,13000,2650000
+Toyota,RAV4,2015,,common,common,15000,4000000
+Fiat,Cinquecento,1995,Sporting,common,common,5000,1164525
+Toyota,HiAce,1995,,common,common,8000,1600000
+Mini,Classic Mini,1980,,common,common,16000,5387862
+Skoda,Octavia,2017,,common,common,13000,2804316
+Tofaş,Şahin,1995,,common,common,4000,900000
+Volkswagen,Lavida,2021,,common,common,13000,2600000
+Moskvitch,2140,1980,,uncommon,common,5000,1100000
+Fiat,131,1980,,common,common,8000,1513800
+Tofaş,Şahin,1996,,common,common,4000,900000
+Toyota,RAV4,2014,,common,common,15000,4000000
+Suzuki,Swift,2018,,common,common,12000,2500000
+Volkswagen,Golf,2018,,common,common,16000,6300000
+Mini,Classic Mini,1975,,common,common,16000,5387862
+Ford,Fairmont,1980,,common,common,8000,1600000
+Mini,Classic Mini,1970,,common,common,16000,5387862
+Moskvitch,2140 SL,1985,,uncommon,common,5000,1100000
+Kia,Sportage,2012,,common,common,9000,1900000
+Peugeot,505,1985,,uncommon,common,6000,1351254
+Fiat,Cinquecento,1995,,common,common,4000,1164525
+Suzuki,Swift,2019,,common,common,12000,2500000
+Ford,Fiesta,1980,,uncommon,common,8000,1750000
+Peugeot,208,2017,,common,common,10000,2250000
+Ford,LTD,1976,,uncommon,common,10000,2300000
+Dodge,Ram 1500,2006,,common,common,11000,2500000
+Audi,A4,2003,,common,common,4000,1200000
+Volkswagen,Beetle,1966,,common,common,16000,21529464
+Peugeot,308,2008,,common,common,5000,1300000
+Peugeot,308,2010,,common,common,5000,1300000
+Chevrolet,Caprice Classic LS,1988,,common,common,13000,2850000
+Volkswagen,Beetle,1965,,common,common,16000,21529464
+Peugeot,505,1980,,common,common,6000,1351254
+Nissan,Almera,2004,,common,common,2000,900000
+Nissan,Almera,2008,,common,common,2000,900000
+Chevrolet,Caprice Classic,1978,,common,common,12000,2850000
+Nissan,Almera,2003,,common,common,2000,900000
+Chevrolet,Aveo,2019,,common,common,8000,1900000
+Ford,EcoSport,2016,,common,common,11000,2600000
+Mitsubishi,Colt,2008,,common,common,3000,1100000
+Volkswagen,Beetle,1970,,common,common,15000,21529464
+Geely,Emgrand EC7,2012,,common,common,4000,1300000
+Audi,A6,2000,,uncommon,common,4000,1230000
+Volvo,240,1990,,common,common,11000,2685171
+Mercedes-Benz,C-Class,1981,W123,common,common,12000,2696915
+Ford,EcoSport,2019,Titanium,common,common,11000,2600000
+Volkswagen,Beetle,1971,,common,common,15000,21529464
+Volkswagen,Beetle,1968,,uncommon,common,15000,21529464
+Ford,EcoSport,2018,,common,common,11000,2600000
+Kia,Forte,2015,,uncommon,common,10000,2500000
+Chrysler,Grand Voyager,2006,,common,common,4000,1300000
+Chevrolet,Aveo,2018,,common,common,8000,1900000
+Volkswagen,Beetle,1969,,common,common,15000,21529464
+Ford,EcoSport,2020,Titanium,common,common,11000,2600000
+Kia,Forte,2018,,common,common,10000,2500000
+Renault,9,1985,,common,common,3000,1100000
+Chevrolet,Caprice,1978,,uncommon,common,12000,2850000
+Mercedes-Benz,E-Class,2000,,common,common,6000,1650000
+Volvo,240,1988,,common,common,11000,2685171
+Dacia,Sandero,2015,,common,common,7000,1650000
+SEAT,Ibiza,2005,,common,common,3000,1200000
+Mitsubishi,Lancer,2012,,common,common,7000,1700000
+Mercedes-Benz,E-Class,2004,,common,common,6000,1500000
+Fiat,Panda,2018,,common,common,9000,2300000
+Mercedes-Benz,E-Class,1998,,common,common,6000,1650000
+SEAT,Ibiza,2002,,common,common,3000,1200000
+Simca,1000,1975,,common,common,7000,1942091
+Hyundai,Elantra,2018,,common,common,12000,3400000
+Hyundai,Elantra,2017,,common,common,12000,3400000
+Skoda,Octavia,2002,Laurin & Klement,common,common,4000,1442100
+Peugeot,504,1980,,uncommon,common,12000,3713356
+Peugeot,504,1975,,uncommon,common,12000,3713356
+Kia,Picanto,2007,,common,common,3000,1250000
+Skoda,Octavia,2003,,common,common,4000,1442100
+Suzuki,Wagon R,2002,,common,common,3000,1300000
+Dodge,Dart,1978,,uncommon,common,8000,2380000
+Fiat,850,1968,,uncommon,common,8000,2203380
+Renault,Logan,2018,,common,common,7000,1900000
+Skoda,Fabia,2011,Combi,common,common,6000,1700000
+Suzuki,Baleno,2018,,common,common,8000,2300000
+Skoda,Octavia,2001,,common,common,4000,1442100
+Opel,Vectra,2006,,common,common,3000,1300000
+Skoda,Octavia,2004,Laurin & Klement,common,common,4000,1442100
+Audi,A3,2008,Sportback,common,common,7000,1950000
+Toyota,Prius,2010,,common,common,8000,2400000
+Volkswagen,Beetle,1976,,common,common,13000,21529464
+Fiat,Ducato,2010,,common,common,9000,2600000
+Fiat,500,2018,,common,common,11000,3200000
+Peugeot,504,1978,,uncommon,common,12000,3713356
+Volkswagen,Beetle,1974,,uncommon,common,13000,21529464
+Volkswagen,Beetle,1978,,common,common,13000,21529464
+Opel,Kadett B,1968,,uncommon,common,9000,2691300
+Dacia,1310,1985,,common,common,4000,1500000
+Trabant,601,1976,,rare,common,9000,2818547
+Nissan,Sentra,1988,,common,common,3000,1500000
+Skoda,Felicia,1999,,common,common,2000,1420489
+Trabant,601,1977,,uncommon,common,9000,2818547
+Volkswagen,Beetle,1973,,common,common,13000,21529464
+Mercedes-Benz,A-Class,2007,,common,common,3000,1500000
+Toyota,Hilux,2006,,common,common,12000,5300000
+Skoda,Felicia,1999,GX,uncommon,common,2000,1420489
+Trabant,601,1975,,rare,common,9000,2818547
+Renault,4,1974,,uncommon,common,12000,8135424
+Renault,4,1975,,common,common,12000,8135424
+Vauxhall,Astra,2012,,common,common,6000,2100000
+Toyota,Yaris,2015,,common,common,9000,3000000
+Daihatsu,Mira,1996,,common,common,3000,1500000
+Renault,12,1980,,uncommon,common,7000,2500000
+Skoda,Felicia,1998,,common,common,2000,1420489
+Renault,12,1975,,common,common,7000,2500000
+Simca,1100,1980,,rare,common,6000,2139400
+Volkswagen,Golf Mk1,1978,,common,common,12000,6780050
+Honda,Civic,1992,,common,common,7000,2500000
+Renault,4,1980,,common,common,12000,8135424
+Toyota,Camry,2012,,common,common,10000,4200000
+Toyota,RAV4,2007,,common,common,7000,2600000
+BMW,3 Series,1995,E21,common,common,8000,2745780
+Honda,Civic,1989,,uncommon,common,7000,2700000
+Volkswagen,Passat,2008,,common,common,5000,2100000
+Renault,12,1978,,rare,common,7000,2500000
+Mazda,3,2006,,common,common,4000,1950000
+Ford,Mondeo,2006,,common,common,3000,1650000
+Nissan,Sunny,2003,,common,common,3000,1700000
+Ford,Mondeo,2004,Titanium,common,common,3000,1650000
+Lada,2105,1985,,common,common,4000,2091000
+Toyota,RAV4,2008,,common,common,7000,2600000
+BMW,3 Series,2009,,common,common,8000,3100000
+Toyota,Corolla Altis,2015,,common,common,11000,7800000
+Nissan,Tsuru,2010,,common,common,3000,1850000
+Honda,Civic,1990,,common,common,7000,2700000
+Ford,Focus,2015,,common,common,10000,6200000
+Ford,Focus,2013,,common,common,10000,6200000
+IKCO,Paykan,1980,,uncommon,common,5000,2295095
+Fiat,500,2015,,common,common,8000,3200000
+Ford,Focus,2016,,common,common,10000,6200000
+BMW,3 Series,2007,,common,common,8000,3100000
+Citroën,Xsara Picasso,2006,,common,common,2000,1732000
+BMW,3 Series,2011,,common,common,8000,3100000
+Toyota,Yaris,2012,,common,common,7000,3000000
+Nissan,Sylphy,2015,,common,common,8000,3400000
+Citroën,Picasso,2006,,common,common,2000,1732000
+Nissan,Sylphy,2013,,common,common,8000,3400000
+Volkswagen,Golf,1980,,common,common,9000,6780050
+Nissan,Sunny,2017,,common,common,7000,3000000
+Chevrolet,Aveo,2009,,common,common,4000,2100000
+Nissan,March,2005,,common,common,3000,2000000
+Nissan,Versa,2017,,common,common,7000,3000000
+Hyundai,Elantra,2013,,common,common,8000,4300000
+Volkswagen,Polo,2014,,common,common,8000,4800000
+Daewoo,Lanos,2000,,common,common,2000,1900000
+Volkswagen,Polo,2013,,common,common,8000,4800000
+Hyundai,Accent,2007,,common,common,3000,2300000
+Volkswagen,Golf,1995,GTI,uncommon,common,8000,4830000
+Renault,Twingo,1995,,common,common,4000,2478648
+Saipa,Saba,2005,,uncommon,common,3000,2300000
+Nissan,Micra,2005,,common,common,2000,2000000
+Renault,Twingo,2002,,common,common,4000,2478648
+Opel,Astra,2009,,common,common,5000,2800000
+Fiat,126,1975,,uncommon,common,7000,4673655
+Hyundai,Accent,2006,,common,common,3000,2300000
+Toyota,Corolla,1985,,common,common,6000,3270000
+Hyundai,Accent,2015,,common,common,7000,4100000
+Ford,Explorer,1998,,common,common,5000,2900000
+Lada,21011,1977,,uncommon,common,7000,4850000
+BMW,3 Series,2002,,common,common,6000,3266885
+Lada,2101,1970,,rare,common,7000,4850000
+Kia,Rio,2014,,common,common,6000,3500000
+Lada,2101,1974,,rare,common,7000,4850000
+Peugeot,207,2010,,common,common,4000,2750000
+Fiat,126,1980,,common,common,7000,4673655
+Honda,Civic,2003,,common,common,4000,2900000
+VAZ,2101,1975,,uncommon,common,7000,4850000
+Honda,Civic,2008,,rare,common,6000,3600000
+Renault,Clio,2007,,common,common,3000,2600000
+Toyota,Corolla,1982,,common,common,7000,4500000
+Peugeot,207 SW,2010,,common,common,4000,2750000
+Lada,VAZ-2101,1979,,uncommon,common,7000,4850000
+Opel,Corsa,2005,,common,common,4000,2700000
+Renault,Clio,2006,,common,common,3000,2600000
+Lada,2101,1975,,uncommon,common,7000,4850000
+Volkswagen,Passat,1985,,common,common,5000,3345248
+Volkswagen,Golf,1989,,common,common,7000,6300000
+Nissan,Micra,2000,,uncommon,common,2000,2350000
+Honda,Civic,1999,,common,common,5000,3100000
+Lada,1202,1982,,uncommon,common,7000,4850000
+Ford,Mondeo,1997,,common,common,2000,2400000
+Fiat,126,1985,,rare,common,7000,4673655
+Opel,Corsa,2010,,common,common,4000,2900000
+Ford,Mondeo,1998,,common,common,2000,2400000
+Ford,Mondeo,1996,,common,common,2000,2400000
+Lada,VAZ-2101,1975,,rare,common,7000,4850000
+Volkswagen,Golf,1988,,uncommon,common,7000,6300000
+Lada,2101,1982,,uncommon,common,7000,4850000
+Ford,Mondeo,1998,Ghia,uncommon,common,2000,2400000
+Toyota,Camry,1994,,common,common,4000,3000000
+VAZ,2106,1980,,uncommon,common,6000,4300000
+Peugeot,106,1995,,common,common,3000,2798200
+Opel,Corsa,2011,,common,common,4000,2900000
+Fiat,Panda,1990,,common,common,5000,4491000
+Peugeot,205,1993,,uncommon,common,6000,5278050
+Daewoo,Nexia,1995,,common,common,2000,2700000
+Volkswagen,Passat,2003,,common,common,4000,3200000
+Maruti Suzuki,800,1995,,common,common,3000,2870000
+Fiat,Panda,1992,,common,common,5000,4491000
+Volkswagen,Passat,2002,,common,common,4000,3200000
+Fiat,Panda,1995,,common,common,5000,4491000
+Ford,Focus,2007,,common,common,4000,3800000
+Toyota,Corolla,2004,,common,common,5000,6300000
+Ford,Focus,2008,,common,common,4000,3800000
+Peugeot,306,1996,,uncommon,common,2000,2872884
+Toyota,Corolla,2003,,common,common,5000,6300000
+Toyota,Corolla,1998,,common,common,4000,5200000
+Volkswagen,Polo,1991,,common,common,4000,4500000
+Peugeot,307,2004,,common,common,2000,3540000
+Toyota,Corolla,1999,,common,common,4000,5200000
+Peugeot,307 SW,2005,,common,common,2000,3540000
+Fiat,Uno,1990,,common,common,4000,8800000
+Peugeot,307,2001,,common,common,2000,3540000
+Opel,Vectra B,1998,,common,common,2000,4000000
+Fiat,Uno,1992,,uncommon,common,4000,8800000
+Ford,Focus,2002,,common,common,3000,5500000
+Fiat,Punto,2002,,common,common,2000,5000000
+Fiat,Punto,2007,,common,common,2000,5000000
+Renault,Mégane,1999,,common,common,2000,5000000
