@@ -1,0 +1,38 @@
+@font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Manrope;font-weight:500;src:url(fonts/manrope-latin-500-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Manrope;font-weight:700;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Manrope;font-weight:800;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#0a0a0b;color:#fafafa;font:500 16px/1.45 Manrope,system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;display:flex;flex-direction:column}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}img,svg{display:block}img{max-width:100%;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}#stage:focus{outline:0}
+small{font-size:14px}
+.ic{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;flex:none}
+.pin{display:block;flex:none;width:40px;height:40px}.pin svg,.pin img{width:100%;height:100%}
+.home{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-weight:800;font-size:15px;text-decoration:none}
+
+/* the white bar above the mock-ups */
+.bar{position:relative;z-index:50;flex:none;display:flex;align-items:center;gap:4px;height:54px;padding:0 6px;background:#f4f4f5;color:#0a0a0b;font-size:14px;font-weight:700}
+.picks{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}.picks a{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;height:44px;min-width:36px;padding:0 3px;border-radius:9px;text-decoration:none;white-space:nowrap}
+.picks b{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#dcdce0;font-weight:800}.picks span{display:none;padding-right:8px}.picks [aria-current] span{display:block}.picks [aria-current]{background:#e2e2e6}.picks [aria-current] b{background:#0a0a0b;color:#fff}
+.bar>button{flex:none;height:44px;padding:0 12px;border-radius:9px;white-space:nowrap}.bar>button[aria-pressed=true],.bar>button[aria-expanded=true]{background:#0a0a0b;color:#fff}#phone{display:none}.bar :focus-visible{outline-color:#0a0a0b;outline-offset:-3px}
+@media (min-width:960px){#phone{display:block}}
+.aboutp{position:absolute;right:6px;top:60px;width:min(400px,calc(100% - 12px));padding:18px 18px 16px;border-radius:14px;background:#f4f4f5;color:#0a0a0b;box-shadow:0 12px 40px rgba(0,0,0,.6);font-weight:500;font-size:16px;line-height:1.5}.aboutp h2{font:italic 400 26px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;margin-bottom:8px}.aboutp p+p{margin-top:10px}.aboutp b{font-weight:800}.aboutp{max-height:calc(100vh - 76px);overflow-y:auto}.aboutp fieldset{border:0;margin:12px 0 4px;padding:10px 0 0;border-top:1px solid #c9c9d0}.aboutp legend{float:left;width:100%;font-weight:800}.aboutp label{display:flex;align-items:center;gap:10px;min-height:42px;font-size:15px;font-weight:700;cursor:pointer}.aboutp input{width:21px;height:21px;margin:0;accent-color:#e5163a;flex:none}.aboutp .seg{clear:both;display:flex;flex-wrap:wrap;gap:0 14px;margin:0}.aboutp .seg>span{width:100%;font-weight:700;font-size:15px;padding-top:6px}.aboutp .sm{font-size:14px;color:#4a4a52}
+#frame{position:relative;flex:1;min-height:0;width:100%;background:#0a0a0b;overflow:hidden}#frame.phone{flex:0 1 844px;width:390px;margin:auto;border-radius:28px;box-shadow:0 0 0 8px #2a2a2e}body:has(#frame.phone){background:#151517}
+#stage{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}main{background:#0a0a0b}
+
+/* beside a chat there is room for a phone, not for the wide layouts */
+@media (min-width:521px) and (max-width:959px){#frame{width:430px;margin:0 auto}body{background:#26262b}}
+
+/* period buttons */
+.per{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:#242428;font-size:15px;font-weight:800}.per button{min-height:42px;padding:0 13px;border-radius:9px;white-space:nowrap}.per [aria-pressed=true]{background:#fafafa;color:#0a0a0b}
+
+/* rows used by 1 and 2 */
+.rows{display:grid;gap:4px}.rows li{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 14px 8px 8px;border-radius:10px;background:#1d1d21}.rows .no{flex:none;width:44px;text-align:center}.rows .no,.rows .pts b,.rows .r1 .who b{font:italic 400 26px/1 Anton,Impact,sans-serif}.rows .who{flex:1}.rows .who b{display:block;font-weight:800;font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rows small{color:#c9c9d0;font-weight:700}.rows .pts{flex:none;text-align:right}.rows .pts b,.rows .pts small{display:block}.rows .pts small{margin-top:4px;line-height:1.2}
+.rows .you{background:#fafafa;color:#0a0a0b}.rows .you small{color:#4a4a52}.rows .gap{min-height:0;height:16px;padding:0;background:none}
+.six{display:flex;gap:3px;margin-top:4px}.six i{width:24px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font:800 13px/1 Manrope,sans-serif;background:#34343a;color:#c9c9d0}.six .on{background:var(--c);color:var(--k)}.you .six i:not(.on){background:#dcdce0;color:#4a4a52}
+.cap{font-weight:700;color:#d6d6dc}
+
+.bar .t{flex:1;padding-left:8px}

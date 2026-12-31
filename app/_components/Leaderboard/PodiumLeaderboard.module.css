@@ -1,0 +1,416 @@
+/* The podium cards leaderboard. Colours come from the board's getModeStyle() (--mode-color, --mode-ink, --mode-deep). */
+.root {
+  min-height: 100dvh;
+  background: #0a0a0b;
+  color: #fafafa;
+  padding-bottom: 72px;
+}
+
+/* Hero: the card storm behind the controls. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero > :global(.storm),
+.hero > :global([aria-hidden="true"]:first-child) {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.front {
+  position: relative;
+  z-index: 1;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 12px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.topBar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.home {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.65);
+}
+.periods {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.period {
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+}
+.period[aria-selected="true"] {
+  background: var(--mode-color, #2b62ff);
+  color: var(--mode-ink, #fff);
+}
+
+.title {
+  font-family: Anton, Impact, sans-serif;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: 1;
+  font-size: clamp(44px, 12vw, 92px);
+  color: var(--mode-color, #fafafa);
+  text-align: center;
+}
+.ranking {
+  margin-top: -6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.65);
+  text-align: center;
+}
+
+/* Podium of three trading cards. */
+.fan {
+  --cw: min(30vw, 190px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 0 4px;
+  perspective: 1200px;
+}
+.slot {
+  flex: 0 0 var(--cw);
+  width: var(--cw);
+  aspect-ratio: 1 / 1.36;
+}
+.p1 {
+  transform: translateY(-14px) scale(1.06);
+  z-index: 2;
+}
+.p2,
+.p3 {
+  opacity: 0.98;
+}
+
+.flip {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.over .flip {
+  transform: rotateY(180deg);
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 7%;
+  border-radius: 12px;
+  background: var(--mode-color, #24242a);
+  color: #0a0a0b;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+  /* Safari needs this on both faces, and the turning element must not clip. */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.wait,
+.open {
+  position: static;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+  gap: 4px;
+}
+.open b {
+  font-family: Anton, Impact, sans-serif;
+  font-style: italic;
+  font-size: 1.6em;
+}
+
+/* Foil tiers, by place. */
+.holo {
+  background: conic-gradient(from 210deg, #ff5f6d, #ffc371, #47e5bc, #4a9bff, #b06bff, #ff5f6d);
+}
+.silver {
+  background: linear-gradient(150deg, #e9edf2, #b9c2cc 60%, #e9edf2);
+}
+.bronze {
+  background: linear-gradient(150deg, #f0c088, #b5793f 60%, #f0c088);
+}
+
+.back {
+  transform: rotateY(180deg);
+  background: #16161a;
+  color: #fafafa;
+  gap: 2px;
+  justify-content: center;
+}
+.back > b {
+  font-size: 0.95em;
+  margin-bottom: 4px;
+  text-align: center;
+}
+.back span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 4px;
+  border-left: 3px solid var(--mode-color);
+  font-size: 0.72em;
+}
+.back em {
+  color: rgba(255, 255, 255, 0.7);
+  font-style: normal;
+}
+
+.cardTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.cardTop b {
+  font-family: Anton, Impact, sans-serif;
+  font-style: italic;
+  font-size: 1.5em;
+  color: var(--mode-ink, #fff);
+}
+.cardTop em {
+  font-style: normal;
+  font-size: 0.6em;
+  font-weight: 800;
+  color: var(--mode-ink, #fff);
+  opacity: 0.85;
+}
+.cardPhoto {
+  position: relative;
+  flex: 1;
+  margin: 5% 0;
+  border-radius: 8px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.cardPhoto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, transparent, rgba(0, 0, 0, 0.35));
+}
+.cardPhoto > span:last-child {
+  position: relative;
+  width: 44%;
+  aspect-ratio: 1;
+}
+.cardName {
+  font-size: 0.8em;
+  font-weight: 800;
+  color: #0a0a0b;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cardScore {
+  text-align: center;
+}
+.cardScore b {
+  font-family: Anton, Impact, sans-serif;
+  font-style: italic;
+  font-size: 1.3em;
+}
+
+/* The dare and its button. */
+.dare {
+  width: min(100%, 440px);
+  margin-top: 6px;
+  text-align: center;
+}
+.dare h2 {
+  font-family: Anton, Impact, sans-serif;
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: 28px;
+  line-height: 1.05;
+}
+.dare p {
+  margin-top: 4px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+}
+.go {
+  margin-top: 12px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 13px;
+  background: var(--mode-color, #2b62ff);
+  box-shadow: 0 5px 0 var(--mode-deep, #0b1f7a);
+  color: var(--mode-ink, #fff);
+  font-weight: 800;
+  font-size: 18px;
+}
+.go:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+.big {
+  width: 100%;
+}
+.quiet {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  color: #fafafa;
+}
+
+/* The foil-pack board switcher: scrolls sideways on a phone. */
+.packs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 14px 16px;
+  scrollbar-width: none;
+}
+.packs::-webkit-scrollbar {
+  display: none;
+}
+.pack {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.55;
+  font-size: 12px;
+  font-weight: 700;
+}
+.pack img {
+  width: 88px;
+  height: auto;
+  border-radius: 8px;
+}
+.pack[aria-pressed="true"] {
+  opacity: 1;
+}
+.pack[aria-pressed="true"] span {
+  color: var(--mode-color);
+}
+
+/* Places 4–20. */
+.rows {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.entry.you {
+  background: #fafafa;
+  color: #0a0a0b;
+}
+.no {
+  width: 28px;
+  text-align: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.avatar {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.who {
+  flex: 1;
+  min-width: 0;
+}
+.who b {
+  display: block;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.who small {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.pts {
+  text-align: right;
+}
+.pts b {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.pts small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.7;
+}
+.many {
+  margin: 14px auto 0;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* The bar that appears once the big button has scrolled away. */
+.stick {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: #fafafa;
+  color: #0a0a0b;
+  transition: transform 0.25s ease;
+}
+.stick .who small {
+  opacity: 0.7;
+}
+.stick .go {
+  margin-top: 0;
+  min-height: 44px;
+  margin-left: auto;
+}
+.hidden {
+  transform: translateY(110%);
+}
