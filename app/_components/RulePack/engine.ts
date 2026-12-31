@@ -166,6 +166,13 @@ export function openRulePack(root: HTMLElement, { mode, isReplay, hasPack, isCal
     else play(elements[order[0]], [{ transform: toTransform(getPose(order[0])) }], toMs("stepUp"));
   }
 
+  /** The browser took the touch for scrolling, so the card goes back where it was. */
+  function cancelDrag() {
+    if (!drag) return;
+    drag = null;
+    play(elements[order[0]], [{ transform: toTransform(getPose(order[0])) }], toMs("stepUp"));
+  }
+
   function close() {
     if (isClosing) return;
     isClosing = true;
@@ -200,7 +207,7 @@ export function openRulePack(root: HTMLElement, { mode, isReplay, hasPack, isCal
   table.addEventListener("pointerdown", onPointerDown);
   table.addEventListener("pointermove", onPointerMove);
   table.addEventListener("pointerup", endDrag);
-  table.addEventListener("pointercancel", endDrag);
+  table.addEventListener("pointercancel", cancelDrag);
   root.addEventListener("keydown", onKeyDown);
 
   const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { if (measure() && isDealt) place(); }) : null;
@@ -216,7 +223,7 @@ export function openRulePack(root: HTMLElement, { mode, isReplay, hasPack, isCal
     table.removeEventListener("pointerdown", onPointerDown);
     table.removeEventListener("pointermove", onPointerMove);
     table.removeEventListener("pointerup", endDrag);
-    table.removeEventListener("pointercancel", endDrag);
+    table.removeEventListener("pointercancel", cancelDrag);
     root.removeEventListener("keydown", onKeyDown);
   }
 

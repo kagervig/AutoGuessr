@@ -204,7 +204,12 @@ export function DailyPackGame({ data, username, packColor }: Props) {
   }, [answeredCount, isCovering]);
 
   // If a round is revealed while the ? rules are open, close them so the result shows.
-  if (reveal && isRulesOpen) setIsRulesOpen(false);
+  // Only as it arrives, so the ? still works while the result is up.
+  const [seenReveal, setSeenReveal] = useState(reveal);
+  if (reveal !== seenReveal) {
+    setSeenReveal(reveal);
+    if (reveal) setIsRulesOpen(false);
+  }
 
   function toggleInspect() {
     setZoomedRound(isZoomed ? null : currentIndex);
@@ -416,6 +421,7 @@ export function DailyPackGame({ data, username, packColor }: Props) {
       {isRulesOpen && (
         <RulePack
           mode={GameMode.Daily}
+          isPast={data.date < new Date().toISOString().slice(0, 10)}
           isReplay={rulesReplay}
           hasPack={false}
           isHidden={isHidden}

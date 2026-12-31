@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Tests for the Rule Pack popup's structure and buttons.
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
 import { GameMode } from "@/app/lib/constants";
@@ -51,5 +51,21 @@ describe("RulePack", () => {
     render(<RulePack mode={GameMode.Easy} hasPack={false} isHidden={false} onHiddenChange={noop} onClose={noop} />);
     await userEvent.click(screen.getByRole("button", { name: /next card/i }));
     expect(document.querySelector("[data-rule-live]")?.textContent).toContain("Card 2 of 4");
+  });
+
+  it("stays on the card when the browser takes a touch over to scroll", () => {
+    render(<RulePack mode={GameMode.Easy} hasPack={false} isHidden={false} onHiddenChange={noop} onClose={noop} />);
+    const table = document.querySelector("[data-rule-table]")!;
+    const live = document.querySelector("[data-rule-live]")!;
+    fireEvent.pointerDown(table, { clientX: 100 });
+    fireEvent.pointerCancel(table, { clientX: 100 });
+    expect(live.textContent).not.toContain("Card 2");
+  });
+
+  it("drops the one-try and keep-your-cards promises on a past daily", () => {
+    render(<RulePack mode={GameMode.Daily} isPast hasPack={false} isHidden={false} onHiddenChange={noop} onClose={noop} />);
+    expect(screen.queryByText("One try a day")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Keep two of the cars/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Past dailies don.t add cards/)).toBeInTheDocument();
   });
 });

@@ -5,7 +5,7 @@ import { Dialog } from "@/app/components/ui/Dialog";
 import { prefersCalmMotion } from "@/app/lib/motion";
 import { getModeArt, getModeStyle } from "@/app/lib/mode-theme";
 import { getModeLabel } from "@/app/lib/modes";
-import { MODE_RULES } from "@/app/lib/mode-rules";
+import { MODE_RULES, PAST_DAILY_RULES } from "@/app/lib/mode-rules";
 import type { GameMode } from "@/app/lib/constants";
 import { hasOpenedPack, openRulePack, type RulePackControls } from "./engine";
 import styles from "./RulePack.module.css";
@@ -19,6 +19,8 @@ interface Props {
   isReplay?: boolean;
   /** False where a foil pack is already on screen, as in the Daily. */
   hasPack?: boolean;
+  /** True for a daily from an earlier day. */
+  isPast?: boolean;
   isHidden: boolean;
   onHiddenChange: (isHidden: boolean) => void;
   onClose: () => void;
@@ -31,13 +33,13 @@ function renderValue(value: string) {
   );
 }
 
-export function RulePack({ mode, isReplay = false, hasPack = true, isHidden, onHiddenChange, onClose }: Props) {
+export function RulePack({ mode, isReplay = false, hasPack = true, isPast = false, isHidden, onHiddenChange, onClose }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<RulePackControls | null>(null);
   const titleId = useId();
 
   const name = getModeLabel(mode);
-  const rules = MODE_RULES[mode];
+  const rules = isPast ? PAST_DAILY_RULES : MODE_RULES[mode];
   const showsPack = useRef(hasPack && !isReplay && !hasOpenedPack(mode)).current;
 
   const cards = [

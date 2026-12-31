@@ -79,6 +79,13 @@ export const MODE_RULES: Record<GameMode, ModeRules> = {
   },
 };
 
+/** A daily from the calendar: it can't be replayed either, but it gives no cards. */
+export const PAST_DAILY_RULES: ModeRules = {
+  ...MODE_RULES[GameMode.Daily],
+  steps: [...MODE_RULES[GameMode.Daily].steps.slice(0, 2), "One try per challenge"],
+  reward: { title: "From the archive", text: "Past dailies don\u2019t add cards. Today\u2019s daily does." },
+};
+
 function formatNumber(value: number): string {
   return value.toLocaleString("en-CA");
 }

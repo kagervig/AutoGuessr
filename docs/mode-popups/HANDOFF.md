@@ -1,5 +1,7 @@
 # Rule Pack popups: handover for Claude Code
 
+> Built. The `code/` folder mentioned below now lives in `app/lib/mode-rules.ts` and `app/_components/RulePack/`.
+
 Kristian picked this design on December 30, 2026 ("Popup 3 the rule pack"). It replaces the "How scoring works" popup in every game mode and adds one to the Daily Challenge. No database change is needed. Nothing here has been pushed or built in the repo.
 
 ## 1. See the prototype first
