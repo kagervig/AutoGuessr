@@ -3,7 +3,7 @@ import { GrantKind } from "@/app/generated/prisma/enums";
 import type { Prisma } from "@/app/generated/prisma/client";
 import { FEATURE_FLAG_KEY } from "./feature-flags";
 import { isFeatureEnabled } from "./feature-flags-server";
-import { type EarnedCard, findWaitingSessionId, PHOTO_SELECT, toEarnedCard, VEHICLE_SELECT } from "./player-cards";
+import { type EarnedCard, findWaitingSessionId, isOnItsOwnDay, PHOTO_SELECT, toEarnedCard, VEHICLE_SELECT } from "./player-cards";
 import { lockPlayer } from "./player-lock";
 import { prisma } from "./prisma";
 import { dealStarterCars } from "./starter-deal";
@@ -20,19 +20,20 @@ export interface StarterPack {
   cards: EarnedCard[];
 }
 
-/** Whether the player has a pack to open: they have finished a daily and kept their cards from it. */
+/** Whether the player has a pack to open: they have finished a daily on its own day and kept their cards from it. */
 export async function hasStarterPack(playerId: string | null): Promise<boolean> {
   if (!playerId || !(await isFeatureEnabled(FEATURE_FLAG_KEY.CardBattle))) return false;
-  const [grant, daily] = await Promise.all([
+  const [grant, dailies] = await Promise.all([
     prisma.cardGrant.findUnique({
       where: { playerId_key: { playerId, key: STARTER_KEY } }, select: { claimedAt: true },
     }),
-    prisma.dailyChallengeSession.findFirst({
-      where: { playerId, completedAt: { not: null } }, select: { id: true },
+    prisma.dailyChallengeSession.findMany({
+      where: { playerId, completedAt: { not: null } },
+      select: { startedAt: true, challenge: { select: { date: true } } },
     }),
   ]);
   if (grant) return grant.claimedAt === null;
-  return daily !== null && (await findWaitingSessionId(playerId)) === null;
+  return dailies.some(isOnItsOwnDay) && (await findWaitingSessionId(playerId)) === null;
 }
 
 /** The player's unopened pack, dealt the first time it is asked for. Null when they have none. */
