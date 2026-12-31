@@ -5,7 +5,7 @@ vi.mock("@/app/lib/prisma", () => {
   const prisma = {
     featureFlag: { findUnique: vi.fn() },
     cardGrant: { findUnique: vi.fn(), findFirst: vi.fn(), upsert: vi.fn(), update: vi.fn() },
-    dailyChallengeSession: { findFirst: vi.fn(), findMany: vi.fn() },
+    dailyChallengeSession: { findMany: vi.fn() },
     playerCard: { findMany: vi.fn(), createMany: vi.fn(), count: vi.fn() },
     vehicle: { findMany: vi.fn() },
     carStats: { findMany: vi.fn() },
@@ -29,12 +29,19 @@ function useGrant(grant: typeof GRANT | null) {
   vi.mocked(prisma.cardGrant.findFirst).mockResolvedValue(grant as never);
 }
 
+const ON_THE_DAY = { id: "s-1", cardsPickedAt: new Date("2026-12-30T16:00:00Z"), startedAt: new Date("2026-12-30T15:00:00Z"), challenge: { date: new Date("2026-12-30T00:00:00Z") } };
+const FROM_THE_ARCHIVE = { ...ON_THE_DAY, challenge: { date: new Date("2026-08-01T00:00:00Z") } };
+
+/** Answers both the eligibility query (completed dailies) and the waiting-cards one. */
+function useFinishedDailies(sessions: (typeof ON_THE_DAY)[]) {
+  vi.mocked(prisma.dailyChallengeSession.findMany).mockResolvedValue(sessions as never);
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   useFlag(true);
   useGrant(null);
-  vi.mocked(prisma.dailyChallengeSession.findFirst).mockResolvedValue({ id: "s-1" } as never);
-  vi.mocked(prisma.dailyChallengeSession.findMany).mockResolvedValue([]);
+  useFinishedDailies([ON_THE_DAY]);
   vi.mocked(prisma.playerCard.findMany).mockResolvedValue([]);
   vi.mocked(prisma.playerCard.count).mockResolvedValue(10);
   vi.mocked(prisma.image.findMany).mockResolvedValue([{
@@ -52,7 +59,12 @@ describe("hasStarterPack", () => {
   });
 
   it("isn't for a player who hasn't", async () => {
-    vi.mocked(prisma.dailyChallengeSession.findFirst).mockResolvedValue(null);
+    useFinishedDailies([]);
+    expect(await hasStarterPack(PLAYER)).toBe(false);
+  });
+
+  it("isn't for a player who has only finished past dailies", async () => {
+    useFinishedDailies([FROM_THE_ARCHIVE]);
     expect(await hasStarterPack(PLAYER)).toBe(false);
   });
 
