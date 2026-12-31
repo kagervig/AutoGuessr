@@ -229,6 +229,8 @@
 }
 .back em {
   overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.9em;
   font-style: normal;
   font-weight: 700;
 }
