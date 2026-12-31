@@ -50,6 +50,8 @@
 .agl-c{position:absolute;inset:0;isolation:isolate;overflow:hidden}
 .agl-l{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;overflow:hidden}
 .agl-l>canvas,.agl-l>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Without this, Chrome sizes the words for the scale the card had earlier, so they come loose from their places when it grows. */
+.agl-l text{text-rendering:geometricPrecision}
 .agl-l>i{position:absolute;inset:0;display:block}
 .agl-l>.pt,.agl-l>.b{inset:auto;left:-40%;top:-40%;width:180%;height:180%;background:var(--paint) 0 0/100% 100% no-repeat}
 .agl-l>.pt{transform:translate(calc(var(--dx)*var(--r)),calc(var(--dy)*var(--r)))}

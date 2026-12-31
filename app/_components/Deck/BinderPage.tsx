@@ -58,10 +58,13 @@ export function BinderPage({ book, pageIndex, awayIds, newIds, isUsable, onOpen 
 }
 
 function MissingCar({ number, car }: { number: number; car: DeckCar }) {
+  const name = `${car.make} ${car.model}`;
+  // Lines can break at a space or after a hyphen.
+  const longestWord = Math.max(...name.split(/\s|(?<=-)/).map(({ length }) => length));
   return (
     <>
       <b>{number}</b>
-      <span>{car.make} {car.model}</span>
+      <span className={styles.missingName} style={{ "--longest-word": longestWord } as React.CSSProperties}>{name}</span>
     </>
   );
 }

@@ -183,6 +183,8 @@
   overflow-wrap: anywhere;
 }
 .pocket > b { color: #566b83; font-size: 1.5em; }
+/* Shrinks until the longest word fits. A letter is about two thirds as wide as it is tall. */
+.missingName { font-size: max(9px, min(1em, calc((var(--card-width) - 4px) / (var(--longest-word) * 0.67)))); }
 .badge { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: var(--card-width); height: calc(var(--card-width) * 1.4); overflow: hidden; font-size: clamp(10.5px, calc(var(--card-width) * 0.1), 15px); font-weight: 600; line-height: 1.15; text-align: center; }
 .badge > div { flex: none; width: 58%; }
 .badge > b { font-weight: 800; }
