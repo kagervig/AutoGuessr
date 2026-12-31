@@ -137,8 +137,7 @@
 .faceOff figcaption { margin-top: 6px; font-size: 15px; font-weight: 700; line-height: 1.25; text-align: center; }
 .turning { position: relative; transform-style: preserve-3d; animation: turn 0.6s ease-out; }
 .turning > * { backface-visibility: hidden; }
-.cardBack { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 4.4% / 3.2%; background: #141416; box-shadow: inset 0 0 0 4px #f22a4a; color: #f22a4a; transform: rotateY(180deg); }
-.cardBack svg { width: 46%; }
+.cardBack { position: absolute; inset: 0; overflow: hidden; border-radius: 4.4% / 3.2%; transform: rotateY(180deg); }
 @keyframes turn { from { transform: perspective(900px) rotateY(180deg); } to { transform: perspective(900px) rotateY(0); } }
 .verdict { --result: var(--win); display: grid; gap: 10px; padding: 14px 16px 6px; border-radius: 14px; background: var(--raised); box-shadow: inset 0 0 0 2px var(--result); }
 .verdict[data-result="lose"] { --result: var(--lose); }

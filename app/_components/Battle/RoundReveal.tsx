@@ -5,7 +5,7 @@ import { useImageFeedback } from "@/app/_hooks/useImageFeedback";
 import type { HandCard, PlayedRound } from "@/app/lib/battle-match";
 import { HAND_SIZE } from "@/app/lib/battle-rules";
 import { formatStat, STAT_TEXT } from "@/app/lib/battle-stats";
-import { SteeringWheel } from "../DailyPack/SteeringWheel";
+import { CardBack } from "../DailyPack/CardBack";
 import { DeckCard } from "../Deck/DeckCard";
 import { RESULT_TEXT } from "./battle-text";
 import { ResultIcon } from "./ResultIcon";
@@ -44,7 +44,7 @@ export function RoundReveal({ round, hand, isLast, onNext }: Props) {
         <figure>
           <div className={styles.turning}>
             <DeckCard card={rival.card} {...cardProps} />
-            <div className={styles.cardBack} aria-hidden="true"><SteeringWheel /></div>
+            <div className={styles.cardBack} aria-hidden="true"><CardBack /></div>
           </div>
           <figcaption>{make} {model}, {year}</figcaption>
         </figure>

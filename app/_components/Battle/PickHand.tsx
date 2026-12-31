@@ -29,7 +29,9 @@ export function PickHand({ cars, mode, initialCarIds, onChangeMode }: Props) {
   const [hasError, setHasError] = useState(false);
   const isFull = chosenIds.length === HAND_SIZE;
 
-  useEffect(() => window.scrollTo(0, 0), []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   function handleToggle(id: string) {
     setChosenIds((ids) => (ids.includes(id) ? ids.filter((chosen) => chosen !== id) : [...ids, id]));
