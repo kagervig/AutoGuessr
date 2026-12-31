@@ -4,9 +4,11 @@
   background: #0a0a0b;
   color: #fafafa;
   padding-bottom: 72px;
+  /* The card storm's own shading fades into this; without it the shading is dropped altogether. */
+  --page: #0a0a0b;
 }
 
-/* Hero: the card storm behind the controls. */
+/* Hero: the card storm behind the controls, darkened so the text reads over bright cards. */
 .hero {
   position: relative;
   overflow: hidden;
@@ -17,6 +19,12 @@
   position: absolute;
   inset: 0;
   z-index: 0;
+}
+.dusk {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(rgba(10, 10, 11, 0.74), rgba(10, 10, 11, 0.6) 40%, rgba(10, 10, 11, 0.8) 72%, #0a0a0b);
 }
 .front {
   position: relative;
@@ -82,28 +90,38 @@
   text-align: center;
 }
 
-/* Podium of three trading cards. */
+/* Podium of three trading cards. Everything on a card is in em, so one card works at any width. */
 .fan {
-  --cw: min(30vw, 190px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 10px;
-  padding: 8px 0 4px;
-  perspective: 1200px;
+  gap: 4px;
+  padding: 18px 0 4px;
 }
 .slot {
-  flex: 0 0 var(--cw);
+  --cw: min(27.4vw, 140px);
+  flex: none;
+  display: block;
   width: var(--cw);
-  aspect-ratio: 1 / 1.36;
+  height: calc(var(--cw) * 1.4);
+  font-size: calc(var(--cw) * 0.1);
+  line-height: 1;
+  perspective: 900px;
 }
 .p1 {
-  transform: translateY(-14px) scale(1.06);
+  --cw: min(40vw, 196px);
   z-index: 2;
+  margin-bottom: 12px;
 }
-.p2,
+.p2 {
+  rotate: -5deg;
+}
 .p3 {
-  opacity: 0.98;
+  rotate: 5deg;
+}
+.p2 .cardTop em,
+.p3 .cardTop em {
+  display: none;
 }
 
 .flip {
@@ -114,6 +132,9 @@
   transform-style: preserve-3d;
   transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
+.over {
+  z-index: 4;
+}
 .over .flip {
   transform: rotateY(180deg);
 }
@@ -123,96 +144,124 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: 7%;
-  border-radius: 12px;
-  background: var(--mode-color, #24242a);
-  color: #0a0a0b;
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+  border-radius: 0.6em;
   /* Safari needs this on both faces, and the turning element must not clip. */
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
+.face {
+  padding: 0.34em;
+  background: #fafafa;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+}
+.inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0.34em;
+  background: var(--mode-color, #24242a);
+  color: var(--mode-ink, #fff);
+}
 .wait,
 .open {
   position: static;
+  width: 100%;
+  height: 100%;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.6);
+  background: rgba(10, 10, 11, 0.8);
+  color: #fafafa;
   text-align: center;
-  gap: 4px;
+  gap: 0.6em;
+}
+.wait {
+  background: #2a2a2e;
+}
+.open {
+  border: 2px dashed #8c8c95;
 }
 .open b {
   font-family: Anton, Impact, sans-serif;
   font-style: italic;
-  font-size: 1.6em;
+  font-size: 2.6em;
+}
+.open small {
+  font-size: max(12px, 1em);
+  font-weight: 800;
 }
 
 /* Foil tiers, by place. */
 .holo {
-  background: conic-gradient(from 210deg, #ff5f6d, #ffc371, #47e5bc, #4a9bff, #b06bff, #ff5f6d);
+  background: linear-gradient(120deg, #ff3674, #ffa637 18%, #fff973 34%, #46ffb1 50%, #41dfff 66%, #6874ff 82%, #e260ff);
 }
 .silver {
-  background: linear-gradient(150deg, #e9edf2, #b9c2cc 60%, #e9edf2);
+  background: linear-gradient(120deg, #8d96a3, #f4f7fa 30%, #a4adb9 52%, #fff 72%, #7f8895);
 }
 .bronze {
-  background: linear-gradient(150deg, #f0c088, #b5793f 60%, #f0c088);
+  background: linear-gradient(120deg, #8a4a1e, #f2b684 30%, #b86a34 52%, #ffd2a8 72%, #8a4a1e);
 }
 
 .back {
   transform: rotateY(180deg);
-  background: #16161a;
+  justify-content: space-between;
+  padding: 0.9em 0.8em;
+  background: #0a0a0b;
+  box-shadow: inset 0 0 0 3px var(--mode-color);
   color: #fafafa;
-  gap: 2px;
-  justify-content: center;
+  text-align: left;
 }
 .back > b {
-  font-size: 0.95em;
-  margin-bottom: 4px;
-  text-align: center;
+  overflow: hidden;
+  font-family: Anton, Impact, sans-serif;
+  font-style: italic;
+  font-size: 1.3em;
+  white-space: nowrap;
 }
 .back span {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 2px 4px;
-  border-left: 3px solid var(--mode-color);
-  font-size: 0.72em;
+  gap: 0.4em;
+  padding-left: 0.4em;
+  border-left: 0.5em solid var(--mode-color);
+  white-space: nowrap;
 }
 .back em {
-  color: rgba(255, 255, 255, 0.7);
+  overflow: hidden;
   font-style: normal;
+  font-weight: 700;
 }
 
 .cardTop {
   display: flex;
-  align-items: baseline;
+  flex: none;
+  align-items: center;
   justify-content: space-between;
+  height: 2.1em;
+  padding: 0 0.5em;
 }
 .cardTop b {
   font-family: Anton, Impact, sans-serif;
   font-style: italic;
-  font-size: 1.5em;
-  color: var(--mode-ink, #fff);
+  font-size: 1.9em;
+  font-weight: 400;
 }
 .cardTop em {
+  font-size: 0.86em;
   font-style: normal;
-  font-size: 0.6em;
   font-weight: 800;
-  color: var(--mode-ink, #fff);
-  opacity: 0.85;
 }
 .cardPhoto {
   position: relative;
-  flex: 1;
-  margin: 5% 0;
-  border-radius: 8px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 5.7em;
   overflow: hidden;
-  display: grid;
-  place-items: center;
 }
-.cardPhoto img {
+.cardPhoto > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -222,29 +271,59 @@
 .veil {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 40%, transparent, rgba(0, 0, 0, 0.35));
+  background: rgba(10, 10, 11, 0.42);
 }
-.cardPhoto > span:last-child {
+.pin {
   position: relative;
-  width: 44%;
-  aspect-ratio: 1;
+  display: block;
+  width: 5.2em;
+  height: 5.2em;
 }
 .cardName {
-  font-size: 0.8em;
-  font-weight: 800;
-  color: #0a0a0b;
-  text-align: center;
-  white-space: nowrap;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 0.3em;
+  font-family: Anton, Impact, sans-serif;
+  font-style: italic;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.cardName span {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .cardScore {
+  flex: none;
+  padding: 0 0.5em 0.5em;
   text-align: center;
+  white-space: nowrap;
 }
 .cardScore b {
   font-family: Anton, Impact, sans-serif;
   font-style: italic;
-  font-size: 1.3em;
+  font-size: 1.6em;
+  font-weight: 400;
+}
+/* A turned side card grows on a phone, so its places can be read. */
+@media (max-width: 500px) {
+  .p2,
+  .p3 {
+    transition: scale 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  .p2 {
+    transform-origin: 0 100%;
+  }
+  .p3 {
+    transform-origin: 100% 100%;
+  }
+  .p2.over,
+  .p3.over {
+    scale: 1.42;
+  }
 }
 
 /* The dare and its button. */
@@ -401,7 +480,7 @@
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
   background: #fafafa;
   color: #0a0a0b;
-  transition: transform 0.25s ease;
+  transition: transform 0.25s ease, visibility 0.25s;
 }
 .stick .who small {
   opacity: 0.7;
@@ -413,4 +492,5 @@
 }
 .hidden {
   transform: translateY(110%);
+  visibility: hidden;
 }

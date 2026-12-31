@@ -71,7 +71,6 @@ export function PodiumLeaderboard({ initialBoard, enabledModes }: Props) {
 
   function launch(mode: Challenge["mode"]) {
     if (mode === "cards") router.push("/deck/choose");
-    else if (mode === GameMode.Daily) router.push("/daily-challenge");
     else startGame(mode);
   }
 
@@ -82,6 +81,7 @@ export function PodiumLeaderboard({ initialBoard, enabledModes }: Props) {
     <main className={styles.root} style={getModeStyle(board)}>
       <section className={styles.hero}>
         <CardStorm interactive={false} />
+        <div className={styles.dusk} aria-hidden="true" />
         <div className={styles.front}>
           <div className={styles.topBar}>
             <button type="button" onClick={() => router.push("/")} className={styles.home}>
@@ -133,8 +133,9 @@ export function PodiumLeaderboard({ initialBoard, enabledModes }: Props) {
 
       {entries.length > 3 && (
         <ol className={styles.rows} start={4}>
-          {entries.slice(3).map((e) => (
-            <EntryRow key={`${e.place}-${e.name}`} entry={e} board={board} />
+          {entries.slice(3).map((e, i) => (
+            // Guests can share both a place and initials, and no player id is sent, so the row is its own key.
+            <EntryRow key={i} entry={e} board={board} />
           ))}
         </ol>
       )}
@@ -204,17 +205,23 @@ function Podium({ board, entries, loading, enabledModes }: { board: BoardId; ent
             onClick={() => toggle(row)}
           >
             <span className={styles.flip}>
-              <span className={cn(styles.card, styles.face, styles[TIER[entry.place] ?? ""])} style={getModeStyle(board)}>
-                <span className={styles.cardTop}>
-                  <b>{entry.isTied ? "=" : ""}{entry.place}</b>
-                  <em>{entry.isGuest ? "Guest" : `Level ${entry.level}`}</em>
+              <span className={cn(styles.card, styles.face, styles[TIER[entry.place] ?? ""])}>
+                <span className={styles.inner} style={getModeStyle(board)}>
+                  <span className={styles.cardTop}>
+                    <b>{entry.isTied ? "=" : ""}{entry.place}</b>
+                    <em>{entry.isGuest ? "Guest" : `Level ${entry.level}`}</em>
+                  </span>
+                  <span className={styles.cardPhoto}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/home/modes/${board}.webp`} alt="" />
+                    <span className={styles.veil} />
+                    <span className={styles.pin}><PlayerAvatar avatarId={entry.avatarId} name={entry.name} hasRing={entry.hasRing} /></span>
+                  </span>
+                  <b className={styles.cardName}><span style={{ fontSize: `${fitName(entry.name)}em` }}>{entry.name}</span></b>
+                  <span className={styles.cardScore}><b>{formatAmount(board, entry.score)}</b></span>
                 </span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <span className={styles.cardPhoto}><img src={`/home/modes/${board}.webp`} alt="" /><span className={styles.veil} /><PlayerAvatar avatarId={entry.avatarId} name={entry.name} hasRing={entry.hasRing} /></span>
-                <b className={styles.cardName}>{entry.name}</b>
-                <span className={styles.cardScore}><b>{formatAmount(board, entry.score)}</b></span>
               </span>
-              <span className={cn(styles.card, styles.back)}>
+              <span className={cn(styles.card, styles.back)} style={getModeStyle(board)}>
                 <b>{entry.name}</b>
                 {enabledModes.map((m) => (
                   <span key={m} style={getModeStyle(m)}><em>{getModeLabel(m)}</em><b>{entry.places[m] ? ordinal(entry.places[m]!) : "–"}</b></span>
@@ -265,7 +272,7 @@ function StickyBar({ you, board, challenge, onLaunch }: { you: Leaderboard["you"
   }, []);
 
   return (
-    <div className={cn(styles.stick, !stuck && styles.hidden)} aria-hidden={!stuck}>
+    <div className={cn(styles.stick, !stuck && styles.hidden)} aria-hidden={!stuck} inert={!stuck}>
       {you ? (
         <>
           <b className={styles.no}>{you.isTied ? "=" : ""}{you.place}</b>
@@ -279,6 +286,11 @@ function StickyBar({ you, board, challenge, onLaunch }: { you: Leaderboard["you"
       </button>
     </div>
   );
+}
+
+/** How big a name can be, in ems of the card's text, before it would run off the card. */
+function fitName(name: string): number {
+  return Math.min(1.75, Math.max(0.9, 17 / name.length));
 }
 
 function ordinal(n: number): string {
