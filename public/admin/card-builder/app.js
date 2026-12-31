@@ -159,15 +159,15 @@
   function pickGamePhoto(p) {
     $('dlg').close(); let kept = false; const key = 'game:' + p.id + '|'; if (!known.get(key)) known.delete(key); // picking a photo that failed tries it again
     change(c => {
-      c.photo.src = 'game:' + p.id; c.car.cut = ''; c.photo.x = c.photo.y = 50; c.photo.zoom = 1; if (p.copyrightHolder) c.foot.right = 'PHOTO: ' + p.copyrightHolder.toUpperCase(); else if (c.foot.right.startsWith('PHOTO: ')) c.foot.right = AGS.DEF.foot.right; if (!fillIn) return;
+      c.photo.src = 'game:' + p.id; c.car.cut = ''; c.photo.x = c.photo.y = 50; c.photo.zoom = 1; if (!fillIn) return;
       const m = MAKERS.find(x => plain(x.n) === plain(p.make)), name = `${p.make} ${p.model}`;
       if (c.maker !== (m ? m.n : p.make)) { // another maker: its own home, fact and timeline, or none when the editor doesn't know it
         const d = m ? AGPRE.data(m) : { title: { home: p.countryOfOrigin }, quote: { text: '' }, time: { items: [] } }, cc = m ? m.c : countryCode(p.countryOfOrigin);
         c.maker = m ? m.n : p.make; c.title.home = d.title.home; c.quote.text = d.quote.text; c.time.items = AGS.clone(d.time.items); c.badge.flag = !!cc; if (cc) c.badge.cc = cc; c.foot.no = m ? c.foot.no.replace(/^\d+\/\d+/, d.foot.no) : '';
       }
-      kept = c.title.text !== name || c.title.year !== String(p.year); c.name.text = p.make; c.title.text = name; c.title.year = String(p.year);
+      kept = c.title.text !== name || c.title.year !== String(p.year); if (kept) c.stats.items = AGPRE.blankStats(c.stats.items); c.name.text = p.make; c.title.text = name; c.title.year = String(p.year);
     });
-    say(kept ? 'Photo and car filled in. Check the stats: they’re still the last car’s' : 'Photo added');
+    say(kept ? 'Photo and car filled in. Add this car’s stats: the last car’s were cleared' : 'Photo added');
   }
   async function fromPhoto() {
     const p = await photoReady(st.c); if (!p) return; const im = await loadImg((p.cut && p.cut.href) || p.href), cv = document.createElement('canvas'); cv.width = 90; cv.height = 50; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 90, 50); const d = g.getImageData(0, 0, 90, 50).data, B = {};
@@ -292,8 +292,8 @@
       const b = add('Bands'), e = b.size; if (r() < .75) add('Lines and inlays', { inset: e + int(1, 3) }); if (r() < .3) add('Lines and inlays', { inset: e + int(5, 8), op: 80 }); if (r() < .3) add('Hardware', { inset: e / 2 }); if (r() < .7) { const d = add('Corners'); const z = F[F.length - 1]; if (d.size > 36) z.size = 34; z.corners = r() < .7 ? [1, 1, 1, 1] : one([[1, 0, 1, 0], [0, 1, 0, 1], [1, 1, 0, 0]]); if (ok('card')) c.card.pad = Math.max(c.card.pad, 26); } if (r() < .5) add('Side ornaments'); if (r() < .8 && c.layout.mode !== 'full') add('Photo trims'); if (r() < .35 && c.layout.mode === 'stack') add('Dividers'); if (r() < .22) add('Name backings'); c.frame = F.map(AGS.piece); }
     const DISP = Object.keys(AGFONTS).filter(k => !['inter', 'barlow', 'share-tech-mono', 'caveat'].includes(k));
     if (ok('name')) { const wide = { michroma: 18, orbitron: 21, monoton: 25, bungee: 23, audiowide: 23, 'black-ops-one': 26, 'faster-one': 24, 'bebas-neue': 38, anton: 33 }, n = one(DISP); c.name = { ...fresh('name'), font: n, size: wide[n] || 29, slant: r() < .6 ? 0 : one([8, 10]), case: ['pacifico', 'playfair-display', 'cormorant-garamond', 'fredoka', 'dm-serif-display', 'rozha-one'].includes(n) ? 'as' : 'up', out: r() < .12 ? 2 : 0 }; }
-    if (ok('stats')) { const s = one(Object.keys(AGS.field['stats.style'].o)); c.stats = { ...fresh('stats'), style: s, cols: s === 'big' ? 4 : 2, rh: { boxes: 34, rows: 21, blocks: 30, dials: 38, big: 36, table: 21 }[s], gap: s === 'rows' || s === 'table' ? 8 : 5, font: r() < .5 ? 'inter' : one(['oswald', 'saira-condensed', 'space-grotesk', 'share-tech-mono', 'jost']), icons: r() < .4, up: c.stats.up, us: c.stats.us, uw: c.stats.uw }; }
-    if (ok('time')) c.time = { ...fresh('time'), on: c.layout.mode !== 'full' && r() < .9, style: one(Object.keys(AGS.field['time.style'].o)) }; if (ok('quote')) c.quote = { ...fresh('quote'), on: c.layout.mode !== 'full', mark: one(['quote', 'quote', 'bar', 'none', 'key']) };
+    if (ok('stats')) { const s = one(Object.keys(AGS.field['stats.style'].o)); c.stats = { ...fresh('stats'), style: s, cols: s === 'big' ? 3 : 2, rh: { boxes: 34, rows: 21, blocks: 30, dials: 38, big: 36, table: 21 }[s], gap: s === 'rows' || s === 'table' ? 8 : 5, font: r() < .5 ? 'inter' : one(['oswald', 'saira-condensed', 'space-grotesk', 'share-tech-mono', 'jost']), icons: r() < .4, up: c.stats.up, us: c.stats.us, uw: c.stats.uw }; }
+    if (ok('time')) c.time = { ...fresh('time'), on: c.time.on, style: one(Object.keys(AGS.field['time.style'].o)) }; if (ok('quote')) c.quote = { ...fresh('quote'), on: c.quote.on, mark: one(['quote', 'quote', 'bar', 'none', 'key']) };
     if (ok('badge')) c.badge = { ...fresh('badge'), text: c.badge.text === 'Super holo' ? 'Holo' : c.badge.text, shape: one(Object.keys(AGS.field['badge.shape'].o)), fs: one(['rect', 'rect', 'round', 'shield']) }; if (ok('rare')) c.rare = { ...c.rare, shape: one(Object.keys(AGS.field['rare.shape'].o)) }; if (sup && ok('rare')) Object.assign(c.rare, AGPRE.SUPER.rare); if (sup && ok('badge')) c.badge.text = 'Super holo';
     if (ok('panel')) c.panel = { ...fresh('panel'), bg: AGB.build(c, {}).ink === '#f6f2ea' ? '$k' : '$w', r: int(2, 14), line: one([0, .5, 1, 1.5]) };
     if (ok('photo')) c.photo = { ...fresh('photo'), shape: r() < .65 ? 'round' : one(Object.keys(FP.WINDOWS)), look: r() < .85 ? 'none' : one(['mono', 'cool', 'warm', 'faded', 'duo']), vig: int(10, 50) };
