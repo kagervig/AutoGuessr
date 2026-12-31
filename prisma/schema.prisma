@@ -236,6 +236,7 @@ model Player {
   sessions               GameSession[]
   dailyChallengeSessions DailyChallengeSession[]
   cards                  PlayerCard[]
+  cardGrants             CardGrant[]
   account                Account?
   signIns                SignIn[]
   xpEvents               XpEvent[]
@@ -309,15 +310,45 @@ model PlayerCard {
   // The photo on the card. Empty once the photo is deleted.
   imageId        String?
   dailySessionId String?
+  // The reward it came from, for a card that isn't from a daily.
+  grantId        String?
+  // A special finish. The car's stats are the same.
+  isHolo         Boolean                @default(false)
   earnedAt       DateTime               @default(now())
   player         Player                 @relation(fields: [playerId], references: [id], onDelete: Cascade)
   vehicle        Vehicle                @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
   image          Image?                 @relation(fields: [imageId], references: [id], onDelete: SetNull)
   dailySession   DailyChallengeSession? @relation(fields: [dailySessionId], references: [id], onDelete: SetNull)
+  grant          CardGrant?             @relation(fields: [grantId], references: [id], onDelete: SetNull)
 
   // Each photo is its own card, so a player can have several of one car.
   @@unique([playerId, imageId])
   @@index([vehicleId])
+}
+
+enum GrantKind {
+  starter
+  battle
+  level
+}
+
+// Cards given to a player other than from a daily. One row for each reward.
+model CardGrant {
+  id        String       @id @default(cuid())
+  playerId  String
+  kind      GrantKind
+  // Names the reward, such as "starter". Unique for each player, so nothing is given twice.
+  key       String
+  // The photos dealt or offered, saved before the player sees them.
+  imageIds  String[]
+  isHolo    Boolean      @default(false)
+  createdAt DateTime     @default(now())
+  // Set once, when the cards are added to the deck.
+  claimedAt DateTime?
+  player    Player       @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  cards     PlayerCard[]
+
+  @@unique([playerId, key])
 }
 
 model PlayerStats {

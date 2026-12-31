@@ -9,3 +9,37 @@ export const BATTLE_STATS = [
   "numberBuilt",
 ] as const;
 export type BattleStatKey = (typeof BATTLE_STATS)[number];
+
+/** What the stats file has for a car that can't get to 100 km/h, so it counts as the slowest. */
+export const NEVER_REACHES_100 = 999;
+
+interface StatText {
+  name: string;
+  /** What calling the player's own car higher, or lower, says about it. */
+  higher: string;
+  lower: string;
+}
+
+export const STAT_TEXT: Record<BattleStatKey, StatText> = {
+  powerHp: { name: "Power", higher: "more powerful", lower: "less powerful" },
+  topSpeedKmh: { name: "Top speed", higher: "faster", lower: "slower" },
+  zeroTo100: { name: "0 to 100 km/h", higher: "takes longer", lower: "gets there first" },
+  weightKg: { name: "Weight", higher: "heavier", lower: "lighter" },
+  engineCc: { name: "Engine size", higher: "bigger engine", lower: "smaller engine" },
+  marketValueUsd: { name: "Market value", higher: "worth more", lower: "worth less" },
+  numberBuilt: { name: "Number built", higher: "more common", lower: "rarer" },
+};
+
+/** Writes a stat as the card shows it, such as "330 hp". */
+export function formatStat(stat: BattleStatKey, value: number): string {
+  const number = value.toLocaleString("en-CA");
+  switch (stat) {
+    case "powerHp": return `${number} hp`;
+    case "topSpeedKmh": return `${number} km/h`;
+    case "zeroTo100": return value === NEVER_REACHES_100 ? "Never" : `${number} s`;
+    case "weightKg": return `${number} kg`;
+    case "engineCc": return value === 0 ? "Electric" : `${number} cc`;
+    case "marketValueUsd": return `US$${number}`;
+    case "numberBuilt": return number;
+  }
+}

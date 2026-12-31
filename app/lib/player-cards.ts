@@ -1,13 +1,13 @@
 // The cards players keep: which ones a finished daily offers, saving their picks, and reading their deck.
 import type { Prisma } from "@/app/generated/prisma/client";
 import type { CardVehicle } from "@/app/_hooks/useDailyChallengeSession";
+import { CARDS_PER_DAILY } from "./card-reward-rules";
 import { toCountryLabel } from "./countries";
 import { startOfTodayUTC } from "./daily-challenge";
 import { buildDeckBook, type DeckBook, type DeckSet } from "./deck-book";
 import { imageUrl } from "./game";
 import { prisma } from "./prisma";
 
-export const CARDS_PER_DAILY = 2;
 const NEWEST_CARD_COUNT = 5;
 // Enough to look past older dailies, which give no cards, finished since the last one that does.
 const RECENT_SESSION_COUNT = 20;
@@ -48,10 +48,15 @@ export interface DeckStatus {
   newest: EarnedCard[];
 }
 
+/** The deck's status, and whether a starter pack is waiting to be opened. */
+export interface DeckSummary extends DeckStatus {
+  hasStarterPack: boolean;
+}
+
 /** The player asked for cards that this daily doesn't offer, or for the wrong number of them. */
 export class InvalidPickError extends Error {}
 
-const PHOTO_SELECT = {
+export const PHOTO_SELECT = {
   id: true,
   vehicleId: true,
   filename: true,
@@ -61,7 +66,7 @@ const PHOTO_SELECT = {
 } as const;
 type Photo = Prisma.ImageGetPayload<{ select: typeof PHOTO_SELECT }>;
 
-const VEHICLE_SELECT = {
+export const VEHICLE_SELECT = {
   id: true,
   make: true,
   model: true,
@@ -107,7 +112,7 @@ function toPhotoUrl(vehicle: Vehicle, photo: Photo | null): string {
   return imageUrl(photo.filename, vehicle.id, photo.transformationSignature, photo.cropMethod);
 }
 
-function toEarnedCard(vehicle: Vehicle, photo: Photo | null | undefined): EarnedCard {
+export function toEarnedCard(vehicle: Vehicle, photo: Photo | null | undefined): EarnedCard {
   const { make, model, year, countryOfOrigin } = vehicle;
   return {
     vehicle: {

@@ -14,14 +14,15 @@ const ENTRANCE_EASING = "cubic-bezier(.3,1.5,.5,1)";
 interface Props {
   deck: Deck;
   opening: OpeningName;
+  name?: string;
   cardCount: number;
-  /** The day as YYYY-MM-DD. */
-  date: string;
+  /** The day as YYYY-MM-DD, for a pack that belongs to one. */
+  date?: string;
   isAutoOpening: boolean;
   onOpened: () => void;
 }
 
-export function SealedPack({ deck, opening, cardCount, date, isAutoOpening, onOpened }: Props) {
+export function SealedPack({ deck, opening, name, cardCount, date, isAutoOpening, onOpened }: Props) {
   const frontRef = useRef<HTMLDivElement>(null);
   const printRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLDivElement>(null);
@@ -75,7 +76,7 @@ export function SealedPack({ deck, opening, cardCount, date, isAutoOpening, onOp
         className={`${styles.wrapper} ${styles.wrapperFront}`}
         onPointerMove={handlePointerMove}
       >
-        <PackFront ref={printRef} cardCount={cardCount} date={date} />
+        <PackFront ref={printRef} name={name} cardCount={cardCount} date={date} />
       </div>
     </>
   );

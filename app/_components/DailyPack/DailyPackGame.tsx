@@ -22,8 +22,8 @@ import { ImageFeedbackButtons } from "../ImageFeedbackButtons";
 import { AnswerButtons } from "./AnswerButtons";
 import { loadCardEngine } from "./card-engine";
 import { Deck, waitFor } from "./deck";
-import { DESIGN_WIDTH, drawCard } from "./draw-card";
-import { getTableLayout } from "./layout";
+import { drawCard } from "./draw-card";
+import { getTableLayout, setLayoutVariables } from "./layout";
 import { playKeyframes, prefersCalmMotion, toMs, wait } from "./motion";
 import { OPENING_HINTS, pickOpening } from "./openings";
 import { PackCard } from "./PackCard";
@@ -88,9 +88,9 @@ export function DailyPackGame({ data, username, packColor }: Props) {
     function applyLayout() {
       if (!root || !stage?.clientWidth) return;
       deck.setLayout(getTableLayout(stage.clientWidth, stage.clientHeight, cardCount));
-      setLayoutVariables(root, deck);
+      setLayoutVariables(root, deck.layout);
     }
-    setLayoutVariables(root, deck);
+    setLayoutVariables(root, deck.layout);
     applyLayout();
     const observer = new ResizeObserver(applyLayout);
     observer.observe(stage);
@@ -385,15 +385,6 @@ export function DailyPackGame({ data, username, packColor }: Props) {
 
 const CONTROL_BUTTON_CLASS =
   "flex-1 min-h-[50px] rounded-[10px] bg-primary-strong px-4 text-[17px] font-extrabold text-white active:translate-y-0.5";
-
-function setLayoutVariables(root: HTMLElement, deck: Deck) {
-  const { cardWidth, wrapper } = deck.layout;
-  root.style.setProperty("--card-width", `${cardWidth}px`);
-  root.style.setProperty("--design-scale", String(cardWidth / DESIGN_WIDTH));
-  root.style.setProperty("--wrapper-width", `${wrapper.width}px`);
-  root.style.setProperty("--wrapper-height", `${wrapper.height}px`);
-  root.style.setProperty("--wrapper-y", `${wrapper.y}px`);
-}
 
 function reportDrawingError(error: unknown) {
   console.warn("[DailyPack] Couldn't draw a finished card, so the plain one is used.", error);

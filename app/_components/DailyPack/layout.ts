@@ -1,5 +1,6 @@
 // Sizes and resting places for the cards, worked out from the space on screen.
 import { clamp } from "./motion";
+import { DESIGN_WIDTH } from "./draw-card";
 import { toPose } from "./card-body";
 import type { Pose, Room } from "./card-body";
 
@@ -113,4 +114,13 @@ export function getGlare(body: { pose: Pose; velocity: Pose }): { x: number; y: 
     y: clamp(50 - pose.rotateX * 1.7 + pose.y * 0.14, -20, 120),
     strength: clamp(0.18 + (Math.abs(turn) + Math.abs(pose.rotateX)) / 34 + Math.hypot(velocity.x, velocity.y) / 2600),
   };
+}
+
+/** Gives the styles the sizes that the cards and the wrapper are drawn at. */
+export function setLayoutVariables(root: HTMLElement, { cardWidth, wrapper }: TableLayout): void {
+  root.style.setProperty("--card-width", `${cardWidth}px`);
+  root.style.setProperty("--design-scale", String(cardWidth / DESIGN_WIDTH));
+  root.style.setProperty("--wrapper-width", `${wrapper.width}px`);
+  root.style.setProperty("--wrapper-height", `${wrapper.height}px`);
+  root.style.setProperty("--wrapper-y", `${wrapper.y}px`);
 }

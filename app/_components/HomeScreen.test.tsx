@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import HomeScreen from "./HomeScreen";
 import { MODES, type ModeId } from "@/app/lib/constants";
-import type { DeckStatus } from "@/app/lib/player-cards";
+import type { DeckSummary } from "@/app/lib/player-cards";
 
 vi.mock("@/app/_hooks/useProfile", () => ({ useProfile: () => null }));
 
@@ -26,9 +26,9 @@ function finishToday() {
   localStorage.setItem("ag_daily_history", JSON.stringify({ [TODAY]: "s-1" }));
 }
 
-function mockDeck(status: Partial<DeckStatus> = {}) {
+function mockDeck(status: Partial<DeckSummary> = {}) {
   global.fetch = vi.fn().mockResolvedValue({
-    ok: true, json: () => Promise.resolve({ count: 0, today: "open", newest: [], ...status }),
+    ok: true, json: () => Promise.resolve({ count: 0, today: "open", newest: [], hasStarterPack: false, ...status }),
   });
 }
 
@@ -51,6 +51,12 @@ describe("HomeScreen", () => {
     finishToday();
     renderHome();
     expect(await screen.findByRole("button", { name: "Open today's pack" })).toBeInTheDocument();
+  });
+
+  it("leads to a starter pack that is waiting", async () => {
+    mockDeck({ hasStarterPack: true });
+    renderHome();
+    expect(await screen.findByRole("link", { name: /Your starter pack is ready to open/ })).toHaveAttribute("href", "/deck/starter");
   });
 
   it("leaves out a mode that is switched off", () => {

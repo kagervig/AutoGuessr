@@ -4,13 +4,14 @@ import { SteeringWheel } from "./SteeringWheel";
 import styles from "./DailyPack.module.css";
 
 interface Props {
+  name?: string;
   cardCount: number;
-  /** The day as YYYY-MM-DD. */
-  date: string;
+  /** The day as YYYY-MM-DD, for a pack that belongs to one. */
+  date?: string;
   ref?: Ref<HTMLDivElement>;
 }
 
-export function PackFront({ cardCount, date, ref }: Props) {
+export function PackFront({ name = "Daily pack", cardCount, date, ref }: Props) {
   return (
     <div ref={ref} className={styles.print}>
       <i className={styles.crimp} />
@@ -18,8 +19,8 @@ export function PackFront({ cardCount, date, ref }: Props) {
       <div className={styles.label}>
         <SteeringWheel />
         <b>AutoGuessr</b>
-        <span>Daily pack, {cardCount} cards</span>
-        <em>{formatDay(date)}</em>
+        <span>{name}, {cardCount} cards</span>
+        {date && <em>{formatDay(date)}</em>}
       </div>
     </div>
   );

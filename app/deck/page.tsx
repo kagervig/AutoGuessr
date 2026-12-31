@@ -10,6 +10,7 @@ import { isFeatureEnabled } from "@/app/lib/feature-flags-server";
 import { getPlayer } from "@/app/lib/player";
 import { getDeckBook, getDeckStatus } from "@/app/lib/player-cards";
 import { getProfile, loadBadges } from "@/app/lib/profile";
+import { hasStarterPack } from "@/app/lib/starter-pack";
 
 export const metadata: Metadata = {
   title: "My deck — Autoguessr",
@@ -24,9 +25,10 @@ export default async function DeckPage({ searchParams }: Props) {
   const { arrived } = await searchParams;
   const player = await getPlayer(await cookies());
   const playerId = player?.id ?? null;
-  const [book, status, isDailyOn, profile, badges, arrivalNote] = await Promise.all([
+  const [book, status, isPackWaiting, isDailyOn, profile, badges, arrivalNote] = await Promise.all([
     getDeckBook(playerId),
     getDeckStatus(playerId),
+    hasStarterPack(playerId),
     isFeatureEnabled(FEATURE_FLAG_KEY.DailyChallenge),
     getProfile(player),
     playerId ? loadBadges(playerId) : [],
@@ -36,6 +38,7 @@ export default async function DeckPage({ searchParams }: Props) {
     <DeckScreen
       book={addBadgePages(book, badges)}
       daily={status.today}
+      hasStarterPack={isPackWaiting}
       isDailyOn={isDailyOn}
       today={new Date().toISOString().slice(0, 10)}
       hasArrivals={arrived !== undefined}

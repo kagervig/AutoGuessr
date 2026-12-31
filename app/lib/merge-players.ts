@@ -10,6 +10,7 @@ export async function mergePlayers(tx: Transaction, guestId: string, playerId: s
   // One at a time, so signing in twice at once can't count anything twice.
   await tx.$queryRaw`SELECT id FROM "Player" WHERE id IN (${guestId}, ${playerId}) ORDER BY id FOR UPDATE`;
   const repeated = await moveDailies(tx, guestId, playerId);
+  await moveGrants(tx, guestId, playerId);
   await moveCards(tx, guestId, playerId, repeated.sessionIds);
   await moveXp(tx, guestId, playerId, repeated.sources);
   await tx.gameSession.updateMany({ where: { playerId: guestId }, data: { playerId } });
@@ -47,6 +48,27 @@ async function moveDailies(tx: Transaction, guestId: string, playerId: string) {
     sessionIds: [...repeatedIds],
     sources: new Set(repeated.flatMap(({ id, challengeId }) => [getDailySource(challengeId), getCardsSource(id)])),
   };
+}
+
+/**
+ * A reward they both have counts once, or playing as a guest would earn it again. The player's own is kept,
+ * unless only the guest has opened theirs. Runs before the cards move, because the other one's cards go with it.
+ */
+async function moveGrants(tx: Transaction, guestId: string, playerId: string) {
+  const select = { id: true, key: true, claimedAt: true } as const;
+  const [guests, players] = await Promise.all([
+    tx.cardGrant.findMany({ where: { playerId: guestId }, select }),
+    tx.cardGrant.findMany({ where: { playerId }, select }),
+  ]);
+  const ownByKey = new Map(players.map((grant) => [grant.key, grant]));
+  const droppedIds = guests.flatMap((guest) => {
+    const own = ownByKey.get(guest.key);
+    if (!own) return [];
+    return own.claimedAt || !guest.claimedAt ? guest.id : own.id;
+  });
+  await tx.playerCard.deleteMany({ where: { grantId: { in: droppedIds } } });
+  await tx.cardGrant.deleteMany({ where: { id: { in: droppedIds } } });
+  await tx.cardGrant.updateMany({ where: { playerId: guestId }, data: { playerId } });
 }
 
 async function moveCards(tx: Transaction, guestId: string, playerId: string, repeatedSessionIds: string[]) {
