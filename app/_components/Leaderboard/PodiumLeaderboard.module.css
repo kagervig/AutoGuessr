@@ -302,6 +302,10 @@
   text-align: center;
   white-space: nowrap;
 }
+.cardScore small {
+  font-size: 0.82em;
+  font-weight: 800;
+}
 .cardScore b {
   font-family: Anton, Impact, sans-serif;
   font-style: italic;
@@ -352,8 +356,11 @@
   background: var(--mode-color, #2b62ff);
   box-shadow: 0 5px 0 var(--mode-deep, #0b1f7a);
   color: var(--mode-ink, #fff);
-  font-weight: 800;
-  font-size: 18px;
+  font-family: Anton, Impact, sans-serif;
+  font-style: italic;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 .go:active {
   transform: translateY(4px);

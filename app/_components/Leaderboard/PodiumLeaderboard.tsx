@@ -218,7 +218,7 @@ function Podium({ board, entries, loading, enabledModes }: { board: BoardId; ent
                     <span className={styles.pin}><PlayerAvatar avatarId={entry.avatarId} name={entry.name} hasRing={entry.hasRing} /></span>
                   </span>
                   <b className={styles.cardName}><span style={{ fontSize: `${fitName(entry.name)}em` }}>{entry.name}</span></b>
-                  <span className={styles.cardScore}><b>{formatAmount(board, entry.score)}</b></span>
+                  <CardScore amount={formatAmount(board, entry.score)} />
                 </span>
               </span>
               <span className={cn(styles.card, styles.back)} style={getModeStyle(board)}>
@@ -232,6 +232,16 @@ function Podium({ board, entries, loading, enabledModes }: { board: BoardId; ent
         );
       })}
     </div>
+  );
+}
+
+/** The number large, and its unit small beside it. */
+function CardScore({ amount }: { amount: string }) {
+  const [figure, ...unit] = amount.split(" ");
+  return (
+    <span className={styles.cardScore}>
+      <b>{figure}</b> <small>{unit.join(" ")}</small>
+    </span>
   );
 }
 
