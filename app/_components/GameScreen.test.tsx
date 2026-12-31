@@ -33,10 +33,14 @@ vi.mock("framer-motion", () => {
   };
 });
 
-// Bypass the scoring intro so the game starts immediately.
-vi.mock("@/app/components/ui/ScoringIntro", () => ({
-  ScoringIntro: () => null,
-  shouldShowIntro: () => false,
+// Bypass the Rule Pack so the game starts immediately.
+vi.mock("@/app/_components/RulePack/RulePack", () => ({
+  RulePack: () => null,
+}));
+vi.mock("@/app/_components/RulePack/dismissal", () => ({
+  shouldAutoOpenRules: () => false,
+  isRulesHidden: () => false,
+  setRulesHidden: () => {},
 }));
 
 vi.mock("@/app/components/ui/Tachometer", () => ({

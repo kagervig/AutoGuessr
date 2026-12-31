@@ -3,9 +3,10 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, HelpCircle } from "lucide-react";
 import { CountdownBar } from "@/app/components/ui/CountdownBar";
 import { ErrorScreen } from "@/app/components/ui/ErrorScreen";
+import { useGameStart } from "@/app/components/GameStart/GameStartProvider";
 import type { DailyChallengeData } from "@/app/_hooks/useDailyChallengeLoader";
 import { useDailyChallengeSession } from "@/app/_hooks/useDailyChallengeSession";
 import type { DailyChallengeReveal } from "@/app/_hooks/useDailyChallengeSession";
@@ -13,8 +14,11 @@ import { useDailyHistory } from "@/app/_hooks/useDailyHistory";
 import { useImageFeedback } from "@/app/_hooks/useImageFeedback";
 import { GameMode } from "@/app/lib/constants";
 import { MODE_CONFIG } from "@/app/lib/mode-config";
+import { getModeStyle } from "@/app/lib/mode-theme";
 import { getFoilStyle, type PackColor } from "@/app/lib/pack-colors";
 import { cn } from "@/app/lib/utils";
+import { RulePack } from "../RulePack/RulePack";
+import { isRulesHidden, setRulesHidden, shouldAutoOpenRules } from "../RulePack/dismissal";
 import { DailyCompletionScreen } from "../DailyCompletionScreen";
 import { LeaveGameDialog } from "../GameScreen/LeaveGameDialog";
 import { SubmitError } from "../GameScreen/SubmitError";
@@ -27,7 +31,7 @@ import { getTableLayout, setLayoutVariables } from "./layout";
 import { playKeyframes, prefersCalmMotion, toMs, wait } from "./motion";
 import { OPENING_HINTS, pickOpening } from "./openings";
 import { PackCard } from "./PackCard";
-import { SealedPack } from "./SealedPack";
+import { ENTRANCE_MS, SealedPack } from "./SealedPack";
 import styles from "./DailyPack.module.css";
 
 const MISS_PAUSE_MS = 420;
@@ -51,6 +55,12 @@ export function DailyPackGame({ data, username, packColor }: Props) {
   const [phase, setPhase] = useState<"sealed" | "dealing" | "playing">(answeredCount > 0 ? "playing" : "sealed");
   const [isAutoOpening, setIsAutoOpening] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
+  const [isRulesOpen, setIsRulesOpen] = useState(false);
+  // The first open is the rule cards before the pack; later opens come from the ? button.
+  const [rulesReplay, setRulesReplay] = useState(false);
+  const [isHidden, setIsHidden] = useState(() => isRulesHidden(GameMode.Daily));
+  const hasAutoOpenedRules = useRef(false);
+  const { isCovering } = useGameStart();
   const [currentIndex, setCurrentIndex] = useState(answeredCount);
   const [settledPhotos, setSettledPhotos] = useState<ReadonlySet<number>>(new Set());
   const [pastReveals, setPastReveals] = useState<Record<number, DailyChallengeReveal>>({});
@@ -178,6 +188,29 @@ export function DailyPackGame({ data, username, packColor }: Props) {
     if (canContinue && !isLeaving) continueRef.current?.focus({ preventScroll: true });
   }, [canContinue, isLeaving]);
 
+  // The rules come before today's pack, once it has landed and the page is uncovered. Not when resuming part-way.
+  useEffect(() => {
+    if (hasAutoOpenedRules.current || answeredCount > 0 || isCovering) return;
+    if (!shouldAutoOpenRules(GameMode.Daily)) {
+      hasAutoOpenedRules.current = true;
+      return;
+    }
+    const timer = setTimeout(() => {
+      hasAutoOpenedRules.current = true;
+      setRulesReplay(false);
+      setIsRulesOpen(true);
+    }, ENTRANCE_MS);
+    return () => clearTimeout(timer);
+  }, [answeredCount, isCovering]);
+
+  // If a round is revealed while the ? rules are open, close them so the result shows.
+  // Only as it arrives, so the ? still works while the result is up.
+  const [seenReveal, setSeenReveal] = useState(reveal);
+  if (reveal !== seenReveal) {
+    setSeenReveal(reveal);
+    if (reveal) setIsRulesOpen(false);
+  }
+
   function toggleInspect() {
     setZoomedRound(isZoomed ? null : currentIndex);
     deck.setZoomed(!isZoomed);
@@ -237,7 +270,22 @@ export function DailyPackGame({ data, username, packColor }: Props) {
             <ArrowLeft className="w-4 h-4" /> Home
           </button>
           <span className="font-extrabold">Daily Challenge</span>
-          <span className="min-w-14 max-w-28 truncate text-right text-white/60">{username}</span>
+          <div className="flex items-center gap-1">
+            <span className="min-w-14 max-w-28 truncate text-right text-white/60">{username}</span>
+            <button
+              type="button"
+              data-rules-button
+              onClick={() => {
+                setRulesReplay(true);
+                setIsRulesOpen(true);
+              }}
+              aria-label="How Daily Challenge works"
+              style={getModeStyle(GameMode.Daily)}
+              className="grid place-items-center w-11 h-11 rounded-full text-[var(--mode-color)] hover:bg-white/10 transition-colors"
+            >
+              <HelpCircle className="w-5 h-5" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -369,6 +417,21 @@ export function DailyPackGame({ data, username, packColor }: Props) {
       </div>
 
       <p role="status" className="sr-only">{reveal && describeResult(reveal)}</p>
+
+      {isRulesOpen && (
+        <RulePack
+          mode={GameMode.Daily}
+          isPast={data.date < new Date().toISOString().slice(0, 10)}
+          isReplay={rulesReplay}
+          hasPack={false}
+          isHidden={isHidden}
+          onHiddenChange={(hidden) => {
+            setIsHidden(hidden);
+            setRulesHidden(GameMode.Daily, hidden);
+          }}
+          onClose={() => setIsRulesOpen(false)}
+        />
+      )}
 
       <AnimatePresence>
         {isLeaving && (

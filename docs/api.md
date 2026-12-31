@@ -212,22 +212,63 @@ Set leaderboard initials for a completed session.
 
 ### `GET /api/leaderboard`
 
-Get the top 20 scores.
+One board for a single mode (or the daily), with one row per player. Returns the top 20, the
+asking player's own row even when it is lower, the next player for them to pass, and each podium
+player's place in every enabled mode (for the card backs). The player is read from the cookie;
+no player id is ever returned. Not cached, since it contains the caller's own row.
 
 **Query Parameters**
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
-| `mode`    | No       | Filter by game mode |
-| `period`  | No       | `day`, `week`, `alltime` (default: `alltime`) |
+| `board`   | No       | A mode id (`easy`, `standard`, `hardcore`, `time_attack`, `higher_lower`) or `daily`. Must be a switched-on mode. Defaults to the daily. |
+| `mode`    | No       | Legacy alias for `board` (ResultsScreen still links `?mode=`). |
+| `period`  | No       | `day`, `week`, `alltime` (default: `alltime`). Days and weeks start at midnight UTC, weeks on Monday. |
+
+Ranking: best single result per player, except the weekly daily board, which sums each day's
+score. Ties share a place; equal dailies are broken by the most time left. `score` is in the
+board's unit — points, cars, or a Higher-or-Lower streak length.
 
 **Response**
 
 ```json
-[
-  { "rank": 1, "initials": "ABC", "score": 0, "mode": "string", "date": "ISO8601" }
-]
+{
+  "entries": [
+    {
+      "place": 1,
+      "isTied": false,
+      "isYou": false,
+      "name": "SundayDriver",
+      "isGuest": false,
+      "level": 12,
+      "avatarId": "gold-key",
+      "hasRing": false,
+      "score": 22350,
+      "detail": null,
+      "places": { "easy": 1, "standard": 4 }
+    }
+  ],
+  "you": {
+    "place": 6,
+    "isTied": false,
+    "isYou": true,
+    "name": "DieselDana",
+    "isGuest": false,
+    "level": 9,
+    "avatarId": "plain-helmet",
+    "hasRing": false,
+    "score": 22040,
+    "detail": null,
+    "places": {},
+    "toPass": { "name": "SundayDriver", "gap": 310 }
+  },
+  "total": 137
+}
 ```
+
+`you` is `null` when the player has no result on the board; `toPass` is `null` when they are
+first. `name` is a chosen username, or a guest's initials / "Guest". `hasRing` is `false` for
+everyone until memberships exist.
 
 ---
 

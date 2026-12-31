@@ -20,7 +20,8 @@ const LANES = Array.from({ length: LANE_COUNT }, (_, lane) => {
   return { seconds: BASE_LOOP_SECONDS + (lane % 3) * EXTRA_LOOP_SECONDS, cards: [...cards, ...cards] };
 });
 
-export function CardStorm() {
+// `interactive` is false where the storm sits behind other controls, so tapping it opens nothing.
+export function CardStorm({ interactive = true }: { interactive?: boolean } = {}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [isOnScreen, setIsOnScreen] = useState(true);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -45,7 +46,7 @@ export function CardStorm() {
         aria-hidden="true"
         className={styles.storm}
         data-paused={!isOnScreen || openIndex !== null}
-        onClick={handleClick}
+        onClick={interactive ? handleClick : undefined}
       >
         <div className={styles.lanes}>
           {LANES.map(({ seconds, cards }, lane) => (
@@ -66,7 +67,7 @@ export function CardStorm() {
         </div>
         <div className={styles.dusk} />
       </div>
-      {openIndex !== null && <StormCardViewer card={STORM_CARDS[openIndex]} onClose={() => setOpenIndex(null)} />}
+      {interactive && openIndex !== null && <StormCardViewer card={STORM_CARDS[openIndex]} onClose={() => setOpenIndex(null)} />}
     </>
   );
 }

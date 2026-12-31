@@ -9,7 +9,8 @@ import { usePlayerId } from "@/app/_hooks/usePlayerId";
 import { useTimeAttack } from "@/app/_hooks/useTimeAttack";
 import { CountdownBar } from "@/app/components/ui/CountdownBar";
 import { ErrorScreen } from "@/app/components/ui/ErrorScreen";
-import { ScoringIntro, shouldShowIntro } from "@/app/components/ui/ScoringIntro";
+import { RulePack } from "../RulePack/RulePack";
+import { isRulesHidden, setRulesHidden, shouldAutoOpenRules } from "../RulePack/dismissal";
 import { GameMode } from "@/app/lib/constants";
 import { maxGameScore } from "@/app/lib/game";
 import { getModeLabel } from "@/app/lib/modes";
@@ -34,7 +35,11 @@ export function TimeAttackGame({ username, cfToken, onReplay }: Props) {
   const router = useRouter();
   const playerId = usePlayerId();
   const { gameData, loading, error, retrying } = useGameLoader({ mode: MODE, username, cfToken, playerId });
-  const [isIntroVisible, setIsIntroVisible] = useState(() => shouldShowIntro(MODE));
+  // isIntroVisible gates the shared clock; isRulesOpen is the ? button and is kept out of useTimeAttack so the
+  // 30 seconds keep running while the rules are open.
+  const [isIntroVisible, setIsIntroVisible] = useState(() => shouldAutoOpenRules(MODE));
+  const [isRulesOpen, setIsRulesOpen] = useState(false);
+  const [isHidden, setIsHidden] = useState(() => isRulesHidden(MODE));
   const [isLeaving, setIsLeaving] = useState(false);
   const {
     round,
@@ -49,6 +54,9 @@ export function TimeAttackGame({ username, cfToken, onReplay }: Props) {
     handleRetry,
   } = useTimeAttack({ gameData, username, isStarted: gameData !== null && !isIntroVisible });
 
+  // If the clock runs out while the ? rules are open, close them so the score shows.
+  if (phase === "finishing" && isRulesOpen) setIsRulesOpen(false);
+
   if (loading) return <GameLoadingScreen isRetrying={retrying} />;
   if (error) return <ErrorScreen message={error} onRetry={onReplay} />;
   if (isSessionLost) return <SessionLostScreen onReplay={onReplay} />;
@@ -61,9 +69,21 @@ export function TimeAttackGame({ username, cfToken, onReplay }: Props) {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <AnimatePresence>
-        {isIntroVisible && <ScoringIntro mode={MODE} onDismiss={() => setIsIntroVisible(false)} />}
-      </AnimatePresence>
+      {(isIntroVisible || isRulesOpen) && (
+        <RulePack
+          mode={MODE}
+          isReplay={isRulesOpen && !isIntroVisible}
+          isHidden={isHidden}
+          onHiddenChange={(hidden) => {
+            setIsHidden(hidden);
+            setRulesHidden(MODE, hidden);
+          }}
+          onClose={() => {
+            setIsIntroVisible(false);
+            setIsRulesOpen(false);
+          }}
+        />
+      )}
 
       <GameHeader
         modeLabel={modeLabel}
@@ -73,6 +93,8 @@ export function TimeAttackGame({ username, cfToken, onReplay }: Props) {
         score={score}
         progress={progress}
         onBack={() => setIsLeaving(true)}
+        mode={MODE}
+        onOpenRules={() => setIsRulesOpen(true)}
       />
 
       <div className="flex-1 max-w-7xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">

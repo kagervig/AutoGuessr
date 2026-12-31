@@ -1,4 +1,7 @@
 // Timings, springs and small animation helpers for the Daily Pack. Every duration lives here.
+import { prefersCalmMotion } from "@/app/lib/motion";
+
+export { prefersCalmMotion };
 
 interface Timing {
   ms: number;
@@ -31,11 +34,6 @@ export interface Spring {
 const CALM_SPEED = 0.6;
 const FALLBACK_FACTOR = 3;
 const FALLBACK_EXTRA_MS = 1500;
-
-/** Calm motion is shorter, with no bounce or spin. It still plays: nothing is skipped. */
-export function prefersCalmMotion(): boolean {
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-}
 
 export function toMs(name: TimingName, isCalm: boolean, share = 1): number {
   return TIMINGS[name].ms * share * (isCalm ? CALM_SPEED : 1);
