@@ -321,6 +321,8 @@ What a finished daily offers the player. Takes `sessionId`.
       "status": "offered",
       "vehicle": { "make": "string", "model": "string", "year": 0, "countryOfOrigin": "string", "rarity": "common" },
       "imageUrl": "string",
+      "carId": "string",
+      "isNewCar": true,
       "set": { "name": "Italy", "owned": 3, "total": 25 }
     }
   ],
@@ -329,7 +331,12 @@ What a finished daily offers the player. Takes `sessionId`.
 }
 ```
 
-- `status` — `offered`, `owned` (already in the deck) or `missed` (not guessed right)
+- `rounds` — one for each photo. Cars without stats are left out, as they have no card
+- `status` — `offered`, `owned` (this photo is already in the deck) or `missed` (not guessed right)
+- `carId` — the same for every photo of a car
+- `isNewCar` — false when the player already has another photo of the car
+- `set` — counts cars, not photos
+- `rarity` — the card's rarity, which can differ from the one the guessing games score with
 - `pickCount` — how many cards must be chosen: two, or fewer when fewer are offered
 - `picked` — the chosen cards, once they are saved
 

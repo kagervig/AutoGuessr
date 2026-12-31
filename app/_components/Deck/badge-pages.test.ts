@@ -4,7 +4,7 @@ import { BADGES } from "@/app/lib/badges";
 import { buildDeckBook } from "@/app/lib/deck-book";
 import { addBadgePages } from "./badge-pages";
 
-const BOOK = buildDeckBook([{ id: "v-1", make: "Fiat", model: "Panda", year: 1980, country: "Italy", card: null }]);
+const BOOK = buildDeckBook([{ id: "v-1", make: "Fiat", model: "Panda", year: 1980, country: "Italy", cards: [], versionCount: 1 }]);
 
 it("puts the badges after the last country", () => {
   expect(addBadgePages(BOOK, []).sets.at(-1)).toEqual({ name: "Badges", owned: 0, total: BADGES.length, firstPage: 1 });

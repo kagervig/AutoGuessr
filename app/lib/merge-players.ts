@@ -50,12 +50,16 @@ async function moveDailies(tx: Transaction, guestId: string, playerId: string) {
 }
 
 async function moveCards(tx: Transaction, guestId: string, playerId: string, repeatedSessionIds: string[]) {
-  const owned = await tx.playerCard.findMany({ where: { playerId }, select: { vehicleId: true } });
+  const owned = await tx.playerCard.findMany({ where: { playerId }, select: { imageId: true } });
+  const ownedPhotoIds = owned.flatMap((card) => card.imageId ?? []);
   await tx.playerCard.updateMany({
     where: {
       playerId: guestId,
-      vehicleId: { notIn: owned.map((card) => card.vehicleId) },
-      OR: [{ dailySessionId: null }, { dailySessionId: { notIn: repeatedSessionIds } }],
+      // SQL's NOT IN skips empty values, so those are asked for by name.
+      AND: [
+        { OR: [{ imageId: null }, { imageId: { notIn: ownedPhotoIds } }] },
+        { OR: [{ dailySessionId: null }, { dailySessionId: { notIn: repeatedSessionIds } }] },
+      ],
     },
     data: { playerId },
   });

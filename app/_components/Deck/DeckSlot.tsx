@@ -1,5 +1,5 @@
 "use client";
-// A card in its pocket. Dragging lifts it out until it is let go, and a tap opens it.
+// A car's newest card in its pocket, on top of any other versions. Dragging lifts it out until it is let go, and a tap opens it.
 import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import type { DeckPocket } from "@/app/lib/deck-book";
 import type { LiveCard } from "../DailyPack/card-engine";
@@ -15,17 +15,21 @@ const SETTLE_MS = 650;
 interface Props {
   pocket: DeckPocket;
   total: number;
-  isAway: boolean;
+  /** Cards that are out of their pockets. */
+  awayIds: ReadonlySet<string>;
   isUsable: boolean;
   onOpen: (slot: HTMLElement) => void;
 }
 
-export function DeckSlot({ pocket: { car, number }, total, isAway, isUsable, onOpen }: Props) {
+export function DeckSlot({ pocket: { car, number }, total, awayIds, isUsable, onOpen }: Props) {
   const slotRef = useRef<HTMLButtonElement>(null);
   const liftedRef = useRef<HTMLDivElement>(null);
   const drawnRef = useRef<LiveCard | null>(null);
   const [isLifted, setIsLifted] = useState(false);
-  const canUse = useEffectEvent(() => isUsable && !isAway);
+  const inPocket = car.cards.filter(({ id }) => !awayIds.has(id));
+  const top = inPocket.at(0);
+  const versions = car.versionCount > 1 && inPocket.length > 0 ? `${inPocket.length} of ${car.versionCount}` : null;
+  const canUse = useEffectEvent(() => isUsable && top !== undefined);
   const open = useEffectEvent(() => { if (slotRef.current) onOpen(slotRef.current); });
 
   useLayoutEffect(() => {
@@ -60,20 +64,23 @@ export function DeckSlot({ pocket: { car, number }, total, isAway, isUsable, onO
       ref={slotRef}
       type="button"
       data-car={car.id}
-      aria-label={`${car.make} ${car.model}, ${car.year}. Open card`}
+      aria-label={`${car.make} ${car.model}, ${car.year}. ${versions ? `${versions} versions. ` : ""}Open card`}
       onClick={handleClick}
       className={cn(styles.slot, isLifted && styles.lifted)}
+      data-stacked={inPocket.length > 1}
     >
       <div ref={liftedRef} className={styles.slotCard}>
-        {!isAway && (
+        {top && (
           <DeckCard
-            card={toEarnedCard(car)}
+            key={top.id}
+            card={toEarnedCard(car, top)}
             cardNumber={number}
             cardCount={total}
             onDrawn={(drawn) => { drawnRef.current = drawn; }}
           />
         )}
       </div>
+      {versions && <span className={styles.versions}>{versions}</span>}
     </button>
   );
 }

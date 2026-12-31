@@ -8,7 +8,7 @@ interface Props {
   book: DeckBook;
   /** Null for blank paper, as is a page past the end of the book. */
   pageIndex: number | null;
-  /** Cars whose cards are out of their pockets. */
+  /** Cards that are out of their pockets. */
   awayIds: ReadonlySet<string>;
   newIds: ReadonlySet<string>;
   /** Not while the page is turning. */
@@ -37,19 +37,19 @@ export function BinderPage({ book, pageIndex, awayIds, newIds, isUsable, onOpen 
           </li>
         ))}
         {page.pockets.map((pocket) => (
-          <li key={pocket.car.id} className={styles.pocket} data-empty={!pocket.car.card}>
-            {pocket.car.card ? (
+          <li key={pocket.car.id} className={styles.pocket} data-empty={pocket.car.cards.length === 0}>
+            {pocket.car.cards.length > 0 ? (
               <DeckSlot
                 pocket={pocket}
                 total={book.total}
-                isAway={awayIds.has(pocket.car.id)}
+                awayIds={awayIds}
                 isUsable={isUsable}
                 onOpen={(slot) => onOpen(pocket, slot)}
               />
             ) : (
               <MissingCar number={pocket.number} car={pocket.car} />
             )}
-            {newIds.has(pocket.car.id) && !awayIds.has(pocket.car.id) && <span className={styles.newTag}>New</span>}
+            {pocket.car.cards.some(({ id }) => newIds.has(id) && !awayIds.has(id)) && <span className={styles.newTag}>New</span>}
           </li>
         ))}
       </ol>

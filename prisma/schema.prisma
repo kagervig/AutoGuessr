@@ -306,7 +306,7 @@ model PlayerCard {
   id             String                 @id @default(cuid())
   playerId       String
   vehicleId      String
-  // The photo they guessed.
+  // The photo on the card. Empty once the photo is deleted.
   imageId        String?
   dailySessionId String?
   earnedAt       DateTime               @default(now())
@@ -315,7 +315,8 @@ model PlayerCard {
   image          Image?                 @relation(fields: [imageId], references: [id], onDelete: SetNull)
   dailySession   DailyChallengeSession? @relation(fields: [dailySessionId], references: [id], onDelete: SetNull)
 
-  @@unique([playerId, vehicleId])
+  // Each photo is its own card, so a player can have several of one car.
+  @@unique([playerId, imageId])
   @@index([vehicleId])
 }
 

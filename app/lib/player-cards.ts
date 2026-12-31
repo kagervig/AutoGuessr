@@ -25,6 +25,10 @@ export type PickStatus = "offered" | "owned" | "missed";
 export interface PickRound extends EarnedCard {
   roundIndex: number;
   status: PickStatus;
+  /** Shared by every photo of the car. */
+  carId: string;
+  /** Whether the player has no photo of this car yet. */
+  isNewCar: boolean;
   /** The set this car belongs to in the player's deck. */
   set: Pick<DeckSet, "name" | "owned" | "total"> | null;
 }
@@ -64,6 +68,8 @@ const VEHICLE_SELECT = {
   year: true,
   countryOfOrigin: true,
   rarity: true,
+  carStatsId: true,
+  carStats: { select: { cardRarity: true } },
   images: { where: { isActive: true }, orderBy: { id: "asc" }, take: 1, select: PHOTO_SELECT },
 } as const satisfies Prisma.VehicleSelect;
 type Vehicle = Prisma.VehicleGetPayload<{ select: typeof VEHICLE_SELECT }>;
@@ -79,6 +85,9 @@ const SESSION_SELECT = {
   challenge: { select: { date: true, imageIds: true } },
 } as const;
 type Session = Prisma.DailyChallengeSessionGetPayload<{ select: typeof SESSION_SELECT }>;
+
+/** Cars without stats have no card. */
+const HAS_CARD = { carStatsId: { not: null } } as const satisfies Prisma.VehicleWhereInput;
 
 const CARD_SELECT = { vehicle: { select: VEHICLE_SELECT }, image: { select: PHOTO_SELECT } } as const;
 
@@ -99,19 +108,28 @@ function toPhotoUrl(vehicle: Vehicle, photo: Photo | null): string {
 }
 
 function toEarnedCard(vehicle: Vehicle, photo: Photo | null | undefined): EarnedCard {
-  const { make, model, year, countryOfOrigin, rarity } = vehicle;
+  const { make, model, year, countryOfOrigin } = vehicle;
   return {
-    vehicle: { make, model, year, countryOfOrigin: toCountryLabel(countryOfOrigin) ?? countryOfOrigin, rarity },
+    vehicle: {
+      make, model, year,
+      countryOfOrigin: toCountryLabel(countryOfOrigin) ?? countryOfOrigin,
+      rarity: getCardRarity(vehicle),
+    },
     imageUrl: toPhotoUrl(vehicle, choosePhoto(vehicle, photo)),
   };
 }
 
-interface LoadedRound extends Omit<PickRound, "set"> {
-  vehicleId: string;
-  imageId: string | null;
+/** The guessing games keep their own rarity, which is all that a car without stats has. */
+export function getCardRarity({ carStats, rarity }: Pick<Vehicle, "carStats" | "rarity">): Vehicle["rarity"] {
+  return carStats?.cardRarity ?? rarity;
 }
 
-/** One entry for each car in the daily. A car that comes up twice counts once, as the round the player got right. */
+interface LoadedRound extends Omit<PickRound, "set" | "isNewCar"> {
+  vehicleId: string;
+  imageId: string;
+}
+
+/** One entry for each photo in the daily. One that comes up twice counts once, as the round the player got right. */
 async function loadRounds(db: Database, playerId: string, session: Session): Promise<LoadedRound[]> {
   const { answerVehicleIds, roundScores } = session;
   const [vehicles, owned] = await Promise.all([
@@ -119,31 +137,32 @@ async function loadRounds(db: Database, playerId: string, session: Session): Pro
       where: { id: { in: answerVehicleIds } },
       select: { ...VEHICLE_SELECT, images: { select: PHOTO_SELECT, orderBy: { id: "asc" } } },
     }),
-    db.playerCard.findMany({
-      where: { playerId, vehicleId: { in: answerVehicleIds } },
-      select: { vehicleId: true },
-    }),
+    db.playerCard.findMany({ where: { playerId }, select: { imageId: true } }),
   ]);
   const vehicleById = new Map(vehicles.map((vehicle) => [vehicle.id, vehicle]));
-  const ownedIds = new Set(owned.map((card) => card.vehicleId));
+  const ownedIds = new Set(owned.map((card) => card.imageId));
   const shownIds = new Set(session.challenge.imageIds);
 
   const rounds = new Map<string, LoadedRound>();
   answerVehicleIds.forEach((vehicleId, roundIndex) => {
     const vehicle = vehicleById.get(vehicleId);
-    const isRight = roundScores[roundIndex] > 0;
-    const known = rounds.get(vehicleId);
-    if (!vehicle || (known && (known.status !== "missed" || !isRight))) return;
+    if (!vehicle?.carStatsId) return;
     // Rounds can be out of step with the challenge's photos, so the photo has to be one of this car.
     const shown = vehicle.images.find((image) => image.id === session.challenge.imageIds[roundIndex])
       ?? vehicle.images.find((image) => shownIds.has(image.id));
     const active = { ...vehicle, images: vehicle.images.filter((image) => image.isActive) };
-    rounds.set(vehicleId, {
-      ...toEarnedCard(active, shown),
+    const photo = choosePhoto(active, shown);
+    if (!photo) return;
+    const isRight = roundScores[roundIndex] > 0;
+    const known = rounds.get(photo.id);
+    if (known && (known.status !== "missed" || !isRight)) return;
+    rounds.set(photo.id, {
+      ...toEarnedCard(active, photo),
       vehicleId,
-      imageId: choosePhoto(active, shown)?.id ?? null,
+      imageId: photo.id,
+      carId: vehicle.carStatsId,
       roundIndex,
-      status: !isRight ? "missed" : ownedIds.has(vehicleId) ? "owned" : "offered",
+      status: !isRight ? "missed" : ownedIds.has(photo.id) ? "owned" : "offered",
     });
   });
   return [...rounds.values()];
@@ -168,14 +187,19 @@ export async function getPickState(playerId: string, sessionId: string): Promise
   if (!session || session.playerId !== playerId || !isOnItsOwnDay(session)) return null;
   if (!session.completedAt) return "unfinished";
   const [rounds, book] = await Promise.all([loadRounds(prisma, playerId, session), getDeckBook(playerId)]);
-  const setByVehicle = new Map(
-    book.pages.flatMap((page) => page.pockets.map(({ car }) => [car.id, book.sets[page.setIndex]] as const)),
+  const placeByCar = new Map(
+    book.pages.flatMap((page) => page.pockets.map(({ car }) => [car.id, { car, set: book.sets[page.setIndex] }] as const)),
   );
   return {
     sessionId,
-    rounds: rounds.map(({ vehicle, vehicleId, imageUrl: url, roundIndex, status }) => ({
-      vehicle, imageUrl: url, roundIndex, status, set: setByVehicle.get(vehicleId) ?? null,
-    })),
+    rounds: rounds.map(({ vehicle, carId, imageUrl: url, roundIndex, status }) => {
+      const place = placeByCar.get(carId);
+      return {
+        vehicle, imageUrl: url, roundIndex, status, carId,
+        isNewCar: !place?.car.cards.length,
+        set: place?.set ?? null,
+      };
+    }),
     pickCount: session.cardsPickedAt ? 0 : countPicks(rounds),
     picked: session.cardsPickedAt ? await loadPicked(prisma, playerId, sessionId) : null,
   };
@@ -228,9 +252,9 @@ export async function findWaitingSessionId(playerId: string): Promise<string | n
 export async function getDeckStatus(playerId: string | null): Promise<DeckStatus> {
   if (!playerId) return { count: 0, today: "open", newest: [] };
   const [count, newest, waitingSessionId, playedToday] = await Promise.all([
-    prisma.playerCard.count({ where: { playerId } }),
+    prisma.playerCard.count({ where: { playerId, vehicle: HAS_CARD } }),
     prisma.playerCard.findMany({
-      where: { playerId },
+      where: { playerId, vehicle: HAS_CARD },
       orderBy: [{ earnedAt: "desc" }, { id: "asc" }],
       take: NEWEST_CARD_COUNT,
       select: CARD_SELECT,
@@ -248,33 +272,50 @@ export async function getDeckStatus(playerId: string | null): Promise<DeckStatus
   };
 }
 
-/** Every car with a photo, plus any the player has whose photos have since gone. */
+/** A pocket for each car with stats and a photo, plus any the player has whose photos have since gone. */
 export async function getDeckBook(playerId: string | null): Promise<DeckBook> {
   const [vehicles, cards] = await Promise.all([
     prisma.vehicle.findMany({
-      where: { images: { some: { isActive: true } } },
-      select: { id: true, make: true, model: true, year: true, countryOfOrigin: true },
+      where: {
+        ...HAS_CARD,
+        OR: [{ images: { some: { isActive: true } } }, ...(playerId ? [{ playerCards: { some: { playerId } } }] : [])],
+      },
+      // The first entry names the car, so its order can't change from one visit to the next.
+      orderBy: { id: "asc" },
+      select: {
+        id: true, make: true, model: true, year: true, countryOfOrigin: true, carStatsId: true,
+        images: { where: { isActive: true }, select: { id: true } },
+      },
     }),
     playerId
-      ? prisma.playerCard.findMany({ where: { playerId }, select: { ...CARD_SELECT, earnedAt: true } })
+      ? prisma.playerCard.findMany({
+          where: { playerId, vehicle: HAS_CARD },
+          orderBy: { id: "asc" },
+          select: { ...CARD_SELECT, id: true, imageId: true, earnedAt: true },
+        })
       : [],
   ]);
-  const cardByVehicle = new Map(cards.map((card) => [card.vehicle.id, card]));
-  const vehicleById = new Map([...vehicles, ...cards.map((card) => card.vehicle)].map((vehicle) => [vehicle.id, vehicle]));
+  const cardsByCar = Map.groupBy(cards, (card) => card.vehicle.carStatsId);
 
   return buildDeckBook(
-    [...vehicleById.values()].map(({ id, make, model, year, countryOfOrigin }) => {
-      const card = cardByVehicle.get(id);
+    [...Map.groupBy(vehicles, (vehicle) => vehicle.carStatsId)].flatMap(([carId, entries]) => {
+      if (!carId) return [];
+      const [{ make, model, year, countryOfOrigin }] = entries;
+      const owned = cardsByCar.get(carId) ?? [];
+      const photoIds = entries.flatMap((entry) => entry.images.map((image) => image.id));
       return {
-        id, make, model, year,
+        id: carId, make, model, year,
         country: toCountryLabel(countryOfOrigin),
-        card: card
-          ? {
-              imageUrl: toEarnedCard(card.vehicle, card.image).imageUrl,
-              rarity: card.vehicle.rarity,
-              earnedAt: card.earnedAt.toISOString(),
-            }
-          : null,
+        cards: owned
+          .toSorted((a, b) => b.earnedAt.getTime() - a.earnedAt.getTime())
+          .map(({ id, vehicle, image, earnedAt }) => ({
+            id,
+            imageUrl: toEarnedCard(vehicle, image).imageUrl,
+            rarity: getCardRarity(vehicle),
+            earnedAt: earnedAt.toISOString(),
+          })),
+        // A card whose photo has been deleted or retired is still one of the versions.
+        versionCount: new Set([...photoIds, ...owned.map((card) => card.imageId ?? card.id)]).size,
       };
     }),
   );

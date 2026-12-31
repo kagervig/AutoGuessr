@@ -11,6 +11,7 @@ import { prisma } from "@/app/lib/prisma";
 import { awardDaily, tryAward } from "@/app/lib/awards";
 import { scoreRound } from "@/app/lib/game";
 import { MODE_CONFIG } from "@/app/lib/mode-config";
+import { getCardRarity } from "@/app/lib/player-cards";
 import { recordImageResult } from "@/app/lib/image-stats";
 import { getDailyStanding } from "@/app/lib/daily-challenge";
 import {
@@ -79,10 +80,20 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Rounds must be guessed in order" }, { status: 400 });
   }
 
-  const vehicle = await prisma.vehicle.findUnique({
+  const answer = await prisma.vehicle.findUnique({
     where: { id: correctVehicleId },
-    select: { make: true, model: true, year: true, countryOfOrigin: true, rarity: true },
+    select: {
+      make: true, model: true, year: true, countryOfOrigin: true, rarity: true,
+      carStats: { select: { cardRarity: true } },
+    },
   });
+  const vehicle = answer && {
+    make: answer.make,
+    model: answer.model,
+    year: answer.year,
+    countryOfOrigin: answer.countryOfOrigin,
+    rarity: getCardRarity(answer),
+  };
 
   if (roundIndex < session.roundScores.length) {
     const savedScore = session.roundScores[roundIndex];

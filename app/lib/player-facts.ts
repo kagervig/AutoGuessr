@@ -26,7 +26,10 @@ export async function loadPlayerFacts(playerId: string): Promise<PlayerFacts> {
   const [dailies, book, cards, answers, cleanHardcoreGames, bestScores, confirmedCars] = await Promise.all([
     loadDailies(playerId),
     getDeckBook(playerId),
-    prisma.playerCard.findMany({ where: { playerId }, select: { vehicle: { select: { year: true, rarity: true } } } }),
+    prisma.playerCard.findMany({
+      where: { playerId, vehicle: { carStatsId: { not: null } } },
+      select: { vehicle: { select: { year: true, carStats: { select: { cardRarity: true } } } } },
+    }),
     countAnswers(playerId),
     prisma.gameSession.count({
       where: {
@@ -45,11 +48,11 @@ export async function loadPlayerFacts(playerId: string): Promise<PlayerFacts> {
   const getBestScore = (mode: GameMode) => bestScores.find((best) => best.mode === mode)?._max.finalScore ?? 0;
 
   return {
-    cardCount: book.owned,
+    cardCount: cards.length,
     hasEveryCar: book.total > 0 && book.owned === book.total,
     completeSets: book.sets.filter((set) => set.owned === set.total).length,
     cardDecades: new Set(cards.map(({ vehicle }) => toDecade(vehicle.year))).size,
-    ultraRareCards: cards.filter(({ vehicle }) => vehicle.rarity === "ultra_rare").length,
+    ultraRareCards: cards.filter(({ vehicle }) => vehicle.carStats?.cardRarity === "ultra_rare").length,
     dailies: dailies.length,
     bestStreak: getStreaks(getPlayedDays(dailies), toDay(new Date())).best,
     perfectDailies: dailies.filter(({ roundScores }) => roundScores.length > 0 && roundScores.every(isRight)).length,

@@ -16,6 +16,8 @@ function makeRound(roundIndex: number, model: string, status: PickRound["status"
     status,
     vehicle: { make: "Fiat", model, year: 1980 + roundIndex, countryOfOrigin: "Italy", rarity: "common" },
     imageUrl: "",
+    carId: model,
+    isNewCar: true,
     set: { name: "Italy", owned: 3, total: 25 },
   };
 }
@@ -44,6 +46,18 @@ describe("ChooseCards", () => {
   it("says how far a card takes its set", () => {
     renderChoice();
     pick(/Panda/);
+    expect(screen.getByRole("status")).toHaveTextContent("Fiat Panda takes Italy to 4 of 25.");
+  });
+
+  it("says when a card is another version of a car the player has", () => {
+    renderChoice({ rounds: [{ ...makeRound(0, "Panda"), isNewCar: false }, makeRound(1, "Uno")] });
+    pick(/Panda.*New photo/);
+    expect(screen.getByRole("status")).toHaveTextContent("Another photo of your Fiat Panda.");
+  });
+
+  it("counts two photos of a new car once", () => {
+    renderChoice({ rounds: [makeRound(0, "Panda"), { ...makeRound(1, "Panda"), imageUrl: "" }] });
+    screen.getAllByRole("button", { name: /Panda/ }).forEach((card) => fireEvent.click(card));
     expect(screen.getByRole("status")).toHaveTextContent("Fiat Panda takes Italy to 4 of 25.");
   });
 

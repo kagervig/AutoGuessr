@@ -1,20 +1,28 @@
 // Turns cars in the deck into cards, and finds where cards are on the screen.
-import type { DeckBook, DeckCar, DeckPocket } from "@/app/lib/deck-book";
+import type { DeckBook, DeckCar, DeckPocket, DeckVersion } from "@/app/lib/deck-book";
 import type { EarnedCard } from "@/app/lib/player-cards";
 import type { Pose } from "../DailyPack/card-body";
 
-export function toEarnedCard({ make, model, year, country, card }: DeckCar): EarnedCard {
+/** One version of a car, the newest unless another is asked for. */
+export function toEarnedCard({ make, model, year, country, cards }: DeckCar, version = cards[0]): EarnedCard {
   return {
-    vehicle: { make, model, year, countryOfOrigin: country ?? "Unknown", rarity: card?.rarity ?? "common" },
-    imageUrl: card?.imageUrl ?? "",
+    vehicle: { make, model, year, countryOfOrigin: country ?? "Unknown", rarity: version?.rarity ?? "common" },
+    imageUrl: version?.imageUrl ?? "",
   };
 }
 
-/** The cards earned at the last picking, in the order of their pockets. */
-export function findNewestPockets(book: DeckBook): DeckPocket[] {
-  const owned = book.pages.flatMap((page) => page.pockets.filter(({ car }) => car.card));
-  const newest = owned.reduce((latest, { car }) => (car.card && car.card.earnedAt > latest ? car.card.earnedAt : latest), "");
-  return owned.filter(({ car }) => car.card?.earnedAt === newest);
+export interface PocketCard {
+  pocket: DeckPocket;
+  version: DeckVersion;
+}
+
+/** The cards earned at the last picking, in the order of their pockets. Two can be versions of one car. */
+export function findNewestCards(book: DeckBook): PocketCard[] {
+  const owned = book.pages.flatMap((page) =>
+    page.pockets.flatMap((pocket) => pocket.car.cards.map((version) => ({ pocket, version }))),
+  );
+  const newest = owned.reduce((latest, { version }) => (version.earnedAt > latest ? version.earnedAt : latest), "");
+  return owned.filter(({ version }) => version.earnedAt === newest);
 }
 
 export function findPageOf(book: DeckBook, carId: string): number {
