@@ -1,4 +1,4 @@
-// The steering wheel mark printed on the pack and on the back of every card.
+// The steering wheel mark printed on the pack and beside the mystery photo.
 export function SteeringWheel() {
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true">

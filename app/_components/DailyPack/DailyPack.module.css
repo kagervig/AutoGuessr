@@ -42,15 +42,7 @@
 .front { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; isolation: isolate; }
 .card[data-side="back"] .front,
 .card[data-side="front"] .back { display: none; }
-.back {
-  display: grid;
-  place-items: center;
-  transform: scaleX(-1);
-  background: conic-gradient(#232327 25%, #141416 0 50%, #232327 0 75%, #141416 0) 0 0 / 32px 32px;
-  box-shadow: inset 0 0 0 4px var(--card-red), inset 0 0 0 14px #141416;
-  color: var(--card-red);
-}
-.back svg { width: 46%; padding: 5%; box-sizing: content-box; border-radius: 50%; background: #141416; }
+.back { transform: scaleX(-1); }
 
 .mystery,
 .finished { position: absolute; inset: 0; border-radius: inherit; }
