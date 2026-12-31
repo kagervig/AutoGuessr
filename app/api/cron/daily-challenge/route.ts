@@ -5,8 +5,11 @@ import { generateChallengesForRange, startOfTodayUTC } from "@/app/lib/daily-cha
 
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
-  // No secret configured means local dev, where the cron isn't scheduled anyway.
-  if (secret && request.headers.get("Authorization") !== `Bearer ${secret}`) {
+  // Only local dev may run without a secret; a deployment missing one refuses everyone.
+  const isAllowed = secret
+    ? request.headers.get("Authorization") === `Bearer ${secret}`
+    : process.env.NODE_ENV !== "production";
+  if (!isAllowed) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 

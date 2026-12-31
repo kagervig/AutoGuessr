@@ -68,6 +68,15 @@ describe("GET /api/cron/daily-challenge", () => {
     expect(vi.mocked(generateChallengesForRange)).toHaveBeenCalledOnce();
   });
 
+  it("refuses every request in production when CRON_SECRET is not configured", async () => {
+    delete process.env.CRON_SECRET;
+    vi.stubEnv("NODE_ENV", "production");
+    const res = await GET(makeRequest());
+    expect(res.status).toBe(401);
+    expect(vi.mocked(generateChallengesForRange)).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
+  });
+
   it("returns 500 when generation fails", async () => {
     process.env.CRON_SECRET = "s3cret";
     vi.mocked(generateChallengesForRange).mockRejectedValue(new Error("not enough images"));
