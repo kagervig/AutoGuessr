@@ -39,4 +39,21 @@ describe("DailyCalendar", () => {
     expect(screen.getByRole("button", { name: "3" })).toBeDisabled();
     expect(screen.getByRole("button", { name: /5\s*today/i })).toBeEnabled();
   });
+
+  it("cannot page back before the launch month", () => {
+    render(<DailyCalendar today="2026-07-20" launchDate="2026-07-05" />);
+    expect(screen.getByText("July")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeDisabled();
+  });
+
+  it("pages back to the launch month and stops there", async () => {
+    render(<DailyCalendar today="2026-09-10" launchDate="2026-07-05" />);
+    const prev = screen.getByRole("button", { name: "Previous month" });
+    expect(prev).toBeEnabled();
+    await userEvent.click(prev);
+    expect(screen.getByText("August")).toBeInTheDocument();
+    await userEvent.click(prev);
+    expect(screen.getByText("July")).toBeInTheDocument();
+    expect(prev).toBeDisabled();
+  });
 });

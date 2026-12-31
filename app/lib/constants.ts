@@ -4,6 +4,10 @@ export const DAILY_DISCOVERY_BONUS = 1000;
 export const DAILY_HARDCORE_BONUS = 1000;
 export const DAILY_RARE_FIND_BONUS = 1000;
 
+// Earliest playable daily challenge. Backfill never generates before this, and
+// the calendar can't page back past it. YYYY-MM-DD in UTC.
+export const DAILY_CHALLENGE_LAUNCH_DATE = process.env.DAILY_CHALLENGE_LAUNCH_DATE ?? "2026-07-05";
+
 export const USERNAME_MAX_LENGTH = 16;
 export const USERNAME_HELP = "3 to 16 letters, numbers or underscores";
 

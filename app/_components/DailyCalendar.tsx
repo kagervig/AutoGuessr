@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, Calendar, Lock } from "lucide-react";
+import { ChevronLeft, ChevronRight, Calendar, Lock, Play } from "lucide-react";
 import { cn } from "@/app/lib/utils";
 import { calcGrade } from "@/app/lib/grade";
+import { DAILY_CHALLENGE_LAUNCH_DATE } from "@/app/lib/constants";
 import { useDailyChallengeHistory, type CalendarDayData } from "@/app/_hooks/useDailyChallengeHistory";
 import { DailyChallengeDrawer } from "@/app/_components/DailyChallengeDrawer";
 import { Navbar } from "@/app/components/layout/Navbar";
@@ -42,23 +43,30 @@ function DayCell({
   onClick: () => void;
 }) {
   // Today's challenge is made when the first player opens it, so today can always be played.
-  const isFuture = !isToday && (!data || data.state === "future" || data.state === "no-challenge");
+  const isFuture = !isToday && data?.state === "future";
+  // A past day with no challenge (before launch, an unfilled gap, or still loading)
+  // can't be played. Undefined data also covers the pre-fetch render.
+  const isUnavailable = !isToday && (!data || data.state === "no-challenge");
   const played = data?.state === "played";
+  const isPlayable = isToday || data?.state === "unplayed";
+  const disabled = isFuture || isUnavailable;
   const gradeColor = played && data.score !== undefined
     ? GRADE_COLOR[getGrade(data)]
     : undefined;
+  // A missed-but-playable past day gets a faint amber cue so it reads as actionable.
+  const showsPlayCue = isPlayable && !isToday;
 
   return (
     <motion.button
-      whileHover={!isFuture ? { scale: 1.04, y: -1 } : {}}
-      whileTap={!isFuture ? { scale: 0.97 } : {}}
+      whileHover={!disabled ? { scale: 1.04, y: -1 } : {}}
+      whileTap={!disabled ? { scale: 0.97 } : {}}
       transition={{ type: "spring", stiffness: 300, damping: 22 }}
-      onClick={!isFuture ? onClick : undefined}
-      disabled={isFuture}
+      onClick={!disabled ? onClick : undefined}
+      disabled={disabled}
       className={cn(
         "relative aspect-square rounded-xl flex flex-col items-center justify-center overflow-hidden text-center transition-colors",
-        isFuture && "opacity-20 cursor-not-allowed",
-        !isFuture && !played && "cursor-pointer hover:bg-white/5",
+        disabled && "opacity-20 cursor-not-allowed",
+        !disabled && !played && "cursor-pointer hover:bg-white/5",
         played && "cursor-pointer",
       )}
       style={{
@@ -66,11 +74,15 @@ function DayCell({
           ? `linear-gradient(145deg, ${gradeColor}18 0%, ${gradeColor}08 100%)`
           : isToday
           ? "rgba(245,158,11,0.06)"
+          : showsPlayCue
+          ? "rgba(245,158,11,0.03)"
           : "rgba(255,255,255,0.02)",
         border: isToday
           ? "1px solid rgba(245,158,11,0.55)"
           : played
           ? `1px solid ${gradeColor}44`
+          : showsPlayCue
+          ? "1px solid rgba(245,158,11,0.22)"
           : "1px solid rgba(255,255,255,0.05)",
         boxShadow: played ? `0 4px 16px ${gradeColor}22, inset 0 1px 0 ${gradeColor}22` : "none",
       }}
@@ -104,13 +116,19 @@ function DayCell({
         <>
           <div className={cn(
             "text-sm font-bold tabular-nums",
-            isToday ? "text-amber-300" : "text-white/40",
-            isFuture && "text-white/20",
+            isToday ? "text-amber-300" : showsPlayCue ? "text-amber-200/80" : "text-white/40",
+            disabled && "text-white/20",
           )}>
             {day}
           </div>
           {isToday && (
             <div className="text-[8px] font-black tracking-widest text-amber-300/70 uppercase mt-0.5">TODAY</div>
+          )}
+          {showsPlayCue && (
+            <div aria-hidden className="flex items-center gap-0.5 text-amber-300/60 mt-0.5">
+              <Play className="w-2 h-2 fill-current" />
+              <span className="text-[7px] font-black tracking-widest uppercase">Play</span>
+            </div>
           )}
           {isFuture && <Lock className="w-2.5 h-2.5 text-white/20 mt-0.5" />}
         </>
@@ -124,10 +142,13 @@ function DayCell({
 interface Props {
   /** The day in UTC, as YYYY-MM-DD, which is when dailies change over. */
   today: string;
+  /** Earliest playable day, as YYYY-MM-DD. The calendar can't page before its month. */
+  launchDate?: string;
 }
 
-export function DailyCalendar({ today }: Props) {
+export function DailyCalendar({ today, launchDate = DAILY_CHALLENGE_LAUNCH_DATE }: Props) {
   const [thisYear, thisMonth, thisDay] = today.split("-").map(Number);
+  const [launchYear, launchMonth] = launchDate.split("-").map(Number); // launchMonth is 1-indexed
   const router = useRouter();
   const [viewYear, setViewYear] = useState(thisYear);
   const [viewMonth, setViewMonth] = useState(thisMonth - 1); // 0-indexed
@@ -137,6 +158,7 @@ export function DailyCalendar({ today }: Props) {
   const dayMap = new Map(days.map((d) => [d.dateStr, d]));
 
   function prevMonth() {
+    if (!canGoPrev) return;
     setSelected(null);
     if (viewMonth === 0) { setViewYear((y) => y - 1); setViewMonth(11); }
     else setViewMonth((m) => m - 1);
@@ -150,6 +172,7 @@ export function DailyCalendar({ today }: Props) {
 
   const isCurrentMonth = viewYear === thisYear && viewMonth === thisMonth - 1;
   const canGoNext = viewYear < thisYear || (viewYear === thisYear && viewMonth < thisMonth - 1);
+  const canGoPrev = viewYear > launchYear || (viewYear === launchYear && viewMonth > launchMonth - 1);
 
   // Build grid cells
   const firstDay = new Date(viewYear, viewMonth, 1).getDay();
@@ -217,8 +240,12 @@ export function DailyCalendar({ today }: Props) {
           <div className="flex items-center justify-between px-5 py-3.5">
             <button
               onClick={prevMonth}
+              disabled={!canGoPrev}
               aria-label="Previous month"
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+              className={cn(
+                "w-9 h-9 rounded-xl flex items-center justify-center transition-colors",
+                canGoPrev ? "text-white/50 hover:text-white hover:bg-white/10" : "text-white/15 cursor-not-allowed",
+              )}
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -308,6 +335,10 @@ export function DailyCalendar({ today }: Props) {
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded-sm border border-amber-400/55" />
               <span className="text-[9px] font-bold text-white/40">Today</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-3 rounded-sm" style={{ background: "rgba(245,158,11,0.03)", border: "1px solid rgba(245,158,11,0.22)" }} />
+              <span className="text-[9px] font-bold text-white/40">Play</span>
             </div>
           </div>
         </motion.div>
