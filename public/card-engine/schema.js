@@ -124,6 +124,7 @@ const AGS = (() => {
       else if (q.t === 'moments') { ok = Array.isArray(v); if (ok) w = v.slice(0, 6).map(m => [String(m[0] ?? '').slice(0, 20), String(m[1] ?? '').slice(0, 40)]); }
       else if (q.t === 'stats') { ok = Array.isArray(v); if (ok) w = v.slice(0, 24).map(m => [String(m[0] ?? 'x').slice(0, 20), String(m[1] ?? '').slice(0, 40), String(m[2] ?? '').slice(0, 40), m[3] ? 1 : 0]); }
       if (ok) c[s.id][q.k] = w; }
+    if (c.foot.right.startsWith('PHOTO: ')) c.foot.right = ''; // older cards were saved with a photo credit
     if (Array.isArray(j.frame)) c.frame = j.frame.slice(0, 40).filter(p => p && Object.hasOwn(FP.LIST, p.id)).map(p => piece(p));
     return c;
   }

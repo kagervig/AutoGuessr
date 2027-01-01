@@ -22,7 +22,7 @@ interface Builder {
   AGS: { unpack: (settings: unknown) => Card };
 }
 
-const FOLDER = path.resolve(__dirname, "../../public/admin/card-builder");
+const FOLDER = path.resolve(__dirname, "../../public/card-engine");
 const SCRIPTS = ["lib", "makers", "fonts", "patterns", "frames", "schema", "render", "presets"];
 
 // The editor's scripts share globals, so they run together the way the page loads them.
@@ -32,7 +32,7 @@ function loadBuilder(): Builder {
 }
 
 const { MAKERS, AGPRE, AGS } = loadBuilder();
-const SIX = ["power", "torque", "top", "zs", "weight", "length"];
+const SIX = ["power", "top", "zs", "weight", "price", "made"];
 const shownIds = (card: Card) => Array.from(card.stats.items.filter((item) => item[3]), (item) => item[0]);
 
 describe("car cards", () => {
