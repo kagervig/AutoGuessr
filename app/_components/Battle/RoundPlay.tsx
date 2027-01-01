@@ -25,11 +25,6 @@ export function RoundPlay({ battle, isSending, error, onCall }: Props) {
   const [stat, setStat] = useState<BattleStatKey | null>(null);
   const usedStats = rounds.map((round) => round.stat);
 
-  function handleSwap(next: HandCard) {
-    setCard(next);
-    if (stat && !isPlayable(next, stat, usedStats)) setStat(null);
-  }
-
   return (
     <>
       <section aria-label="The rival" className={styles.rival} data-mode={mode}>
@@ -75,7 +70,7 @@ export function RoundPlay({ battle, isSending, error, onCall }: Props) {
                   aria-label={`${make} ${model}${result ? `, ${RESULT_TEXT[result].short}` : ""}`}
                   aria-pressed={option.carId === card.carId}
                   disabled={isSending || result !== undefined}
-                  onClick={() => handleSwap(option)}
+                  onClick={() => setCard(option)}
                 >
                   <Photo url={option.card.imageUrl} />
                   <span>{model}</span>
@@ -88,14 +83,6 @@ export function RoundPlay({ battle, isSending, error, onCall }: Props) {
       </section>
     </>
   );
-}
-
-function isPlayable({ stats }: HandCard, stat: BattleStatKey, usedStats: BattleStatKey[]): boolean {
-  return !usedStats.includes(stat) && !isElectricEngine(stat, stats[stat]);
-}
-
-function isElectricEngine(stat: BattleStatKey, value: number): boolean {
-  return stat === "engineCc" && value === 0;
 }
 
 interface MyCardProps {
@@ -132,7 +119,7 @@ function MyCard({ card, stat, usedStats, isDisabled, onChoose }: MyCardProps) {
                 ref={key === stat ? chosenRef : undefined}
                 type="button"
                 aria-pressed={key === stat}
-                disabled={isDisabled || !isPlayable(card, key, usedStats)}
+                disabled={isDisabled || isUsed}
                 data-used={isUsed}
                 onClick={() => onChoose(key)}
               >

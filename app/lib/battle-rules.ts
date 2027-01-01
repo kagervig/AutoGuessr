@@ -29,9 +29,9 @@ export interface BestStat {
   strength: number;
 }
 
-/** Each stat works once a match. An electric car has no engine size to play. */
+/** Each stat works once a match. */
 export function canPlay(car: BattleCar, stat: BattleStatKey, usedStats: readonly BattleStatKey[]): boolean {
-  return !usedStats.includes(stat) && !(stat === "engineCc" && car.engineCc === 0);
+  return !usedStats.includes(stat);
 }
 
 /** The player calls whether their own number is higher or lower than the rival's. */

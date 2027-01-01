@@ -12,16 +12,16 @@ const toCard = (make: string, model: string) => ({
   vehicle: { make, model, year: 1980, countryOfOrigin: "Italy", rarity: "common" as const }, imageUrl: "",
 });
 
-function makeHandCard(carId: string, engineCc = 1600): HandCard {
+function makeHandCard(carId: string): HandCard {
   return {
     carId, card: toCard("Fiat", `Model ${carId}`), ranks: null,
-    stats: { powerHp: 100, topSpeedKmh: 180, zeroTo100: 9, weightKg: 1100, engineCc, marketValueUsd: 9000, numberBuilt: 50_000 },
+    stats: { powerHp: 100, topSpeedKmh: 180, zeroTo100: 9, weightKg: 1100, marketValueUsd: 9000, numberBuilt: 50_000 },
   };
 }
 
 const BATTLE: BattleState = {
   id: "battle-1", mode: "blind", rounds: [], rivalPhotoUrl: null, isWon: null, isOver: false,
-  hand: [makeHandCard("A"), makeHandCard("B", 0), makeHandCard("C"), makeHandCard("D"), makeHandCard("E")],
+  hand: [makeHandCard("A"), makeHandCard("B"), makeHandCard("C"), makeHandCard("D"), makeHandCard("E")],
 };
 const ROUND: PlayedRound = {
   sequence: 0, carId: "A", stat: "powerHp", call: "lower", result: "win",
@@ -105,19 +105,6 @@ describe("BattleScreen", () => {
   it("doesn't offer a card twice", () => {
     render(<BattleScreen battle={{ ...BATTLE, rounds: [ROUND] }} />);
     expect(screen.getByRole("button", { name: "Fiat Model A, Won" })).toBeDisabled();
-  });
-
-  it("doesn't offer an electric car's engine size", () => {
-    render(<BattleScreen battle={BATTLE} />);
-    fireEvent.click(screen.getByRole("button", { name: "Fiat Model B" }));
-    expect(getStat(/^Engine size/)).toBeDisabled();
-  });
-
-  it("drops the chosen stat when the new card can't play it", () => {
-    render(<BattleScreen battle={BATTLE} />);
-    fireEvent.click(getStat(/^Engine size/));
-    fireEvent.click(screen.getByRole("button", { name: "Fiat Model B" }));
-    expect(screen.queryByRole("button", { name: /^Higher/ })).not.toBeInTheDocument();
   });
 
   it("lets the player try again when a round doesn't go through", async () => {

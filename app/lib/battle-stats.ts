@@ -1,14 +1,20 @@
-// The seven stats on a card. A car's ranks are saved in this order, so changing it means importing the stats again.
+// The six stats on a card. A car's ranks are saved in this order, so changing it means importing the stats again.
 export const BATTLE_STATS = [
   "powerHp",
   "topSpeedKmh",
   "zeroTo100",
   "weightKg",
-  "engineCc",
   "marketValueUsd",
   "numberBuilt",
 ] as const;
 export type BattleStatKey = (typeof BATTLE_STATS)[number];
+
+export type CardStats = Record<BattleStatKey, number>;
+
+/** Picks the stats out of a saved car. */
+export function toCardStats(car: CardStats): CardStats {
+  return Object.fromEntries(BATTLE_STATS.map((stat) => [stat, car[stat]])) as CardStats;
+}
 
 /** What the stats file has for a car that can't get to 100 km/h, so it counts as the slowest. */
 export const NEVER_REACHES_100 = 999;
@@ -25,7 +31,6 @@ export const STAT_TEXT: Record<BattleStatKey, StatText> = {
   topSpeedKmh: { name: "Top speed", higher: "faster", lower: "slower" },
   zeroTo100: { name: "0 to 100 km/h", higher: "takes longer", lower: "gets there first" },
   weightKg: { name: "Weight", higher: "heavier", lower: "lighter" },
-  engineCc: { name: "Engine size", higher: "bigger engine", lower: "smaller engine" },
   marketValueUsd: { name: "Market value", higher: "worth more", lower: "worth less" },
   numberBuilt: { name: "Number built", higher: "more common", lower: "rarer" },
 };
@@ -38,7 +43,6 @@ export function formatStat(stat: BattleStatKey, value: number): string {
     case "topSpeedKmh": return `${number} km/h`;
     case "zeroTo100": return value === NEVER_REACHES_100 ? "Never" : `${number} s`;
     case "weightKg": return `${number} kg`;
-    case "engineCc": return value === 0 ? "Electric" : `${number} cc`;
     case "marketValueUsd": return `US$${number}`;
     case "numberBuilt": return number;
   }

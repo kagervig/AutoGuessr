@@ -20,7 +20,7 @@ interface Props {
 
 export function DeckCard({ card, cardNumber, cardCount, isPlain = false, onDrawn }: Props) {
   const { vehicle, imageUrl } = card;
-  const { make, model, year, countryOfOrigin, rarity } = vehicle;
+  const { make, model, year, countryOfOrigin, rarity, stats } = vehicle;
   const cardRef = useRef<HTMLDivElement>(null);
   const handleDrawn = useEffectEvent((drawn: LiveCard) => onDrawn?.(drawn));
 
@@ -36,7 +36,7 @@ export function DeckCard({ card, cardNumber, cardCount, isPlain = false, onDrawn
 
     let isLive = true;
     const design = getDesign({
-      vehicle: { make, model, year, countryOfOrigin, rarity }, imageUrl, cardNumber, cardCount,
+      vehicle: { make, model, year, countryOfOrigin, rarity, stats }, imageUrl, cardNumber, cardCount,
     });
     host.append(design.element);
     design.card.then((drawn) => {
@@ -49,7 +49,7 @@ export function DeckCard({ card, cardNumber, cardCount, isPlain = false, onDrawn
       observer.disconnect();
       if (design.element.parentElement === host) design.element.remove();
     };
-  }, [make, model, year, countryOfOrigin, rarity, imageUrl, cardNumber, cardCount, isPlain]);
+  }, [make, model, year, countryOfOrigin, rarity, stats, imageUrl, cardNumber, cardCount, isPlain]);
 
   return (
     <div ref={cardRef} className={styles.card}>

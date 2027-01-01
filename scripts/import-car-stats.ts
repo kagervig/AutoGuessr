@@ -59,10 +59,10 @@ async function savePlan(tx: Prisma.TransactionClient, { added, changed, links }:
   await tx.$executeRaw`
     UPDATE "CarStats" c SET
       version = r.version, "powerHp" = r."powerHp", "topSpeedKmh" = r."topSpeedKmh", "zeroTo100" = r."zeroTo100",
-      "weightKg" = r."weightKg", "engineCc" = r."engineCc", "marketValueUsd" = r."marketValueUsd",
+      "weightKg" = r."weightKg", "marketValueUsd" = r."marketValueUsd",
       "numberBuilt" = r."numberBuilt", ranks = r.ranks, "cardRarity" = r."cardRarity", "updatedAt" = now()
     FROM jsonb_to_recordset(${JSON.stringify(changed.map(toRow))}::jsonb) AS r(
-      key text, version text, "powerHp" int, "topSpeedKmh" int, "zeroTo100" float8, "weightKg" int, "engineCc" int,
+      key text, version text, "powerHp" int, "topSpeedKmh" int, "zeroTo100" float8, "weightKg" int,
       "marketValueUsd" int, "numberBuilt" int, ranks float8[], "cardRarity" "Rarity"
     )
     WHERE c.key = r.key`;

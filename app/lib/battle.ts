@@ -17,7 +17,7 @@ type Transaction = Prisma.TransactionClient;
 const NO_IMAGE_ID = "";
 
 const CAR_SELECT = {
-  id: true, powerHp: true, topSpeedKmh: true, zeroTo100: true, weightKg: true, engineCc: true, marketValueUsd: true,
+  id: true, powerHp: true, topSpeedKmh: true, zeroTo100: true, weightKg: true, marketValueUsd: true,
   numberBuilt: true, ranks: true,
   vehicles: { orderBy: { id: "asc" }, select: VEHICLE_SELECT },
 } as const satisfies Prisma.CarStatsSelect;
