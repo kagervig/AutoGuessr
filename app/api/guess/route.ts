@@ -6,6 +6,7 @@ import { recordImageResult } from "@/app/lib/image-stats";
 import { GameMode } from "@/app/lib/constants";
 import type { Reveal } from "@/app/lib/reveal-types";
 import { getCardRarity } from "@/app/lib/player-cards";
+import { toCardStats } from "@/app/lib/battle-stats";
 import { MODE_CONFIG } from "@/app/lib/mode-config";
 
 const COTD_HISTORY_DAYS = 180;
@@ -82,6 +83,7 @@ export async function POST(request: NextRequest) {
     year: vehicle.year,
     countryOfOrigin: vehicle.countryOfOrigin,
     rarity: getCardRarity(vehicle),
+    stats: vehicle.carStats && toCardStats(vehicle.carStats),
   };
   const comparisonVehicle = round.comparisonImage?.vehicle;
 

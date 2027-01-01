@@ -233,6 +233,15 @@ describe("POST /api/guess", () => {
     });
   });
 
+  it("should send the car's stats for its finished card", async () => {
+    const stats = { powerHp: 276, topSpeedKmh: 250, zeroTo100: 4.9, weightKg: 1510, marketValueUsd: 60000, numberBuilt: 45000 };
+    const vehicle = { make: "Toyota", model: "Supra", year: 1993, countryOfOrigin: "JP", rarity: "common", aliases: [] };
+    mockRound({ image: { id: "img-1", vehicleId: "vehicle-1", vehicle: { ...vehicle, carStats: { cardRarity: "rare", ...stats } } } });
+    vi.mocked(prisma.guess.create).mockResolvedValue({ id: "guess-1" } as never);
+    const res = await POST(makeRequest({ roundId: ROUND_ID, guessedVehicleId: "vehicle-1" }, `st_${GAME_ID}=${TOKEN}`));
+    expect((await res.json()).vehicle.stats).toEqual(stats);
+  });
+
   it("should score Hardcore by how far the image had cleared", async () => {
     const reveal = { type: "pixels", settings: { stepSeconds: 2, stepCount: 10 } };
     mockRound({ reveal, session: { mode: "hardcore", sessionToken: TOKEN } });
