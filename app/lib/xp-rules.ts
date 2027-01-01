@@ -31,6 +31,10 @@ export function getGameSource(gameId: string): string {
   return `game-${gameId}`;
 }
 
+export function getBattleSource(battleId: string): string {
+  return `battle-${battleId}`;
+}
+
 export function getCommunitySource(stagingImageId: string): string {
   return `community-${stagingImageId}`;
 }

@@ -349,16 +349,33 @@ Saves the player's choice. The body is `{ "sessionId": "string", "roundIndexes":
 ### `GET /api/deck/status`
 
 ```json
-{ "count": 18, "today": "open", "newest": [], "hasStarterPack": false }
+{ "count": 18, "today": "open", "newest": [], "hasStarterPack": false, "battle": { "carCount": 9, "hasUnfinished": false } }
 ```
 
 - `today` — `open` (not finished), `waiting` (cards still to choose) or `done`
 - `newest` — the latest cards, for the homepage
 - `hasStarterPack` — a starter pack is waiting at `/deck/starter`. Always false while `card_battle` is off
+- `battle` — how many different cars the player could put in a hand, and whether they have an unfinished match. Null while `card_battle` is off
 
 ### `POST /api/cards/grants/[id]`
 
 Adds a starter pack's cards to the deck. Returns `{ "deckCount": 10 }`, and repeating the request adds nothing. 404 when it isn't this player's pack, or while `card_battle` is off.
+
+### `POST /api/battle`
+
+Starts a match of card battle. Send `{ "mode": "easy" | "blind", "carIds": [five CarStats ids] }`. Returns `{ "id": "string" }` with 201. The player's unfinished match, if they have one, ends as a loss.
+
+400 when the hand isn't five different cars from the player's deck. 404 without a player, or while `card_battle` is off.
+
+### `POST /api/battle/[id]/play`
+
+Settles a round. Send `{ "sequence": 0, "carId": "string", "stat": "powerHp", "call": "higher" | "lower" }`. Returns the match so far (`BattleState` in `app/lib/battle-match.ts`). The last round gives the XP.
+
+- **A rival is only named once its round is played.** Before that, `rivalPhotoUrl` has its photo in Easy, and is null in Blind
+- Sending the same play again returns the same result
+- 400 when the card or stat can't be played
+- 409 when the round was played another way, such as in a second tab. The body's `battle` has the match as it stands
+- 404 when it isn't this player's match, or while `card_battle` is off
 
 ---
 

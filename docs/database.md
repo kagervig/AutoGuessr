@@ -31,6 +31,10 @@ PostgreSQL, accessed via Prisma ORM.
 | `Era` | classic, retro, modern, contemporary |
 | `Rarity` | common, uncommon, rare, ultra_rare |
 | `GameMode` | easy, medium, hard, hardcore, competitive, practice |
+| `BattleMode` | easy, blind |
+| `BattleStat` | the six names in `BATTLE_STATS` (`app/lib/battle-stats.ts`) |
+| `BattleCall` | higher, lower |
+| `BattleResult` | win, lose, draw |
 | `DimensionType` | category, region, country |
 | `AliasType` | make, model, full, nickname |
 | `StagingStatus` | PENDING_REVIEW, COMMUNITY_REVIEW, READY, PUBLISHED, REJECTED |
@@ -45,7 +49,7 @@ PostgreSQL, accessed via Prisma ORM.
 
 **`Vehicle`** — make, model, year, trim, countryOfOrigin, bodyStyle, era, rarity. Many-to-many with `Category` via `VehicleCategory`. One-to-many with `Image` and `VehicleAlias`.
 
-**`CarStats`** — the seven numbers on a card, in the order of `BATTLE_STATS` (`app/lib/battle-stats.ts`): power, top speed, 0 to 100 km/h (`999` means it can't), weight, engine size (`0` means electric), market value and number built. Also `ranks`, where each stat falls among all cars from 0 to 1, and `cardRarity`, which is for cards only: the guessing games score with `Vehicle.rarity`. One-to-many with `Vehicle`, because one car can have several vehicle rows. Every stat is required, and a vehicle with no `carStatsId` has no card. Filled by `scripts/import-car-stats.ts` from `prisma/data/`.
+**`CarStats`** — the six numbers on a card, in the order of `BATTLE_STATS` (`app/lib/battle-stats.ts`): power, top speed, 0 to 100 km/h (`999` means it can't), weight, market value and number built. Also `ranks`, where each stat falls among all cars from 0 to 1, and `cardRarity`, which is for cards only: the guessing games score with `Vehicle.rarity`. One-to-many with `Vehicle`, because one car can have several vehicle rows. Every stat is required, and a vehicle with no `carStatsId` has no card. Filled by `scripts/import-car-stats.ts` from `prisma/data/`.
 
 **`Category`** — slug (@unique), label. Many-to-many with `Vehicle`.
 
@@ -86,6 +90,10 @@ PostgreSQL, accessed via Prisma ORM.
 ---
 
 ### Gameplay
+
+**`Battle`** — a match of card battle: mode, the five cars in the hand (as `CarStats` ids) and the photo on each, deckSize (how many different cars the player had, to study win rates), isWon and endedAt. A player has at most one unfinished match. Prisma can't express that index, so it is written by hand in the `add_battles` migration, and starting another match ends the unfinished one as a loss.
+
+**`BattleRound`** — one round: the rival's car and photo, and the car, stat, call and result once it is played. PK `[battleId, sequence]`, counted from 0. Unique on `[battleId, stat]` and `[battleId, carId]`, so each stat and card is played once. In Easy, the row is saved when the round begins, which keeps the rival the same after a reload. In Blind, there is no row until the call is made.
 
 **`GameSession`** — mode, filterConfig (Json), startedAt, endedAt, finalScore, initials, sessionToken (@unique, db-generated UUID), featuredVehicleIdAtStart, optional dailyChallengeId (FK → DailyChallenge). Optional `playerId` FK for logged-in players; anonymous sessions have no player.
 

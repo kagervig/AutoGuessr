@@ -4,9 +4,9 @@ import type { EarnedCard } from "@/app/lib/player-cards";
 import type { Pose } from "../DailyPack/card-body";
 
 /** One version of a car, the newest unless another is asked for. */
-export function toEarnedCard({ make, model, year, country, cards }: DeckCar, version = cards[0]): EarnedCard {
+export function toEarnedCard({ make, model, year, country, stats, cards }: DeckCar, version = cards[0]): EarnedCard {
   return {
-    vehicle: { make, model, year, countryOfOrigin: country ?? "Unknown", rarity: version?.rarity ?? "common" },
+    vehicle: { make, model, year, countryOfOrigin: country ?? "Unknown", rarity: version?.rarity ?? "common", stats },
     imageUrl: version?.imageUrl ?? "",
   };
 }

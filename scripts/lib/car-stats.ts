@@ -53,7 +53,6 @@ const STAT_COLUMNS: Record<BattleStatKey, string> = {
   topSpeedKmh: "top_speed_kmh",
   zeroTo100: "zero_to_100_s",
   weightKg: "kerb_weight_kg",
-  engineCc: "engine_cc",
   marketValueUsd: "market_value_usd",
   numberBuilt: "number_built",
 };

@@ -10,6 +10,7 @@ import { useDailyHistory } from "../_hooks/useDailyHistory";
 import { useDeckStatus } from "../_hooks/useDeckStatus";
 import { useIsHydrated } from "../_hooks/useIsHydrated";
 import { useStartGame } from "../_hooks/useStartGame";
+import { BattleBand } from "./Battle/BattleBand";
 import { DeckBand } from "./Deck/DeckBand";
 import { CardStorm } from "./Home/CardStorm";
 import { DailyOffer } from "./Home/DailyOffer";
@@ -24,6 +25,7 @@ interface Props {
   initialMode?: string;
   cotdSlot?: React.ReactNode;
   enabledModes: ModeId[];
+  isBattleOn: boolean;
   packColor: PackColor;
   /** Cars in the daily pack. */
   cardCount: number;
@@ -31,7 +33,7 @@ interface Props {
   today: string;
 }
 
-export default function HomeScreen({ startError, initialMode, cotdSlot, enabledModes, packColor, cardCount, today }: Props) {
+export default function HomeScreen({ startError, initialMode, cotdSlot, enabledModes, isBattleOn, packColor, cardCount, today }: Props) {
   const router = useRouter();
   const { startGame, startDaily, openGame } = useStartGame();
   const { getGameIdForDate } = useDailyHistory();
@@ -78,6 +80,7 @@ export default function HomeScreen({ startError, initialMode, cotdSlot, enabledM
           </div>
         </section>
         <DeckBand status={deckStatus} />
+        {isBattleOn && <BattleBand status={deckStatus} />}
         <ModeStrips
           modes={visibleModes}
           initialMode={initialMode}

@@ -30,11 +30,6 @@ export const STARTER_CARS: Record<StarterSlot, readonly string[]> = {
     "isuzu|mux|2021|b7plus", "infiniti|qx60|2018|", "lotus|elise|2001|", "datsun|240z|1972|", "citroen|saxo|2002|",
     "fiat|cinquecento|1995|", "suzuki|baleno|2018|", "smart|fortwo|2013|",
   ],
-  engineCc: [
-    "amc|javelin|1973|", "chevrolet|elcaminoss|1968|", "oldsmobile|dynamic88|1961|", "mercury|monterey|1963|",
-    "ford|thunderbird|1965|", "chrysler|newport|1966|", "ds|4|2021|", "nsu|ro80|1969|", "fiat|500x|2020|",
-    "opel|grandland|2022|", "ford|focus|2025|", "citroen|c5aircross|2023|",
-  ],
   marketValueUsd: [
     "dodge|superbee|1970|superbee", "mazda|rx7|2001|", "chevrolet|belairwagon|1957|",
     "chevrolet|corvette|1969|stingray", "bmw|5series|2021|525li", "jeep|wrangler|2024|unlimited4wd",

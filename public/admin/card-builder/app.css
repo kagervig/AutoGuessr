@@ -50,6 +50,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:172px minmax(340px,4
 #revnote{margin-top:7px}
 .meter{height:8px;border-radius:4px;background:var(--rule);overflow:hidden;margin:4px 0 8px}
 .meter i{display:block;height:100%;background:var(--hot)}
+.maker h4{margin:16px 0 7px;padding-top:10px;border-top:1px solid var(--rule);font-size:16px}
 .mk{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px}
 .mk>div{background:var(--soft);border:2px solid transparent;border-radius:9px;overflow:hidden;display:flex;flex-direction:column}
 .mk>div.now{border-color:var(--hot)}

@@ -81,7 +81,7 @@ const AGB = (() => {
     if (id === 'weight' && /kg|lb/i.test(v)) { const k = /lb/i.test(v) ? n * .45359237 : n; return (/lb/i.test(v) ? 'lb' : 'kg') === S.uw ? v : g(S.uw === 'kg' ? k : k / .45359237, S.uw); }
     return v;
   }
-  function pct(id, v) { const n = numv(v); if (!isFinite(n) || !n) return 0; const hp = /kw/i.test(v) ? n * 1.341 : n, m = /km\/h/i.test(v) ? n / 1.609 : n, k = /lb/i.test(v) ? n * .4536 : n; const q = { power: hp / 1300, top: m / 280, zs: (11 - n) / 9, weight: (3000 - k) / 2600, torque: n / 1200, engine: (n > 60 ? n / 1000 : n) / 8, cyl: n / 16, gear: n / 10, seats: n / 9, score: n / 10, length: (n > 100 ? n / 1000 : n) / 6 }[id]; return q === undefined ? 0 : Math.max(.06, Math.min(1, q)); }
+  function pct(id, v) { const n = numv(v); if (!isFinite(n) || !n) return 0; const hp = /kw/i.test(v) ? n * 1.341 : n, m = /km\/h/i.test(v) ? n / 1.609 : n, k = /lb/i.test(v) ? n * .4536 : n; const q = { power: hp / 1300, top: m / 280, zs: (11 - n) / 9, weight: (3000 - k) / 2600, torque: n / 1200, engine: (n > 60 ? n / 1000 : n) / 8, cyl: n / 16, gear: n / 10, seats: n / 9, score: n / 10, price: Math.log10(n) / 8, made: Math.log10(n) / 7, length: (n > 100 ? n / 1000 : n) / 6 }[id]; return q === undefined ? 0 : Math.max(.06, Math.min(1, q)); }
 
   /* ---------- photo filters, as one colour matrix so every viewer gets the same result ---------- */
   function matrix(p, P) {

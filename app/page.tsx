@@ -18,9 +18,10 @@ interface Props {
 export default async function Page({ searchParams }: Props) {
   const { startError, mode } = await searchParams;
   const today = new Date().toISOString().slice(0, 10);
-  const [enabledModes, hasCarOfTheDay, packColor] = await Promise.all([
+  const [enabledModes, hasCarOfTheDay, isBattleOn, packColor] = await Promise.all([
     getEnabledModes(),
     isFeatureEnabled(FEATURE_FLAG_KEY.CarOfTheDay),
+    isFeatureEnabled(FEATURE_FLAG_KEY.CardBattle),
     getPackColor(today),
   ]);
   return (
@@ -28,6 +29,7 @@ export default async function Page({ searchParams }: Props) {
       startError={startError}
       initialMode={mode}
       enabledModes={enabledModes}
+      isBattleOn={isBattleOn}
       packColor={packColor}
       cardCount={ROUNDS_PER_GAME}
       today={today}

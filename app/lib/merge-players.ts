@@ -2,6 +2,7 @@
 import type { Prisma } from "@/app/generated/prisma/client";
 import { XpReason } from "@/app/generated/prisma/enums";
 import { renameInCommunity } from "./community-names";
+import { endUnfinishedBattle } from "./end-battle";
 import { getCardsSource, getDailySource, limitGameXp, toDay } from "./xp-rules";
 
 type Transaction = Prisma.TransactionClient;
@@ -13,6 +14,7 @@ export async function mergePlayers(tx: Transaction, guestId: string, playerId: s
   await moveGrants(tx, guestId, playerId);
   await moveCards(tx, guestId, playerId, repeated.sessionIds);
   await moveXp(tx, guestId, playerId, repeated.sources);
+  await moveBattles(tx, guestId, playerId);
   await tx.gameSession.updateMany({ where: { playerId: guestId }, data: { playerId } });
   await tx.communityIdentification.updateMany({ where: { playerId: guestId }, data: { playerId } });
   await tx.communityVote.updateMany({ where: { playerId: guestId }, data: { playerId } });
@@ -69,6 +71,12 @@ async function moveGrants(tx: Transaction, guestId: string, playerId: string) {
   await tx.playerCard.deleteMany({ where: { grantId: { in: droppedIds } } });
   await tx.cardGrant.deleteMany({ where: { id: { in: droppedIds } } });
   await tx.cardGrant.updateMany({ where: { playerId: guestId }, data: { playerId } });
+}
+
+/** A player has at most one unfinished match, so the guest's ends as a loss if the account has one too. */
+async function moveBattles(tx: Transaction, guestId: string, playerId: string) {
+  if ((await tx.battle.count({ where: { playerId, endedAt: null } })) > 0) await endUnfinishedBattle(tx, guestId);
+  await tx.battle.updateMany({ where: { playerId: guestId }, data: { playerId } });
 }
 
 async function moveCards(tx: Transaction, guestId: string, playerId: string, repeatedSessionIds: string[]) {

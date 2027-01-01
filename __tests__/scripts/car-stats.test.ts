@@ -44,18 +44,13 @@ describe("readCarStats", () => {
   it("reads a car's stats", () => {
     expect(read(PUMA).cars[0]).toMatchObject({
       key: "ford|puma|2020|", version: "1.0", powerHp: 123, topSpeedKmh: 191, zeroTo100: 9.7, weightKg: 1280,
-      engineCc: 999, marketValueUsd: 18000, numberBuilt: 900000, cardRarity: "common", vehicleIds: ["puma-1", "puma-2"],
+      marketValueUsd: 18000, numberBuilt: 900000, cardRarity: "common", vehicleIds: ["puma-1", "puma-2"],
     });
   });
 
   it("reads files that start with a byte order mark", () => {
     const { cars } = readCarStats(`\uFEFF${STATS_HEADER}\n${PUMA}`, `\uFEFF${RARITY_HEADER}\nFord,Puma,2020,,rare`);
     expect(cars[0].cardRarity).toBe("rare");
-  });
-
-  it("ranks an electric car's engine below every other", () => {
-    const { cars } = read(PUMA, LEAF);
-    expect(cars[1].ranks[BATTLE_STATS.indexOf("engineCc")]).toBe(0.25);
   });
 
   it("ranks a car that can't reach 100 km/h as the slowest to get there", () => {

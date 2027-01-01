@@ -17,7 +17,7 @@ import { getTableLayout, setLayoutVariables } from "../DailyPack/layout";
 import { prefersCalmMotion } from "../DailyPack/motion";
 import { OPENING_HINTS, pickOpening, type OpeningName } from "../DailyPack/openings";
 import { SealedPack } from "../DailyPack/SealedPack";
-import { SteeringWheel } from "../DailyPack/SteeringWheel";
+import { CardBack } from "../DailyPack/CardBack";
 import packStyles from "../DailyPack/DailyPack.module.css";
 import { SignInLink } from "../Profile/SignInLink";
 import { DeckCard } from "./DeckCard";
@@ -177,7 +177,7 @@ function SealedCard({ attach }: { attach: (element: HTMLElement) => () => void }
 function CardBackFace() {
   return (
     <div className={packStyles.back} aria-hidden="true">
-      <SteeringWheel />
+      <CardBack />
     </div>
   );
 }

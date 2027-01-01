@@ -21,7 +21,7 @@ const RED_LINE_HOLD_MS = 350;
 const SMALLEST_ARC = 0.001;
 const RED_LINE = 0.85;
 
-type Source = { gameId: string } | { dailySessionId: string };
+type Source = { gameId: string } | { battleId: string } | { dailySessionId: string };
 
 export function RewardPanel(source: Source) {
   const rewards = useRewards(source);

@@ -9,8 +9,6 @@ it.each<[BattleStatKey, number, string]>([
   ["zeroTo100", 2.85, "2.85 s"],
   ["zeroTo100", NEVER_REACHES_100, "Never"],
   ["weightKg", 1650, "1,650 kg"],
-  ["engineCc", 6276, "6,276 cc"],
-  ["engineCc", 0, "Electric"],
   ["marketValueUsd", 75000, "US$75,000"],
   ["numberBuilt", 231875, "231,875"],
 ])("writes %s of %d as %s", (stat, value, text) => {

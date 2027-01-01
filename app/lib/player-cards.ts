@@ -1,6 +1,8 @@
 // The cards players keep: which ones a finished daily offers, saving their picks, and reading their deck.
 import type { Prisma } from "@/app/generated/prisma/client";
 import type { CardVehicle } from "@/app/_hooks/useDailyChallengeSession";
+import type { BattleSummary } from "./battle";
+import { toCardStats } from "./battle-stats";
 import { CARDS_PER_DAILY } from "./card-reward-rules";
 import { toCountryLabel } from "./countries";
 import { startOfTodayUTC } from "./daily-challenge";
@@ -48,9 +50,11 @@ export interface DeckStatus {
   newest: EarnedCard[];
 }
 
-/** The deck's status, and whether a starter pack is waiting to be opened. */
+/** The deck's status, and what else is waiting for the player. */
 export interface DeckSummary extends DeckStatus {
   hasStarterPack: boolean;
+  /** Null while card battle is off. */
+  battle: BattleSummary | null;
 }
 
 /** The player asked for cards that this daily doesn't offer, or for the wrong number of them. */
@@ -74,7 +78,12 @@ export const VEHICLE_SELECT = {
   countryOfOrigin: true,
   rarity: true,
   carStatsId: true,
-  carStats: { select: { cardRarity: true } },
+  carStats: {
+    select: {
+      cardRarity: true,
+      powerHp: true, topSpeedKmh: true, zeroTo100: true, weightKg: true, marketValueUsd: true, numberBuilt: true,
+    },
+  },
   images: { where: { isActive: true }, orderBy: { id: "asc" }, take: 1, select: PHOTO_SELECT },
 } as const satisfies Prisma.VehicleSelect;
 type Vehicle = Prisma.VehicleGetPayload<{ select: typeof VEHICLE_SELECT }>;
@@ -119,13 +128,14 @@ export function toEarnedCard(vehicle: Vehicle, photo: Photo | null | undefined):
       make, model, year,
       countryOfOrigin: toCountryLabel(countryOfOrigin) ?? countryOfOrigin,
       rarity: getCardRarity(vehicle),
+      stats: vehicle.carStats && toCardStats(vehicle.carStats),
     },
     imageUrl: toPhotoUrl(vehicle, choosePhoto(vehicle, photo)),
   };
 }
 
 /** The guessing games keep their own rarity, which is all that a car without stats has. */
-export function getCardRarity({ carStats, rarity }: Pick<Vehicle, "carStats" | "rarity">): Vehicle["rarity"] {
+export function getCardRarity({ carStats, rarity }: { carStats: { cardRarity: Vehicle["rarity"] } | null; rarity: Vehicle["rarity"] }): Vehicle["rarity"] {
   return carStats?.cardRarity ?? rarity;
 }
 
@@ -289,6 +299,7 @@ export async function getDeckBook(playerId: string | null): Promise<DeckBook> {
       orderBy: { id: "asc" },
       select: {
         id: true, make: true, model: true, year: true, countryOfOrigin: true, carStatsId: true,
+        carStats: VEHICLE_SELECT.carStats,
         images: { where: { isActive: true }, select: { id: true } },
       },
     }),
@@ -305,12 +316,13 @@ export async function getDeckBook(playerId: string | null): Promise<DeckBook> {
   return buildDeckBook(
     [...Map.groupBy(vehicles, (vehicle) => vehicle.carStatsId)].flatMap(([carId, entries]) => {
       if (!carId) return [];
-      const [{ make, model, year, countryOfOrigin }] = entries;
+      const [{ make, model, year, countryOfOrigin, carStats }] = entries;
       const owned = cardsByCar.get(carId) ?? [];
       const photoIds = entries.flatMap((entry) => entry.images.map((image) => image.id));
       return {
         id: carId, make, model, year,
         country: toCountryLabel(countryOfOrigin),
+        stats: carStats && toCardStats(carStats),
         cards: owned
           .toSorted((a, b) => b.earnedAt.getTime() - a.earnedAt.getTime())
           .map(({ id, vehicle, image, earnedAt }) => ({

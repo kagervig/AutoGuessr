@@ -7,12 +7,12 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Dialog } from "@/app/components/ui/Dialog";
 import type { DeckPocket } from "@/app/lib/deck-book";
 import { cn } from "@/app/lib/utils";
+import { CardBack } from "../DailyPack/CardBack";
 import type { LiveCard } from "../DailyPack/card-engine";
 import { RARITY_LABELS } from "../DailyPack/FinishedFace";
 import { createFreeCard, type FreeCard } from "../DailyPack/free-card";
 import { getScreenRoom } from "../DailyPack/layout";
 import { prefersCalmMotion } from "../DailyPack/motion";
-import { SteeringWheel } from "../DailyPack/SteeringWheel";
 import { DeckCard } from "./DeckCard";
 import { getPoseOver, toEarnedCard } from "./deck-cards";
 import styles from "./Deck.module.css";
@@ -84,7 +84,7 @@ export function DeckCardViewer({ pocket: { car, number }, total, slot, onClose }
         <div className={styles.heldFront}>
           <DeckCard key={version.id} card={card} cardNumber={number} cardCount={total} onDrawn={(drawn) => { drawnRef.current = drawn; }} />
         </div>
-        <div className={styles.heldBack}><SteeringWheel /></div>
+        <div className={styles.heldBack}><CardBack /></div>
       </div>
       <Dialog labelledBy={titleId} onEscape={close} overlayClassName={styles.viewerOverlay} className={cn(styles.viewerPanel, hasVersions && styles.stackPanel)}>
         <div>

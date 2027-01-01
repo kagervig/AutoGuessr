@@ -1,13 +1,14 @@
 // Gives players their XP and badges. Each thing pays once, however many times it is reported.
 import { prisma } from "@/app/lib/prisma";
-import { XpReason } from "@/app/generated/prisma/enums";
+import { BattleResult, XpReason } from "@/app/generated/prisma/enums";
 import type { Prisma } from "@/app/generated/prisma/client";
 import { findBadge, findEarnedBadges, type BadgeTier, type EarnedBadge } from "./badges";
 import { getLevelProgress, type LevelProgress } from "./levels";
 import { isOnItsOwnDay } from "./player-cards";
 import { loadPlayerFacts } from "./player-facts";
+import { lockPlayer } from "./player-lock";
 import {
-  getCardsSource, getCommunitySource, getDailySource, getDailyXp, getGameSource, limitGameXp, toDay, XP,
+  getBattleSource, getCardsSource, getCommunitySource, getDailySource, getDailyXp, getGameSource, limitGameXp, toDay, XP,
 } from "./xp-rules";
 
 /** What one game or daily gave a player, and where it left them. */
@@ -50,6 +51,18 @@ export async function awardGame(gameId: string): Promise<void> {
   const source = getGameSource(gameId);
   await giveGameXp(session.playerId, source, session.rounds.filter((round) => round.guess?.isCorrect).length);
   await awardBadges(session.playerId, source);
+}
+
+/** A finished match. Each round won counts as a right answer, inside the day's limit for games. */
+export async function awardBattle(battleId: string): Promise<void> {
+  const battle = await prisma.battle.findUnique({
+    where: { id: battleId },
+    select: { playerId: true, endedAt: true, rounds: { where: { result: BattleResult.win }, select: { sequence: true } } },
+  });
+  if (!battle?.endedAt) return;
+  const source = getBattleSource(battleId);
+  await giveGameXp(battle.playerId, source, battle.rounds.length);
+  await awardBadges(battle.playerId, source);
 }
 
 /** Rewards everyone who named a community car correctly, once an admin has published it. */
@@ -129,7 +142,7 @@ async function giveXp(
 async function giveGameXp(playerId: string, source: string, rightCount: number): Promise<void> {
   await prisma.$transaction(async (tx) => {
     // Games ending together wait for each other, so they can't go over the day's limit between them.
-    await tx.$queryRaw`SELECT id FROM "Player" WHERE id = ${playerId} FOR UPDATE`;
+    await lockPlayer(tx, playerId);
     const { _sum } = await tx.xpEvent.aggregate({
       where: { playerId, reason: XpReason.game, createdAt: { gte: new Date(`${toDay(new Date())}T00:00:00Z`) } },
       _sum: { amount: true },

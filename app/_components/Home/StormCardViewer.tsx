@@ -4,10 +4,10 @@ import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Dialog } from "@/app/components/ui/Dialog";
+import { CardBack } from "../DailyPack/CardBack";
 import { createFreeCard } from "../DailyPack/free-card";
 import { getScreenRoom } from "../DailyPack/layout";
 import { prefersCalmMotion } from "../DailyPack/motion";
-import { SteeringWheel } from "../DailyPack/SteeringWheel";
 import type { StormCard } from "./storm-cards";
 import styles from "./Home.module.css";
 
@@ -30,7 +30,7 @@ export function StormCardViewer({ card, onClose }: Props) {
     <Dialog labelledBy={titleId} onEscape={onClose} overlayClassName="z-[80] bg-black/85" className={styles.viewer}>
       <div ref={cardRef} className={styles.heldCard}>
         <div className={styles.heldFront} style={{ backgroundImage: `url(${card.image})` }} />
-        <div className={styles.heldBack}><SteeringWheel /></div>
+        <div className={styles.heldBack}><CardBack /></div>
       </div>
       <h2 id={titleId} className={styles.viewerTitle}>{card.name}</h2>
       <button type="button" aria-label="Close" onClick={onClose} className={styles.close}><X /></button>

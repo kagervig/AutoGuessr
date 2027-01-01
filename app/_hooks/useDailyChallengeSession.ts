@@ -2,6 +2,7 @@
 // Manages round state and guess submission for a daily challenge session.
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { GameMode } from "@/app/lib/constants";
+import type { CardStats } from "@/app/lib/battle-stats";
 import type { RARITIES } from "@/app/lib/constants";
 import { MODE_CONFIG } from "@/app/lib/mode-config";
 import type { DailyChallengeData, DailyChallengeRound } from "./useDailyChallengeLoader";
@@ -13,6 +14,8 @@ export interface CardVehicle {
   year: number;
   countryOfOrigin: string;
   rarity: (typeof RARITIES)[number];
+  /** Missing or null for a car that has none. */
+  stats?: CardStats | null;
 }
 
 export interface DailyChallengeReveal {
