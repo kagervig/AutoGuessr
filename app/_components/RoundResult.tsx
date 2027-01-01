@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { RoundOverlay, ScoreCard, ScoreLine, RoundTotalLine, NoPointsLine } from "./RoundOverlay";
 import type { ImageFeedbackProps } from "./ImageFeedbackButtons";
+import type { CardVehicle } from "@/app/_hooks/useDailyChallengeSession";
 
 const LINE_ICON_CLASS = "w-5 h-5 shrink-0 text-white/50";
 const BONUS_LINE = {
@@ -37,6 +38,7 @@ export interface RevealInfo {
   isCorrect: boolean;
   pointsEarned: number;
   breakdown?: PointsBreakdown;
+  vehicle?: CardVehicle;
 }
 
 function BreakdownLines({ breakdown }: { breakdown: PointsBreakdown }) {

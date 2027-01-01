@@ -12,14 +12,14 @@ import { ErrorScreen } from "@/app/components/ui/ErrorScreen";
 import { BotCheck } from "../BotCheck";
 import { RoundResult } from "../RoundResult";
 import { GameHeader } from "./GameHeader";
-import { RoundImage } from "./RoundImage";
-import { AnswerSection } from "./AnswerSection";
 import { GameLoadingScreen } from "./GameLoadingScreen";
 import { LeaveGameDialog } from "./LeaveGameDialog";
 import { PairPicker } from "./PairPicker";
 import { ScoreSidebar } from "./ScoreSidebar";
 import { SessionLostScreen } from "./SessionLostScreen";
 import { TimeAttackGame } from "./TimeAttackGame";
+import { CardGame } from "./CardGame";
+import type { PackColor } from "@/app/lib/pack-colors";
 import { useGameLoader } from "@/app/_hooks/useGameLoader";
 import { useRoundTimer } from "@/app/_hooks/useRoundTimer";
 import { useGameSession } from "@/app/_hooks/useGameSession";
@@ -28,7 +28,12 @@ import { usePlayerId } from "@/app/_hooks/usePlayerId";
 interface Props {
   mode: string;
   username: string;
+  /** The foil of the pack, in the modes played as cards. */
+  packColor?: PackColor;
 }
+
+// The modes where a round is one photo of one car, so each round can be a card
+const CARD_MODES: string[] = [GameMode.Easy, GameMode.Standard, GameMode.Hardcore];
 
 interface GameProps extends Props {
   cfToken?: string;
@@ -36,17 +41,21 @@ interface GameProps extends Props {
 }
 
 // Replaying uses the same URL, so a changing key is what clears the finished game.
-export default function GameScreen(props: Props) {
+export default function GameScreen({ packColor = "silver", ...props }: Props) {
   const [playId, setPlayId] = useState(0);
   const ModeGame = props.mode === GameMode.TimeAttack ? TimeAttackGame : Game;
+  const onReplay = () => setPlayId((id) => id + 1);
   return (
     <BotCheck key={playId}>
-      {(cfToken) => <ModeGame {...props} cfToken={cfToken} onReplay={() => setPlayId((id) => id + 1)} />}
+      {(cfToken) => CARD_MODES.includes(props.mode)
+        ? <CardGame {...props} packColor={packColor} cfToken={cfToken} onReplay={onReplay} />
+        : <ModeGame {...props} cfToken={cfToken} onReplay={onReplay} />}
     </BotCheck>
   );
 }
 
-// ─── Main Game component ───────────────────────────────────────────────────
+// ─── Higher or Lower ───────────────────────────────────────────────────────
+// The other modes are played as cards, apart from Time Attack.
 
 function Game({ mode, username, cfToken, onReplay }: GameProps) {
   const router = useRouter();
@@ -68,7 +77,6 @@ function Game({ mode, username, cfToken, onReplay }: GameProps) {
   const handleTimeoutRef = useRef<() => void>(() => {});
 
   const {
-    revealStep,
     timeLimitMs,
     hasSubmittedRef,
     roundStartRef,
@@ -92,12 +100,9 @@ function Game({ mode, username, cfToken, onReplay }: GameProps) {
     imageReported,
     maxTotalScore,
     round,
-    choices,
     isLastRound,
-    handleTimeout,
     handleRetry,
     handleEasyAnswer,
-    handleHardSubmit,
     handleNext,
     handleRateImage,
     handleReportImage,
@@ -164,7 +169,7 @@ function Game({ mode, username, cfToken, onReplay }: GameProps) {
       <div className="flex-1 max-w-7xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
         {/* Left column */}
         <div className="space-y-4">
-          {round.pair ? (
+          {round.pair && (
             <PairPicker
               pair={round.pair}
               nextPair={gameData.rounds[currentIndex + 1]?.pair}
@@ -173,14 +178,6 @@ function Game({ mode, username, cfToken, onReplay }: GameProps) {
               hasSubmitError={hasSubmitError}
               onPick={handleEasyAnswer}
               onRetry={handleRetry}
-            />
-          ) : (
-            <RoundImage
-              imageUrl={round.imageUrl}
-              currentIndex={currentIndex}
-              roundState={roundState}
-              reveal={round.reveal}
-              revealStep={revealStep}
             />
           )}
 
@@ -191,23 +188,6 @@ function Game({ mode, username, cfToken, onReplay }: GameProps) {
             startRef={roundStartRef}
             isRunning={roundState === "answering" && !introVisible && !isSubmitting && !hasSubmitError}
           />
-
-          {!round.pair && (
-            <AnswerSection
-              mode={mode}
-              currentIndex={currentIndex}
-              roundState={roundState}
-              choices={choices}
-              selectedEasyId={selectedEasyId}
-              isSubmitting={isSubmitting}
-              hasSubmitError={hasSubmitError}
-              makes={gameData.makes ?? []}
-              onEasyAnswer={handleEasyAnswer}
-              onHardSubmit={handleHardSubmit}
-              onGiveUp={handleTimeout}
-              onRetry={handleRetry}
-            />
-          )}
         </div>
 
         {/* Right column */}
@@ -227,7 +207,6 @@ function Game({ mode, username, cfToken, onReplay }: GameProps) {
           <RoundResult
             reveal={reveal}
             isLast={isLastRound}
-            hasImageFeedback={!round.pair}
             totalScore={score}
             imageRating={imageRating}
             imageReported={imageReported}

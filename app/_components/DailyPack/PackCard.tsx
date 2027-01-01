@@ -4,10 +4,11 @@ import { useEffectEvent, useLayoutEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { DailyChallengeRound } from "@/app/_hooks/useDailyChallengeLoader";
 import type { DailyChallengeReveal } from "@/app/_hooks/useDailyChallengeSession";
+
 import { DAILY_DISCOVERY_BONUS, DAILY_HARDCORE_BONUS, DAILY_RARE_FIND_BONUS } from "@/app/lib/constants";
 import { cn } from "@/app/lib/utils";
 import { CardBack } from "./CardBack";
-import { CardPhoto, FinishedFace } from "./FinishedFace";
+import { CardPhoto, FinishedFace, type PhotoCover } from "./FinishedFace";
 import { SteeringWheel } from "./SteeringWheel";
 import styles from "./DailyPack.module.css";
 
@@ -17,12 +18,22 @@ const BONUS_LABELS: Record<string, string> = {
   rareFind: "Rare find",
 };
 
+/** What a card needs to know once its round is answered. */
+export type PackCardReveal = Pick<
+  DailyChallengeReveal,
+  "correct" | "vehicle" | "correctLabel" | "guessedLabel" | "score" | "bonusesEarned"
+>;
+
 interface Props {
-  round: DailyChallengeRound;
+  round: Pick<DailyChallengeRound, "imageUrl"> & { bonusFlags?: DailyChallengeRound["bonusFlags"] };
+  /** Shown in the card's corner when it has no bonus to show. */
+  tag?: string;
+  cover?: PhotoCover;
+  setName?: string;
   cardNumber: number;
   cardCount: number;
   /** Set once the round has been answered. */
-  reveal: DailyChallengeReveal | null;
+  reveal: PackCardReveal | null;
   hasGivenUp: boolean;
   /** On top of the deck with its photo showing. */
   isFront: boolean;
@@ -37,7 +48,7 @@ interface Props {
 
 export function PackCard({
   round, cardNumber, cardCount, reveal, hasGivenUp, isFront, isBurstVisible, onInspect, attach, finishedFaceRef,
-  onPhotoSettled,
+  onPhotoSettled, tag, cover, setName,
 }: Props) {
   const cardRef = useRef<HTMLDivElement>(null);
   const attachCard = useEffectEvent(attach);
@@ -68,9 +79,9 @@ export function PackCard({
         <div className={cn(styles.mystery, reveal && !reveal.correct && styles.missed)}>
           <header>
             <b>Card {cardNumber} of {cardCount}</b>
-            <BonusBadge flags={round.bonusFlags} />
+            {round.bonusFlags ? <BonusBadge flags={round.bonusFlags} /> : tag && <span>{tag}</span>}
           </header>
-          <CardPhoto url={round.imageUrl} alt={`The car on card ${cardNumber}`} onSettled={onPhotoSettled} />
+          <CardPhoto url={round.imageUrl} alt={`The car on card ${cardNumber}`} onSettled={onPhotoSettled} cover={reveal ? undefined : cover} />
           <div className={styles.lower}>
             {reveal && !reveal.correct ? (
               <Answer reveal={reveal} hasGivenUp={hasGivenUp} />
@@ -90,6 +101,7 @@ export function PackCard({
             imageUrl={round.imageUrl}
             cardNumber={cardNumber}
             cardCount={cardCount}
+            setName={setName}
           />
         )}
       </div>
@@ -100,7 +112,7 @@ export function PackCard({
   );
 }
 
-function BonusBadge({ flags }: { flags: DailyChallengeRound["bonusFlags"] }) {
+function BonusBadge({ flags }: { flags: NonNullable<Props["round"]["bonusFlags"]> }) {
   const bonuses = [
     flags.isHardcore && { label: BONUS_LABELS.hardcore, points: DAILY_HARDCORE_BONUS },
     flags.isCotd && { label: BONUS_LABELS.cotd, points: DAILY_DISCOVERY_BONUS },
@@ -112,7 +124,7 @@ function BonusBadge({ flags }: { flags: DailyChallengeRound["bonusFlags"] }) {
   return <span>{label} +{points.toLocaleString()}</span>;
 }
 
-function Answer({ reveal, hasGivenUp }: { reveal: DailyChallengeReveal; hasGivenUp: boolean }) {
+function Answer({ reveal, hasGivenUp }: { reveal: PackCardReveal; hasGivenUp: boolean }) {
   const reason = hasGivenUp ? "You gave up" : "Out of time";
   return (
     <>
@@ -123,7 +135,7 @@ function Answer({ reveal, hasGivenUp }: { reveal: DailyChallengeReveal; hasGiven
   );
 }
 
-function PointsBurst({ reveal }: { reveal: DailyChallengeReveal }) {
+function PointsBurst({ reveal }: { reveal: PackCardReveal }) {
   const bonuses = reveal.bonusesEarned.map(({ type }) => BONUS_LABELS[type]).filter(Boolean);
   return (
     <motion.div

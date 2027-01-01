@@ -15,7 +15,7 @@
 }
 .header { position: absolute; inset: 0 0 auto; z-index: 9; height: 48px; }
 .stage { position: absolute; inset: 48px 0 0; }
-.column { width: 100%; max-width: 460px; margin-inline: auto; }
+.column { width: 100%; max-width: var(--column-width, 460px); margin-inline: auto; }
 .table { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .controls { position: absolute; inset: auto 0 0; z-index: 8; pointer-events: none; }
 .controls > * { pointer-events: auto; }
@@ -86,6 +86,8 @@
 .mystery .lower b { display: block; margin-top: 0.15em; font-size: 1.85em; font-weight: 800; line-height: 1.1; }
 .mystery .lower em { display: block; margin-top: 0.4em; font-size: 1.15em; font-style: normal; opacity: 0.85; }
 .missed .photo { filter: grayscale(1); }
+.cover { position: absolute; inset: 0; display: grid; place-content: center; background: #000; color: rgba(255, 255, 255, 0.6); }
+.photo canvas { object-fit: cover; }
 
 .finished { --frame: #aeb6c2; background: linear-gradient(165deg, #7d1228, #34070f 58%, #150508); box-shadow: inset 0 0 0 0.45em var(--frame), inset 0 0 0 0.6em #0a0a0b; }
 .finished[data-rarity="uncommon"] { --frame: #4f9be8; }
@@ -239,3 +241,14 @@
 .answer.right i,
 .answer.wrong i { color: #fff; }
 .answer.dimmed { opacity: 0.42; }
+
+/* Bigger answers where there is room. The stage starts 48px down, so this matches layout.ts. */
+@media (min-width: 600px) and (min-height: 948px) {
+  .answerArea { min-height: 166px; }
+  .answers { gap: 12px; }
+  .answer { min-height: 76px; padding: 10px 18px; gap: 12px; font-size: 20px; }
+  .answer i { font-size: 16px; }
+  .answerArea input,
+  .answerArea button:not(.answer) { min-height: 72px; font-size: 20px; }
+  .answerArea [role="option"] { font-size: 17px; }
+}

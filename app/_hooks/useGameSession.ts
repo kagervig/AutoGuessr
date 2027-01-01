@@ -9,11 +9,14 @@ import { maxGameScore } from "@/app/lib/game";
 import { endGame, getResultsPath, postGuess } from "@/app/lib/game-requests";
 import { needsYear } from "@/app/lib/mode-config";
 import { useImageFeedback } from "./useImageFeedback";
+import type { CardVehicle } from "./useDailyChallengeSession";
 
 interface VehicleInfo {
   make: string;
   model: string;
   year: number;
+  countryOfOrigin?: string;
+  rarity?: CardVehicle["rarity"];
 }
 
 interface PendingGuess {
@@ -147,6 +150,8 @@ export function useGameSession({
       isCorrect: makeCorrect && modelCorrect,
       pointsEarned,
       breakdown,
+      // Only a reply that says enough about the car can fill in a card
+      vehicle: vehicle?.countryOfOrigin && vehicle.rarity ? (vehicle as CardVehicle) : undefined,
     });
     setCompletedRounds((prev) => [
       ...prev,

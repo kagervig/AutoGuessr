@@ -29,6 +29,7 @@ export default async function Page({ searchParams }: Props) {
     <GameScreen
       mode={params.mode}
       username={params.username ?? ""}
+      packColor={await getPackColor(new Date().toISOString().slice(0, 10))}
     />
   );
 }

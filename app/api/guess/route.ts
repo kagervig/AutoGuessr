@@ -5,6 +5,7 @@ import { fuzzyMatch, scoreRound, scoreStreakRound, scoreTimeAttackRound } from "
 import { recordImageResult } from "@/app/lib/image-stats";
 import { GameMode } from "@/app/lib/constants";
 import type { Reveal } from "@/app/lib/reveal-types";
+import { getCardRarity } from "@/app/lib/player-cards";
 import { MODE_CONFIG } from "@/app/lib/mode-config";
 
 const COTD_HISTORY_DAYS = 180;
@@ -52,6 +53,9 @@ export async function POST(request: NextRequest) {
               make: true,
               model: true,
               year: true,
+              countryOfOrigin: true,
+              rarity: true,
+              carStats: true,
               aliases: { select: { alias: true, aliasType: true } },
             },
           },
@@ -71,6 +75,14 @@ export async function POST(request: NextRequest) {
   }
 
   const vehicle = round.image.vehicle;
+  // What the finished card says about the car
+  const cardVehicle = {
+    make: vehicle.make,
+    model: vehicle.model,
+    year: vehicle.year,
+    countryOfOrigin: vehicle.countryOfOrigin,
+    rarity: getCardRarity(vehicle),
+  };
   const comparisonVehicle = round.comparisonImage?.vehicle;
 
   // A repeated guess gets the saved result, so a client can safely resend one whose response was lost.
@@ -82,7 +94,7 @@ export async function POST(request: NextRequest) {
       modelMatch: saved.modelPoints > 0 || saved.isCorrect,
       partialCredit: saved.partialCredit,
       yearDelta: saved.yearDelta,
-      vehicle: { make: vehicle.make, model: vehicle.model, year: vehicle.year },
+      vehicle: cardVehicle,
       comparisonVehicle,
       makePoints: saved.makePoints,
       modelPoints: saved.modelPoints,
@@ -211,7 +223,7 @@ export async function POST(request: NextRequest) {
     modelMatch,
     partialCredit,
     yearDelta,
-    vehicle: { make: vehicle.make, model: vehicle.model, year: vehicle.year },
+    vehicle: cardVehicle,
     comparisonVehicle,
     ...scoring,
     proBonus,

@@ -1,8 +1,11 @@
+"use client";
 // The face of a card once its car is known. A maker's design can be drawn over it, into the last element.
-import type { Ref } from "react";
+import { useState, type Ref } from "react";
 import Image from "next/image";
 import type { CardVehicle } from "@/app/_hooks/useDailyChallengeSession";
 import { RARITIES } from "@/app/lib/constants";
+import type { Reveal } from "@/app/lib/reveal-types";
+import { RevealCanvas } from "../GameScreen/RevealCanvas";
 import { ROUND_IMAGE_SIZES, roundImageLoader } from "@/app/lib/round-image";
 import styles from "./DailyPack.module.css";
 
@@ -23,9 +26,10 @@ interface FinishedFaceProps {
   photoSizes?: string;
   cardNumber: number;
   cardCount: number;
+  setName?: string;
 }
 
-export function FinishedFace({ faceRef, vehicle, label, imageUrl, photoSizes, cardNumber, cardCount }: FinishedFaceProps) {
+export function FinishedFace({ faceRef, vehicle, label, imageUrl, photoSizes, cardNumber, cardCount, setName = "Daily Pack" }: FinishedFaceProps) {
   return (
     <div ref={faceRef} className={styles.finished} data-rarity={vehicle?.rarity ?? "common"}>
       <header>
@@ -56,7 +60,7 @@ export function FinishedFace({ faceRef, vehicle, label, imageUrl, photoSizes, ca
         </div>
       )}
       <footer>
-        <span>AutoGuessr Daily Pack</span>
+        <span>AutoGuessr {setName}</span>
         <span>{cardNumber}/{cardCount}</span>
       </footer>
       <i className={styles.glare} />
@@ -65,14 +69,26 @@ export function FinishedFace({ faceRef, vehicle, label, imageUrl, photoSizes, ca
   );
 }
 
+export interface PhotoCover {
+  reveal: Reveal;
+  step: number;
+  /** Clears step by step while its round is being played, and is otherwise black. */
+  isActive: boolean;
+}
+
 interface CardPhotoProps {
   url: string;
   alt: string;
   sizes?: string;
   onSettled?: () => void;
+  /** Hardcore only: hides the photo until the car is answered. */
+  cover?: PhotoCover;
 }
 
-export function CardPhoto({ url, alt, sizes = ROUND_IMAGE_SIZES, onSettled }: CardPhotoProps) {
+export function CardPhoto({ url, alt, sizes = ROUND_IMAGE_SIZES, onSettled, cover }: CardPhotoProps) {
+  const [loadedImage, setLoadedImage] = useState<HTMLImageElement | null>(null);
+  const [hasError, setHasError] = useState(false);
+
   return (
     <div className={styles.photo}>
       {url && (
@@ -85,9 +101,25 @@ export function CardPhoto({ url, alt, sizes = ROUND_IMAGE_SIZES, onSettled }: Ca
           sizes={sizes}
           className="object-cover"
           draggable={false}
-          onLoad={onSettled}
-          onError={onSettled}
+          crossOrigin={cover && "anonymous"}
+          onLoad={(e) => {
+            setLoadedImage(e.currentTarget);
+            onSettled?.();
+          }}
+          onError={() => {
+            setHasError(true);
+            onSettled?.();
+          }}
         />
+      )}
+      {cover && cover.isActive && loadedImage && !hasError ? (
+        <RevealCanvas image={loadedImage} reveal={cover.reveal} step={cover.step} />
+      ) : (
+        cover && (
+          <div data-testid="reveal-pending" className={styles.cover}>
+            {hasError && "Image unavailable"}
+          </div>
+        )
       )}
     </div>
   );

@@ -15,9 +15,11 @@ interface Props {
   disabled?: boolean;
   variant?: "game" | "admin";
   highlight?: boolean;
+  /** For a box near the bottom of the screen. */
+  opensUp?: boolean;
 }
 
-export default function Combobox({ value, onChange, options, label, placeholder, disabled, variant = "game", highlight = false }: Props) {
+export default function Combobox({ value, onChange, options, label, placeholder, disabled, variant = "game", highlight = false, opensUp = false }: Props) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -100,7 +102,7 @@ export default function Combobox({ value, onChange, options, label, placeholder,
           role="listbox"
           className={variant === "admin"
             ? "absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded border border-gray-200 bg-white py-1 shadow-md"
-            : "absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border border-white/10 bg-card py-1 shadow-xl"
+            : cn("absolute z-50 max-h-48 w-full overflow-y-auto rounded-xl border border-white/10 bg-card py-1 shadow-xl", opensUp ? "bottom-full mb-1" : "mt-1")
           }
         >
           {filtered.map((option, i) => (

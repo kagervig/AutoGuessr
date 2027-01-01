@@ -7,8 +7,13 @@ import type { Pose, Room } from "./card-body";
 export const CARD_RATIO = 1.4;
 const WRAPPER_RATIO = 1.42;
 const MAX_COLUMN_WIDTH = 460;
+// Wider than a phone, the column grows with the cards. Taller than a laptop, the answers grow too.
+const WIDE = { from: 600, columnWidth: 800 };
+const TALL_FROM = 900; // DailyPack.module.css matches it.
+const DECK_SHARE = 0.74;
 const PROGRESS_HEIGHT = 58;
 const ANSWERS_HEIGHT = 230;
+const ROOMY_ANSWERS_HEIGHT = 290;
 const FOOTER_HEIGHT = 96;
 const VISIBLE_DEPTH = 5;
 const EDGE_GAP = 6;
@@ -17,6 +22,8 @@ const MIN_ROOM = 12;
 export interface TableLayout {
   width: number;
   height: number;
+  /** How wide the page's content runs: progress, answers and buttons. */
+  columnWidth: number;
   /** Cards are drawn at this width, their full-screen size, and scaled down from it so they stay sharp. */
   cardWidth: number;
   deckScale: number;
@@ -28,16 +35,20 @@ export interface TableLayout {
 }
 
 export function getTableLayout(width: number, height: number, cardCount: number): TableLayout {
-  const column = Math.min(MAX_COLUMN_WIDTH, width);
+  const isWide = width >= WIDE.from;
+  const column = Math.min(isWide ? WIDE.columnWidth : MAX_COLUMN_WIDTH, width);
+  const answersHeight = isWide && height >= TALL_FROM ? ROOMY_ANSWERS_HEIGHT : ANSWERS_HEIGHT;
   const cardWidth = Math.round(Math.min(column * 0.93, (height - FOOTER_HEIGHT) / CARD_RATIO));
   const deckWidth = Math.round(
-    Math.max(170, Math.min(column * 0.74, (height - PROGRESS_HEIGHT - ANSWERS_HEIGHT) / CARD_RATIO)),
+    Math.max(170, Math.min(column * DECK_SHARE, (height - PROGRESS_HEIGHT - answersHeight) / CARD_RATIO)),
   );
   const fanWidth = Math.min(deckWidth * 0.6, column * 0.37);
   const wrapperWidth = Math.round(Math.min(252, column * 0.66, (height - 250) / WRAPPER_RATIO));
   return {
     width,
     height,
+    // The answers stay about as wide as a zoomed card, and no narrower than on a large phone
+    columnWidth: Math.max(Math.min(MAX_COLUMN_WIDTH, width), Math.min(column, Math.round(deckWidth / DECK_SHARE))),
     cardWidth,
     deckScale: deckWidth / cardWidth,
     deckY: Math.round(-height / 2 + PROGRESS_HEIGHT + (deckWidth * CARD_RATIO) / 2),
@@ -117,7 +128,8 @@ export function getGlare(body: { pose: Pose; velocity: Pose }): { x: number; y: 
 }
 
 /** Gives the styles the sizes that the cards and the wrapper are drawn at. */
-export function setLayoutVariables(root: HTMLElement, { cardWidth, wrapper }: TableLayout): void {
+export function setLayoutVariables(root: HTMLElement, { cardWidth, columnWidth, wrapper }: TableLayout): void {
+  root.style.setProperty("--column-width", `${columnWidth}px`);
   root.style.setProperty("--card-width", `${cardWidth}px`);
   root.style.setProperty("--design-scale", String(cardWidth / DESIGN_WIDTH));
   root.style.setProperty("--wrapper-width", `${wrapper.width}px`);

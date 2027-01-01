@@ -33,7 +33,9 @@ export function useRoundTimer({
   introVisible,
   onTimeout,
 }: Params): Result {
-  const [revealStep, setRevealStep] = useState(1);
+  // Kept with its round, so a new round never shows how far the last one had cleared
+  const [shownStep, setShownStep] = useState({ index: 0, step: 1 });
+  const revealStep = shownStep.index === currentIndex ? shownStep.step : 1;
 
   const timeLimitMs = gameData?.timeLimitMs ?? MODE_CONFIG[mode as GameMode].timeLimitMs;
 
@@ -70,10 +72,10 @@ export function useRoundTimer({
       const { stepSeconds, stepCount } = getRevealTiming(reveal);
       revealStepRef.current = 1;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- the reveal restarts with the round's clock
-      setRevealStep(1);
+      setShownStep({ index: currentIndex, step: 1 });
       revealIntervalRef.current = setInterval(() => {
         revealStepRef.current = Math.min(revealStepRef.current + 1, stepCount);
-        setRevealStep(revealStepRef.current);
+        setShownStep({ index: currentIndex, step: revealStepRef.current });
       }, stepSeconds * 1000);
     }
 

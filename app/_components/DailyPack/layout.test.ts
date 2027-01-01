@@ -34,6 +34,37 @@ describe.each(SCREENS)("the table on %s", (_name, width, height) => {
   });
 });
 
+describe("on a roomy screen", () => {
+  const deckWidth = (width: number, height: number) => {
+    const { cardWidth, deckScale } = getTableLayout(width, height, CARD_COUNT);
+    return cardWidth * deckScale;
+  };
+
+  it("draws the deck much larger than on a phone", () => {
+    expect(deckWidth(1440, 1200)).toBeGreaterThan(500);
+    expect(deckWidth(390, 730)).toBeLessThan(300);
+  });
+
+  it("widens the answers along with the cards", () => {
+    expect(getTableLayout(1440, 1200, CARD_COUNT).columnWidth).toBeGreaterThan(600);
+    expect(getTableLayout(390, 730, CARD_COUNT).columnWidth).toBe(390);
+  });
+
+  it("leaves little empty space between the card and the answers", () => {
+    const height = 1100;
+    expect(height - deckWidth(900, height) * CARD_RATIO).toBeLessThan(420);
+  });
+
+  it("keeps room for the larger answers below the card", () => {
+    const height = 950;
+    expect(height - deckWidth(1440, height) * CARD_RATIO).toBeGreaterThanOrEqual(340);
+  });
+
+  it("does not shrink the card on a laptop to make the answers bigger", () => {
+    expect(deckWidth(1440, 800)).toBeGreaterThan(340);
+  });
+});
+
 describe("getFanPose", () => {
   it("handles a single card", () => {
     const layout = getTableLayout(390, 730, 1);

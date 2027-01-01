@@ -12,6 +12,7 @@ interface CardDetails {
   photo: HTMLImageElement;
   cardNumber: number;
   cardCount: number;
+  setName?: string;
 }
 
 function loadFonts(engine: CardEngine, design: CardDesign): Promise<unknown> {
@@ -24,10 +25,10 @@ function loadFonts(engine: CardEngine, design: CardDesign): Promise<unknown> {
 
 /** Resolves once the card is ready to show, or with null when its maker has no design. */
 export async function drawCard(
-  host: HTMLElement, { vehicle, photo, cardNumber, cardCount }: CardDetails,
+  host: HTMLElement, { vehicle, photo, ...position }: CardDetails,
 ): Promise<LiveCard | null> {
   const engine = await loadCardEngine();
-  const design = createCardDesign(engine, vehicle, { cardNumber, cardCount });
+  const design = createCardDesign(engine, vehicle, position);
   if (!design || !photo.naturalWidth) return null;
 
   const drawing = engine.builder.build(design, {

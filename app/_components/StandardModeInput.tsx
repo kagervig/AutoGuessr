@@ -8,9 +8,11 @@ interface Props {
   makes: string[];
   disabled: boolean;
   onSubmit: (make: string, model: string, year: string) => void;
+  /** Two by two, for the bottom of the card table. Its lists open upwards. */
+  isCompact?: boolean;
 }
 
-export default function StandardModeInput({ makes, disabled, onSubmit }: Props) {
+export default function StandardModeInput({ makes, disabled, onSubmit, isCompact = false }: Props) {
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");
@@ -24,21 +26,23 @@ export default function StandardModeInput({ makes, disabled, onSubmit }: Props) 
   const canSubmit = !!make && !!model && !!year;
 
   return (
-    <div className="space-y-3">
+    <div className={isCompact ? "grid grid-cols-2 gap-2 select-text" : "space-y-3"}>
       <Combobox
         label="Make"
+        opensUp={isCompact}
         value={make}
         onChange={handleMakeChange}
         options={makes}
-        placeholder="Make (e.g. Ferrari)"
+        placeholder={isCompact ? "Make" : "Make (e.g. Ferrari)"}
         disabled={disabled}
       />
       <Combobox
         label="Model"
+        opensUp={isCompact}
         value={model}
         onChange={setModel}
         options={models}
-        placeholder={make ? (loading ? "Loading…" : "Model") : "Select make first"}
+        placeholder={make ? (loading ? "Loading…" : "Model") : isCompact ? "Model" : "Select make first"}
         disabled={disabled || !make || loading}
       />
       <input
@@ -47,11 +51,11 @@ export default function StandardModeInput({ makes, disabled, onSubmit }: Props) 
         value={year}
         onChange={(e) => setYear(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter" && canSubmit) onSubmit(make, model, year); }}
-        placeholder="Year (e.g. 1969)"
+        placeholder={isCompact ? "Year" : "Year (e.g. 1969)"}
         min={1885}
         max={new Date().getFullYear() + 1}
         disabled={disabled}
-        className="w-full bg-white/5 border-2 border-white/10 rounded-xl px-4 py-3 text-white font-bold placeholder:text-white/50 focus:outline-none focus:border-primary transition-colors disabled:opacity-40"
+        className="w-full min-w-0 bg-white/5 border-2 border-white/10 rounded-xl px-4 py-3 text-white font-bold placeholder:text-white/50 focus:outline-none focus:border-primary transition-colors disabled:opacity-40"
       />
       <button
         disabled={disabled || !canSubmit}
