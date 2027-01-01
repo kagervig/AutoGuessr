@@ -30,6 +30,8 @@ const AGPRE = (() => {
     const i = MAKERS.indexOf(m), v = { power: m.car.power, top: m.car.top, zs: m.car.zs, weight: m.car.weight, price: m.car.price, made: m.car.made };
     return { maker: m.n, name: { text: m.n }, title: { text: m.car.model, year: m.car.year, home: `${m.h} · ${FLAGS[m.c].n}` }, badge: { cc: m.c }, quote: { text: m.q }, time: { items: m.tl }, stats: { items: AGS.DEF.stats.items.map(r => v[r[0]] !== undefined ? [r[0], r[1], v[r[0]], 1] : [...r]) }, foot: { no: `${String(i + 1).padStart(3, '0')}/${MAKERS.length}` } };
   }
+  // The same stats, waiting for another car's figures
+  const blankStats = items => items.map(([id, label, , shown]) => [id, label, '', shown]);
   const merge = (a, b) => { for (const k in b) if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) merge(a[k] ||= {}, b[k]); else a[k] = AGS.clone(b[k]); return a; };
   // Super holo: two foils moving against each other, rays from behind the photo, etched lines, a foil edge and a frame that flashes in sections
   const SUPER = { holo: { on: true, color: 'prisma', style: 'bands', scale: 1.15, bri: 104, c2: 'brand', style2: 'liquid', scale2: .8, body: 100, photo: 66, frame: 100, panel: 100, name: 100, all: 20, fade: 88, p1W: 1.6, p1O: 100, p2W: 1.2, p2O: 90, p3O: 100, fill: 60, bars: 75, hot: 75, rest: 100, move: 85, ray: 80, rayN: 18, raySp: 60, et: 'guilloche', etO: 45, rim: 4.5, turns: true, still: 60 }, glit: { amt: 72, area: 'all', bright: 95 }, panel: { op: 50, words: 88 }, rare: { shape: 'prism', n: 5, of: 5, size: 9 }, badge: { text: 'Super holo' }, move: { halo: 24, haloC: '$al', idle: 'shine', speed: 30 } };
@@ -79,5 +81,5 @@ const AGPRE = (() => {
   ].map(([n, o]) => ({ n, o }));
   // Put a look on a card, keeping the car
   function look(cur, L) { const keep = AGS.pack(cur), o = { v: 1, maker: cur.maker, colors: { ...cur.colors, ink: 'auto', ink2: 'auto' } }; for (const s of AGS.SECT) for (const q of s.f) if (q.data && keep[s.id] && q.k in keep[s.id]) (o[s.id] ||= {})[q.k] = keep[s.id][q.k]; const m = merge(o, L.o); return AGS.unpack(m); }
-  return { FAM, LOOKS, maker, data, editions, look, merge, TIER, SUPER };
+  return { FAM, LOOKS, maker, data, editions, look, merge, blankStats, TIER, SUPER };
 })();

@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     // The card editor: plain scripts that share globals, so the module rules don't fit
     "public/admin/card-builder/**",
     "public/card-engine/**",
+    // Design prototype kept for reference, not app code
+    "docs/daily-pack/prototype/**",
   ]),
 ]);
 
