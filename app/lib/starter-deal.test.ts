@@ -8,7 +8,7 @@ import { dealStarterCars, type StarterCar } from "./starter-deal";
 
 function makeCar(key: string, cardRarity: StarterCar["cardRarity"], bestStat?: BattleStatKey): StarterCar {
   const stats: Omit<BattleCar, "id" | "ranks"> = {
-    powerHp: 100, topSpeedKmh: 150, zeroTo100: 12, weightKg: 1000, engineCc: 1500, marketValueUsd: 9000, numberBuilt: 5000,
+    powerHp: 100, topSpeedKmh: 150, zeroTo100: 12, weightKg: 1000, marketValueUsd: 9000, numberBuilt: 5000,
   };
   return { ...stats, id: key, key, cardRarity, ranks: BATTLE_STATS.map((stat) => (stat === bestStat ? 0.95 : 0.5)) };
 }
@@ -27,8 +27,8 @@ const deal = (cars: StarterCar[], ownedIds: string[] = [], seed = "a") =>
   dealStarterCars(cars, ownedIds, createSeededRandom(seed)) ?? [];
 
 describe("dealStarterCars", () => {
-  it("deals eight different cars", () => {
-    expect(new Set(deal(APPROVED).map(({ id }) => id)).size).toBe(8);
+  it("deals seven different cars", () => {
+    expect(new Set(deal(APPROVED).map(({ id }) => id)).size).toBe(7);
   });
 
   it.each(["a", "b", "c", "d", "e"])("deals exactly one uncommon car, with draw %s", (seed) => {

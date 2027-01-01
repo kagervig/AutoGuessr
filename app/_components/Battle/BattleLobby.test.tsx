@@ -14,7 +14,7 @@ vi.mock("../DailyPack/card-engine", () => ({ loadCardEngine: () => new Promise((
 /** Each car is best at a different stat. */
 function makeCar(index: number): MatchCard {
   return {
-    id: `car-${index}`, powerHp: 100, topSpeedKmh: 180, zeroTo100: 9, weightKg: 1100, engineCc: 1600, marketValueUsd: 9000, numberBuilt: 50_000,
+    id: `car-${index}`, powerHp: 100, topSpeedKmh: 180, zeroTo100: 9, weightKg: 1100, marketValueUsd: 9000, numberBuilt: 50_000,
     ranks: Array.from({ length: 7 }, (_, i) => (i === index % 7 ? 0.99 : 0.5)),
     card: { vehicle: { make: "Fiat", model: `No${index}`, year: 1980, countryOfOrigin: "Italy", rarity: "common" }, imageUrl: "" },
   };

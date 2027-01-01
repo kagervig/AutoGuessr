@@ -11,7 +11,8 @@ import { prisma } from "@/app/lib/prisma";
 import { awardDaily, tryAward } from "@/app/lib/awards";
 import { scoreRound } from "@/app/lib/game";
 import { MODE_CONFIG } from "@/app/lib/mode-config";
-import { getCardRarity } from "@/app/lib/player-cards";
+import { getCardRarity, VEHICLE_SELECT } from "@/app/lib/player-cards";
+import { toCardStats } from "@/app/lib/battle-stats";
 import { recordImageResult } from "@/app/lib/image-stats";
 import { getDailyStanding } from "@/app/lib/daily-challenge";
 import {
@@ -84,7 +85,7 @@ export async function POST(request: NextRequest) {
     where: { id: correctVehicleId },
     select: {
       make: true, model: true, year: true, countryOfOrigin: true, rarity: true,
-      carStats: { select: { cardRarity: true } },
+      carStats: VEHICLE_SELECT.carStats,
     },
   });
   const vehicle = answer && {
@@ -93,6 +94,7 @@ export async function POST(request: NextRequest) {
     year: answer.year,
     countryOfOrigin: answer.countryOfOrigin,
     rarity: getCardRarity(answer),
+    stats: answer.carStats && toCardStats(answer.carStats),
   };
 
   if (roundIndex < session.roundScores.length) {

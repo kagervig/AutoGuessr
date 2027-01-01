@@ -10,7 +10,7 @@ const MIDDLE_RANKS = BATTLE_STATS.map(() => 0.5);
 
 function makeCar(id: string, changes: Partial<BattleCar> = {}): BattleCar {
   return {
-    id, powerHp: 200, topSpeedKmh: 210, zeroTo100: 8, weightKg: 1400, engineCc: 2000, marketValueUsd: 20000,
+    id, powerHp: 200, topSpeedKmh: 210, zeroTo100: 8, weightKg: 1400, marketValueUsd: 20000,
     numberBuilt: 100000, ranks: MIDDLE_RANKS, ...changes,
   };
 }
@@ -22,10 +22,10 @@ function makeRanked(id: string, ranks: Partial<Record<(typeof BATTLE_STATS)[numb
 
 describe("judgeRound", () => {
   const low = makeCar("low", {
-    powerHp: 1, topSpeedKmh: 1, zeroTo100: 1, weightKg: 1, engineCc: 1, marketValueUsd: 1, numberBuilt: 1,
+    powerHp: 1, topSpeedKmh: 1, zeroTo100: 1, weightKg: 1, marketValueUsd: 1, numberBuilt: 1,
   });
   const high = makeCar("high", {
-    powerHp: 2, topSpeedKmh: 2, zeroTo100: 2, weightKg: 2, engineCc: 2, marketValueUsd: 2, numberBuilt: 2,
+    powerHp: 2, topSpeedKmh: 2, zeroTo100: 2, weightKg: 2, marketValueUsd: 2, numberBuilt: 2,
   });
 
   describe.each(BATTLE_STATS)("%s", (stat) => {
@@ -50,10 +50,6 @@ describe("judgeRound", () => {
     expect(judgeRound(makeCar("a"), makeCar("b"), "powerHp", call)).toBe("draw");
   });
 
-  it("counts any engine as bigger than an electric rival's", () => {
-    expect(judgeRound(makeCar("petrol"), makeCar("electric", { engineCc: 0 }), "engineCc", "higher")).toBe("win");
-  });
-
   it("counts a car that never reaches 100 km/h as the slowest", () => {
     const never = makeCar("never", { zeroTo100: NEVER_REACHES_100 });
     expect(judgeRound(never, makeCar("slow", { zeroTo100: 60 }), "zeroTo100", "higher")).toBe("win");
@@ -67,10 +63,6 @@ describe("canPlay", () => {
 
   it("refuses a stat used earlier in the match", () => {
     expect(canPlay(makeCar("a"), "powerHp", ["powerHp"])).toBe(false);
-  });
-
-  it("refuses engine size on an electric card", () => {
-    expect(canPlay(makeCar("electric", { engineCc: 0 }), "engineCc", [])).toBe(false);
   });
 });
 
@@ -134,10 +126,6 @@ describe("getBestStat", () => {
 
   it("passes over a used stat", () => {
     expect(getBestStat(makeRanked("a", { powerHp: 0.95, weightKg: 0.1 }), ["powerHp"])?.stat).toBe("weightKg");
-  });
-
-  it("passes over engine size on an electric card", () => {
-    expect(getBestStat(makeRanked("a", { engineCc: 0, powerHp: 0.7 }, { engineCc: 0 }))?.stat).toBe("powerHp");
   });
 
   it("has none once every stat is used", () => {

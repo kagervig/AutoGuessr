@@ -230,7 +230,7 @@ The answer-choice selection logic also deduplicates by `make+model` at query tim
 
 ### Import car stats
 
-Cards need seven stats and a card rarity for each car. They are kept in `prisma/data/car-stats.csv` and `prisma/data/card-rarity.csv`. After editing either file, import them again. Running it twice changes nothing.
+Cards need six stats and a card rarity for each car. They are kept in `prisma/data/car-stats.csv` and `prisma/data/card-rarity.csv`. After editing either file, import them again. Running it twice changes nothing.
 
 ```bash
 # Show what would change (nothing is saved)

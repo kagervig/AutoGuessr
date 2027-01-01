@@ -1,10 +1,15 @@
 // Turns an answered car into a card design: the car maker's own look, with this car's details on it.
 import type { CardVehicle } from "@/app/_hooks/useDailyChallengeSession";
+import { BATTLE_STATS, type BattleStatKey, formatStat, STAT_TEXT } from "@/app/lib/battle-stats";
 import { RARITIES } from "@/app/lib/constants";
 import type { CardDesign, CardEdition, CardEngine } from "./card-engine";
 
 const CARD_EDITION: CardEdition = "std";
 const SET_NAME = "AUTOGUESSR DAILY PACK";
+// The engine knows each stat by its own name, which picks its bar and its unit.
+const ENGINE_STATS: Record<BattleStatKey, string> = {
+  powerHp: "power", topSpeedKmh: "top", zeroTo100: "zs", weightKg: "weight", marketValueUsd: "price", numberBuilt: "made",
+};
 const ACCENTS_AND_PUNCTUATION = /[^\p{L}\p{N}]/gu;
 
 interface PackPosition {
@@ -30,8 +35,15 @@ export function createCardDesign(
   return {
     ...design,
     title: { ...design.title, text: vehicle.model, year: String(vehicle.year) },
-    // The stats in a maker's design are for its sample car, not for the car in the photo.
-    stats: { ...design.stats, on: false },
+    // The stats in a maker's design are for its sample car, so a car without its own shows none.
+    stats: vehicle.stats
+      ? {
+          ...design.stats,
+          on: true,
+          items: BATTLE_STATS.map((stat) =>
+            [ENGINE_STATS[stat], STAT_TEXT[stat].name, formatStat(stat, vehicle.stats![stat]), 1]),
+        }
+      : { ...design.stats, on: false },
     layout: { ...design.layout, spare: "photo" },
     rare: { ...design.rare, n: RARITIES.indexOf(vehicle.rarity) + 1, of: RARITIES.length },
     foot: { ...design.foot, set: setName ? `AUTOGUESSR ${setName.toUpperCase()}` : SET_NAME, no: `${cardNumber}/${cardCount}`, right: "" },

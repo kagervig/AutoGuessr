@@ -114,7 +114,6 @@ model CarStats {
   zeroTo100      Float
   weightKg       Int
   // 0 means electric.
-  engineCc       Int
   marketValueUsd Int
   numberBuilt    Int
   // Where each stat ranks among all cars, 0 to 1, in the order of BATTLE_STATS.
@@ -363,7 +362,6 @@ enum BattleStat {
   topSpeedKmh
   zeroTo100
   weightKg
-  engineCc
   marketValueUsd
   numberBuilt
 }

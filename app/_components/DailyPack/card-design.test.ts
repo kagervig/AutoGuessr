@@ -23,7 +23,24 @@ describe("createCardDesign", () => {
     expect(createCardDesign(engine, SUPRA, POSITION)?.title).toMatchObject({ text: "Supra", year: "1993" });
   });
 
-  it("leaves out the stats, which belong to another car", () => {
+  it("shows the car's six stats", () => {
+    const stats = {
+      powerHp: 276, topSpeedKmh: 250, zeroTo100: 4.9, weightKg: 1490, marketValueUsd: 75000, numberBuilt: 45000,
+    };
+    const design = createCardDesign(engine, { ...SUPRA, stats }, POSITION)!;
+    expect(design.stats).toMatchObject({ on: true });
+    expect(design.stats.items.map(([, label, value]) => [label, value])).toEqual([
+      ["Power", "276 hp"], ["Top speed", "250 km/h"], ["0 to 100 km/h", "4.9 s"], ["Weight", "1,490 kg"],
+      ["Market value", "US$75,000"], ["Number built", "45,000"],
+    ]);
+  });
+
+  it("has no fact, timeline or photo credit", () => {
+    const design = createCardDesign(engine, SUPRA, POSITION)!;
+    expect(design).toMatchObject({ quote: { on: false }, time: { on: false }, foot: { right: "" } });
+  });
+
+  it("leaves out the stats of a car that has none, as the maker's belong to another car", () => {
     expect(createCardDesign(engine, SUPRA, POSITION)?.stats.on).toBe(false);
   });
 

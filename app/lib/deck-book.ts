@@ -1,4 +1,5 @@
 // Lays the game's cars out as a ring binder: a set for each country, and nine pockets on a page.
+import type { CardStats } from "./battle-stats";
 import type { ShownBadge } from "./badge-list";
 import type { RARITIES } from "./constants";
 
@@ -21,6 +22,7 @@ export interface DeckCar {
   year: number;
   /** Null when the stored country isn't one. */
   country: string | null;
+  stats?: CardStats | null;
   /** The newest first. Empty while the player doesn't have the car. */
   cards: DeckVersion[];
   /** How many versions there are to collect. */

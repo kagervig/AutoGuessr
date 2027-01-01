@@ -15,7 +15,9 @@ export interface Maker {
 export interface CardDesign {
   maker: string;
   title: { text: string; year: string };
-  stats: { on: boolean };
+  quote: { on: boolean };
+  time: { on: boolean };
+  stats: { on: boolean; items: (string | number)[][] };
   rare: { n: number; of: number };
   foot: { set: string; no: string; right: string };
   layout: { spare: "photo" | "gaps" | "none" };

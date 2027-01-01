@@ -6,7 +6,7 @@ const RIVAL_NAME = "Testarossa";
 
 function makeCard(id: string, stats: Partial<MatchCard> = {}): MatchCard {
   return {
-    id, powerHp: 100, topSpeedKmh: 180, zeroTo100: 9, weightKg: 1100, engineCc: 1600, marketValueUsd: 9000, numberBuilt: 50_000,
+    id, powerHp: 100, topSpeedKmh: 180, zeroTo100: 9, weightKg: 1100, marketValueUsd: 9000, numberBuilt: 50_000,
     ranks: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
     card: { vehicle: { make: "Fiat", model: id, year: 1980, countryOfOrigin: "Italy", rarity: "common" }, imageUrl: `/${id}.jpg` },
     ...stats,
@@ -70,11 +70,6 @@ describe("checkPlay", () => {
 
   it("refuses a stat that has been played on another card", () => {
     expect(checkPlay(playedMatch, { ...PLAY, sequence: 1, carId: "b" })).toBe("not_allowed");
-  });
-
-  it("refuses the engine size of an electric car", () => {
-    const match = makeMatch({ hand: [makeCard("a", { engineCc: 0 })] });
-    expect(checkPlay(match, { ...PLAY, stat: "engineCc" })).toBe("not_allowed");
   });
 });
 
