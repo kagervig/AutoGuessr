@@ -2,6 +2,7 @@
 import type { CardStats } from "./battle-stats";
 import type { ShownBadge } from "./badge-list";
 import type { RARITIES } from "./constants";
+import { groupBy } from "./utils";
 
 export const POCKETS_PER_PAGE = 9;
 const SMALLEST_SET = 5;
@@ -75,7 +76,7 @@ export function buildDeckBook(cars: DeckCar[]): DeckBook {
 }
 
 function groupBySet(cars: DeckCar[]): [string, DeckCar[]][] {
-  const byCountry = Map.groupBy(cars, (car) => car.country);
+  const byCountry = groupBy(cars, (car) => car.country);
   const others = byCountry.get(null) ?? [];
   byCountry.delete(null);
   const sets: [string, DeckCar[]][] = [];

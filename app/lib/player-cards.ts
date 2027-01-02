@@ -9,6 +9,7 @@ import { startOfTodayUTC } from "./daily-challenge";
 import { buildDeckBook, type DeckBook, type DeckSet } from "./deck-book";
 import { imageUrl } from "./game";
 import { prisma } from "./prisma";
+import { groupBy } from "./utils";
 
 const NEWEST_CARD_COUNT = 5;
 // Enough to look past older dailies, which give no cards, finished since the last one that does.
@@ -311,10 +312,10 @@ export async function getDeckBook(playerId: string | null): Promise<DeckBook> {
         })
       : [],
   ]);
-  const cardsByCar = Map.groupBy(cards, (card) => card.vehicle.carStatsId);
+  const cardsByCar = groupBy(cards, (card) => card.vehicle.carStatsId);
 
   return buildDeckBook(
-    [...Map.groupBy(vehicles, (vehicle) => vehicle.carStatsId)].flatMap(([carId, entries]) => {
+    [...groupBy(vehicles, (vehicle) => vehicle.carStatsId)].flatMap(([carId, entries]) => {
       if (!carId) return [];
       const [{ make, model, year, countryOfOrigin, carStats }] = entries;
       const owned = cardsByCar.get(carId) ?? [];
