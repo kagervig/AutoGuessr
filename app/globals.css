@@ -88,8 +88,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Spinners keep turning: they are the only sign that something is loading. The homepage's cards slow down instead. */
-  *:not(.animate-spin, .storm-drift),
+  /* Spinners keep turning: they are the only sign that something is loading. The homepage's cards slow down instead.
+     A match always moves, because turning the rival over is part of the game. */
+  *:not(.animate-spin, .storm-drift, [data-motion="always"] *),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

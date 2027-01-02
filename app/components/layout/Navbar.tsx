@@ -23,9 +23,11 @@ const NAV_ITEMS = [
 interface Props {
   /** See-through, for a page whose own artwork runs underneath. */
   isClear?: boolean;
+  /** Shown at the top of the open phone menu, such as that a match is saved. */
+  note?: string;
 }
 
-export function Navbar({ isClear = false }: Props) {
+export function Navbar({ isClear = false, note }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const cardCount = useDeckStatus()?.count ?? null;
   const profile = useProfile();
@@ -96,6 +98,7 @@ export function Navbar({ isClear = false }: Props) {
 
         {menuOpen && (
           <div id="mobile-nav" className="lg:hidden pb-4 flex flex-col gap-1">
+            {note && <p className="px-3 py-3 rounded-md bg-white/10 text-white font-semibold">{note}</p>}
             {NAV_ITEMS.map(({ href, label, Icon }) => (
               <Link
                 key={href}
