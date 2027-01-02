@@ -1,5 +1,5 @@
 "use client";
-// The sealed foil pack around the cards, opened by one of the gestures in openings.ts.
+// The sealed foil pack around the cards, which opens with one press.
 import { useEffect, useEffectEvent, useRef } from "react";
 import type { Deck } from "./deck";
 import { playKeyframes } from "./motion";
@@ -18,11 +18,10 @@ interface Props {
   cardCount: number;
   /** The day as YYYY-MM-DD, for a pack that belongs to one. */
   date?: string;
-  isAutoOpening: boolean;
   onOpened: () => void;
 }
 
-export function SealedPack({ deck, opening, name, cardCount, date, isAutoOpening, onOpened }: Props) {
+export function SealedPack({ deck, opening, name, cardCount, date, onOpened }: Props) {
   const frontRef = useRef<HTMLDivElement>(null);
   const printRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLDivElement>(null);
@@ -55,9 +54,15 @@ export function SealedPack({ deck, opening, name, cardCount, date, isAutoOpening
     };
   }, [deck, opening]);
 
-  useEffect(() => {
-    if (isAutoOpening) openingRef.current?.autoOpen();
-  }, [isAutoOpening]);
+  function open() {
+    openingRef.current?.open();
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    open();
+  }
 
   function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect();
@@ -74,6 +79,11 @@ export function SealedPack({ deck, opening, name, cardCount, date, isAutoOpening
       <div
         ref={frontRef}
         className={`${styles.wrapper} ${styles.wrapperFront}`}
+        role="button"
+        tabIndex={0}
+        aria-label="Open the pack"
+        onClick={open}
+        onKeyDown={handleKeyDown}
         onPointerMove={handlePointerMove}
       >
         <PackFront ref={printRef} name={name} cardCount={cardCount} date={date} />

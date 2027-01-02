@@ -61,7 +61,7 @@ async function start(mode: string) {
 async function openPack(mode: string) {
   await start(mode);
   screen.getAllByAltText(/The car on card/).forEach((photo) => fireEvent.load(photo));
-  await click("Open it for me");
+  await click("Open the pack");
   await pass(12_000);
 }
 
@@ -89,11 +89,28 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("opening the pack", () => {
+  it.each(["Enter", " "])("opens from the keyboard with %j", async (key) => {
+    mockApi(HIT);
+    await start("easy");
+    screen.getAllByAltText(/The car on card/).forEach((photo) => fireEvent.load(photo));
+    fireEvent.keyDown(screen.getByRole("button", { name: "Open the pack" }), { key });
+    await pass(12_000);
+    expect(screen.getByRole("button", { name: /Toyota Supra/ })).toBeInTheDocument();
+  });
+
+  it("asks for a tap, not a gesture", async () => {
+    mockApi(HIT);
+    await start("easy");
+    expect(screen.getByText("Tap the pack to start")).toBeInTheDocument();
+  });
+});
+
 describe.each(["easy", "standard", "hardcore"])("%s as cards", (mode) => {
   it("starts with a sealed pack and no clock", async () => {
     mockApi(HIT);
     await start(mode);
-    expect(screen.getByRole("button", { name: "Open it for me" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open the pack" })).toBeInTheDocument();
     await pass(TIME_LIMIT_MS * 2);
     expect(getGuesses()).toEqual([]);
   });
@@ -222,7 +239,7 @@ describe("a round as cards", () => {
     await click(/Toyota Supra/);
     await click("Start Another Game");
     await pass(500);
-    expect(screen.getByRole("button", { name: "Open it for me" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open the pack" })).toBeInTheDocument();
     expect(vi.mocked(global.fetch).mock.calls.filter(([url]) => String(url).startsWith("/api/game?"))).toHaveLength(2);
   });
 

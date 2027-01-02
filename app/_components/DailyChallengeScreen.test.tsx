@@ -66,7 +66,7 @@ async function openPack() {
   render(<DailyChallengeScreen />);
   await pass(100);
   loadPhotos();
-  await click("Open it for me");
+  await click("Open the pack");
   await pass(12_000);
 }
 
@@ -112,7 +112,7 @@ describe("DailyChallengeScreen", () => {
       expect(getGuesses()).toEqual([]);
     });
 
-    it.each([0, 0.2, 0.4, 0.6, 0.8])("deals the first card when opened without a gesture (opening %d)", async (random) => {
+    it.each([0, 0.2, 0.4, 0.6, 0.8])("deals the first card after one press on the pack (animation %d)", async (random) => {
       vi.spyOn(Math, "random").mockReturnValue(random);
       await openPack();
       expect(screen.getByRole("button", { name: /Honda NSX/ })).toBeInTheDocument();
@@ -121,7 +121,7 @@ describe("DailyChallengeScreen", () => {
     it("waits for a slow photo before showing the answers", async () => {
       render(<DailyChallengeScreen />);
       await pass(100);
-      await click("Open it for me");
+      await click("Open the pack");
       await pass(12_000);
       expect(screen.queryByRole("button", { name: /Honda NSX/ })).not.toBeInTheDocument();
     });

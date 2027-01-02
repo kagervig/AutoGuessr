@@ -15,7 +15,7 @@ import { Deck } from "../DailyPack/deck";
 import { createFreeCard } from "../DailyPack/free-card";
 import { getTableLayout, setLayoutVariables } from "../DailyPack/layout";
 import { prefersCalmMotion } from "../DailyPack/motion";
-import { OPENING_HINTS, pickOpening, type OpeningName } from "../DailyPack/openings";
+import { pickOpening, type OpeningName } from "../DailyPack/openings";
 import { SealedPack } from "../DailyPack/SealedPack";
 import { CardBack } from "../DailyPack/CardBack";
 import packStyles from "../DailyPack/DailyPack.module.css";
@@ -42,7 +42,6 @@ export function StarterPackScreen({ pack, canSave }: Props) {
   const mainRef = useRef<HTMLButtonElement>(null);
   const [phase, setPhase] = useState<"sealed" | "dealt" | "saving" | "saved">("sealed");
   const [opening] = useState(pickOpening);
-  const [isAutoOpening, setIsAutoOpening] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [deckCount, setDeckCount] = useState(0);
 
@@ -77,24 +76,18 @@ export function StarterPackScreen({ pack, canSave }: Props) {
     <main className={cn(styles.choosing, styles.starter)} style={{ ...getModeStyle(GameMode.Daily), ...getFoilStyle("gold") }}>
       <header className={styles.chooseHeader} role="status">
         <h1>{phase === "saved" ? "Keep your cards" : "Your starter pack"}</h1>
-        <p>{isHydrated && getPrompt(phase, opening, cards.length, deckCount)}</p>
+        <p>{isHydrated && getPrompt(phase, cards.length, deckCount)}</p>
       </header>
       {phase === "sealed" && isHydrated && (
         <SealedTable
           cardCount={cards.length}
           opening={opening}
-          isAutoOpening={isAutoOpening}
           onOpened={() => setPhase("dealt")}
         />
       )}
       {phase !== "sealed" && <DealtTable cards={cards} />}
       <footer className={styles.chooseFooter}>
         <p role="alert">{hasError && SAVE_ERROR}</p>
-        {phase === "sealed" && (
-          <button type="button" disabled={isAutoOpening} onClick={() => setIsAutoOpening(true)} className={styles.quietLink}>
-            Open it for me
-          </button>
-        )}
         {(phase === "dealt" || phase === "saving") && (
           <button ref={mainRef} type="button" disabled={phase === "saving"} onClick={handleSave} className={styles.start}>
             {phase === "saving" ? "Saving" : "Put them in my deck"}
@@ -111,8 +104,8 @@ export function StarterPackScreen({ pack, canSave }: Props) {
   );
 }
 
-function getPrompt(phase: string, opening: OpeningName, cardCount: number, deckCount: number): string {
-  if (phase === "sealed") return OPENING_HINTS[opening];
+function getPrompt(phase: string, cardCount: number, deckCount: number): string {
+  if (phase === "sealed") return "Tap the pack to open it";
   if (phase === "saved") return `Sign in to keep your ${deckCount} cards. Until then, they only live in this browser.`;
   return `${cardCount} cars to begin your deck.`;
 }
@@ -120,11 +113,10 @@ function getPrompt(phase: string, opening: OpeningName, cardCount: number, deckC
 interface SealedTableProps {
   cardCount: number;
   opening: OpeningName;
-  isAutoOpening: boolean;
   onOpened: () => void;
 }
 
-function SealedTable({ cardCount, opening, isAutoOpening, onOpened }: SealedTableProps) {
+function SealedTable({ cardCount, opening, onOpened }: SealedTableProps) {
   const tableRef = useRef<HTMLDivElement>(null);
   const [deck] = useState(() => new Deck(cardCount, 0, prefersCalmMotion()));
 
@@ -151,7 +143,6 @@ function SealedTable({ cardCount, opening, isAutoOpening, onOpened }: SealedTabl
         opening={opening}
         name="Starter pack"
         cardCount={cardCount}
-        isAutoOpening={isAutoOpening}
         onOpened={onOpened}
       />
       {Array.from({ length: cardCount }, (_, i) => (

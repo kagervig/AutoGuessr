@@ -21,7 +21,7 @@ function renderPack(canSave = false) {
 
 async function openPack(canSave = false) {
   renderPack(canSave);
-  fireEvent.click(screen.getByRole("button", { name: "Open it for me" }));
+  fireEvent.click(screen.getByRole("button", { name: "Open the pack" }));
   return screen.findByRole("button", SAVE, { timeout: 8000 });
 }
 

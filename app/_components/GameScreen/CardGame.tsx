@@ -17,7 +17,6 @@ import { getModeLabel } from "@/app/lib/modes";
 import { getFoilStyle, type PackColor } from "@/app/lib/pack-colors";
 import { cn } from "@/app/lib/utils";
 import { AnswerButtons } from "../DailyPack/AnswerButtons";
-import { OPENING_HINTS } from "../DailyPack/openings";
 import { PackCard, type PackCardReveal } from "../DailyPack/PackCard";
 import { ENTRANCE_MS, SealedPack } from "../DailyPack/SealedPack";
 import { CONTROL_BUTTON_CLASS, useContinueFocus, useFrontTap, usePackResult, usePackTable } from "../DailyPack/usePackTable";
@@ -62,7 +61,7 @@ function CardTable({ mode, username, packColor, onReplay, gameData }: Props & { 
   const [currentIndex, setCurrentIndex] = useState(0);
   const table = usePackTable({ cardCount, currentIndex, setName });
   const {
-    deck, opening, phase, isAutoOpening, isPhotoVisible, isPhotoSettled, isZoomed, canContinue, burstRound,
+    deck, opening, phase, isPhotoVisible, isPhotoSettled, isZoomed, canContinue, burstRound,
     rootRef, stageRef, finishedFaceRef, continueRef, toggleInspect,
   } = table;
 
@@ -169,19 +168,9 @@ function CardTable({ mode, username, packColor, onReplay, gameData }: Props & { 
           <div className={cn(styles.column, "relative h-full px-4 pt-4 pb-3 flex flex-col items-center text-center")}>
             <p role="status" className="text-xl font-extrabold text-balance">
               {phase === "sealed"
-                ? OPENING_HINTS[opening]
+                ? "Tap the pack to start"
                 : `${cardCount} cards. ${timeLimitMs / 1000} seconds each.`}
             </p>
-            {phase === "sealed" && (
-              <button
-                type="button"
-                onClick={table.openPack}
-                disabled={isAutoOpening}
-                className="mt-auto min-h-12 px-5 font-bold underline underline-offset-4 disabled:opacity-50"
-              >
-                Open it for me
-              </button>
-            )}
           </div>
         )}
 
@@ -243,7 +232,6 @@ function CardTable({ mode, username, packColor, onReplay, gameData }: Props & { 
               opening={opening}
               name={setName}
               cardCount={cardCount}
-              isAutoOpening={isAutoOpening}
               onOpened={table.handleOpened}
             />
           )}

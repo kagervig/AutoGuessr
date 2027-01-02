@@ -28,7 +28,6 @@ export function usePackTable({ cardCount, answeredCount = 0, currentIndex, setNa
   const [deck] = useState(() => new Deck(cardCount, answeredCount, prefersCalmMotion()));
   const [opening] = useState(pickOpening);
   const [phase, setPhase] = useState<"sealed" | "dealing" | "playing">(answeredCount > 0 ? "playing" : "sealed");
-  const [isAutoOpening, setIsAutoOpening] = useState(false);
   const [settledPhotos, setSettledPhotos] = useState<ReadonlySet<number>>(new Set());
 
   // Each of these names the round it applies to, so moving to the next round clears them all.
@@ -109,9 +108,8 @@ export function usePackTable({ cardCount, answeredCount = 0, currentIndex, setNa
   }
 
   return {
-    deck, opening, phase, isAutoOpening, isPhotoVisible, isPhotoSettled, isZoomed, canContinue, burstRound,
+    deck, opening, phase, isPhotoVisible, isPhotoSettled, isZoomed, canContinue, burstRound,
     rootRef, stageRef, finishedFaceRef, continueRef,
-    openPack: () => setIsAutoOpening(true),
     handleOpened: () => setPhase("dealing"),
     toggleInspect, handlePhotoSettled, tuckFront,
     currentIndex, cardCount, setName, setZoomedRound, setBurstRound, setFinishedRound,

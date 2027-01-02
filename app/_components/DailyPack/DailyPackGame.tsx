@@ -24,7 +24,6 @@ import { LeaveGameDialog } from "../GameScreen/LeaveGameDialog";
 import { SubmitError } from "../GameScreen/SubmitError";
 import { ImageFeedbackButtons } from "../ImageFeedbackButtons";
 import { AnswerButtons } from "./AnswerButtons";
-import { OPENING_HINTS } from "./openings";
 import { PackCard } from "./PackCard";
 import { ENTRANCE_MS, SealedPack } from "./SealedPack";
 import { CONTROL_BUTTON_CLASS, useContinueFocus, useFrontTap, usePackResult, usePackTable } from "./usePackTable";
@@ -55,7 +54,7 @@ export function DailyPackGame({ data, username, packColor }: Props) {
 
   const table = usePackTable({ cardCount, answeredCount, currentIndex });
   const {
-    deck, opening, phase, isAutoOpening, isPhotoVisible, isPhotoSettled, isZoomed, canContinue, burstRound,
+    deck, opening, phase, isPhotoVisible, isPhotoSettled, isZoomed, canContinue, burstRound,
     rootRef, stageRef, finishedFaceRef, continueRef, toggleInspect,
   } = table;
   const [givenUpRounds, setGivenUpRounds] = useState<ReadonlySet<number>>(new Set());
@@ -161,18 +160,8 @@ export function DailyPackGame({ data, username, packColor }: Props) {
         {phase !== "playing" && (
           <div className={cn(styles.column, "relative h-full px-4 pt-4 pb-3 flex flex-col items-center text-center")}>
             <p role="status" className="text-xl font-extrabold text-balance">
-              {phase === "sealed" ? OPENING_HINTS[opening] : `${cardCount} cards. Everyone gets the same ${cardCount}.`}
+              {phase === "sealed" ? "Tap the pack to start" : `${cardCount} cards. Everyone gets the same ${cardCount}.`}
             </p>
-            {phase === "sealed" && (
-              <button
-                type="button"
-                onClick={table.openPack}
-                disabled={isAutoOpening}
-                className="mt-auto min-h-12 px-5 font-bold underline underline-offset-4 disabled:opacity-50"
-              >
-                Open it for me
-              </button>
-            )}
           </div>
         )}
 
@@ -222,7 +211,6 @@ export function DailyPackGame({ data, username, packColor }: Props) {
               opening={opening}
               cardCount={cardCount}
               date={data.date}
-              isAutoOpening={isAutoOpening}
               onOpened={table.handleOpened}
             />
           )}
