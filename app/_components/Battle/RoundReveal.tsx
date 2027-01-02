@@ -1,14 +1,18 @@
 "use client";
-// A round's result: both cards, with the two numbers side by side.
+// A round's result: both cars, their two numbers as bars, and who won.
 import { useEffect, useRef } from "react";
+import { ArrowRight } from "lucide-react";
 import { useImageFeedback } from "@/app/_hooks/useImageFeedback";
 import type { HandCard, PlayedRound } from "@/app/lib/battle-match";
 import { HAND_SIZE } from "@/app/lib/battle-rules";
 import { formatStat, STAT_TEXT } from "@/app/lib/battle-stats";
+import { ROUND_IMAGE_SIZES } from "@/app/lib/round-image";
 import { CardBack } from "../DailyPack/CardBack";
 import { DeckCard } from "../Deck/DeckCard";
-import { RESULT_TEXT } from "./battle-text";
+import { explainRound, RESULT_TEXT } from "./battle-text";
+import { CarPhoto } from "./CarPhoto";
 import { ResultIcon } from "./ResultIcon";
+import { STAT_ICONS } from "./stat-icons";
 import styles from "./Battle.module.css";
 
 /** So the smaller of two very different numbers still shows a bar. */
@@ -22,59 +26,74 @@ interface Props {
 }
 
 export function RoundReveal({ round, hand, isLast, onNext }: Props) {
-  const { sequence, carId, stat, call, result, rival } = round;
+  const { sequence, carId, stat, result, rival } = round;
   const nextRef = useRef<HTMLButtonElement>(null);
   const { imageReported, handleReportImage } = useImageFeedback(rival.imageId);
-  const mine = hand.find((card) => card.carId === carId);
+  const place = hand.findIndex((card) => card.carId === carId);
+  const mine = hand[place];
 
   useEffect(() => nextRef.current?.focus({ preventScroll: true }), []);
 
   if (!mine) return null;
-  const { make, model, year } = rival.card.vehicle;
+  const Icon = STAT_ICONS[stat];
   const value = mine.stats[stat];
   const largest = Math.max(value, rival.value) || 1;
-  const cardProps = { cardNumber: sequence + 1, cardCount: HAND_SIZE };
+  const model = mine.card.vehicle.model;
   return (
     <div className={styles.reveal}>
-      <div className={styles.faceOff}>
-        <figure>
-          <DeckCard card={mine.card} {...cardProps} />
-          <figcaption>Yours</figcaption>
-        </figure>
-        <figure>
-          <div className={styles.turning}>
-            <DeckCard card={rival.card} {...cardProps} />
-            <div className={styles.cardBack} aria-hidden="true"><CardBack /></div>
-          </div>
-          <figcaption>{make} {model}, {year}</figcaption>
-        </figure>
+      <div className={styles.faces}>
+        <Face card={mine.card} isMine />
+        <Face card={rival.card} />
       </div>
       <section aria-label="Result" className={styles.verdict} data-result={result}>
-        <h1><ResultIcon result={result} /> {RESULT_TEXT[result].verdict}</h1>
-        <p>
-          {STAT_TEXT[stat].name}. You called {STAT_TEXT[stat][call]}.
-          {result === "draw" && " It's the same number, so nobody wins."}
-        </p>
-        <dl>
-          <Bar label="Yours" text={formatStat(stat, value)} share={value / largest} isMine />
-          <Bar label={`${make} ${model}`} text={formatStat(stat, rival.value)} share={rival.value / largest} />
-        </dl>
+        <div className={styles.race}>
+          <p><Icon aria-hidden="true" /> {STAT_TEXT[stat].name}</p>
+          <dl>
+            <Bar label={model} text={formatStat(stat, value)} share={value / largest} isMine />
+            <Bar label={rival.card.vehicle.model} text={formatStat(stat, rival.value)} share={rival.value / largest} />
+          </dl>
+        </div>
+        <div className={styles.verdictBand}>
+          <h1><ResultIcon result={result} /> {RESULT_TEXT[result].verdict}</h1>
+          <p>{explainRound(round, model, value)}</p>
+        </div>
+      </section>
+      <div className={styles.pair}>
+        <DeckCard card={mine.card} cardNumber={place + 1} cardCount={HAND_SIZE} />
+        <div className={styles.turning}>
+          <DeckCard card={rival.card} cardNumber={sequence + 1} cardCount={HAND_SIZE} />
+          <div className={styles.cardBack} aria-hidden="true"><CardBack /></div>
+        </div>
+      </div>
+      <div className={styles.next}>
         <button ref={nextRef} type="button" onClick={onNext} className={styles.start}>
-          {isLast ? "See the result" : "Next round"}
+          {isLast ? "See the result" : "Next round"} <ArrowRight aria-hidden="true" />
         </button>
         <button type="button" onClick={handleReportImage} disabled={imageReported} className={styles.quietLink}>
           {imageReported ? "Reported. Thank you." : "Wrong car in the photo? Report it"}
         </button>
-      </section>
+      </div>
+    </div>
+  );
+}
+
+function Face({ card: { vehicle, imageUrl }, isMine = false }: { card: HandCard["card"]; isMine?: boolean }) {
+  return (
+    <div data-mine={isMine}>
+      <CarPhoto url={imageUrl} sizes={ROUND_IMAGE_SIZES} />
+      <p>{vehicle.make}, {vehicle.year} <b>{vehicle.model}</b></p>
     </div>
   );
 }
 
 function Bar({ label, text, share, isMine = false }: { label: string; text: string; share: number; isMine?: boolean }) {
   return (
-    <div data-mine={isMine} style={{ "--share": Math.max(SHORTEST_BAR, share) } as React.CSSProperties}>
+    <div data-mine={isMine}>
       <dt>{label}</dt>
-      <dd>{text}</dd>
+      <dd>
+        <b>{text}</b>
+        <i aria-hidden="true"><i style={{ "--share": Math.max(SHORTEST_BAR, share) } as React.CSSProperties} /></i>
+      </dd>
     </div>
   );
 }

@@ -5,6 +5,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BattleState, HandCard, PlayedRound } from "@/app/lib/battle-match";
 import { BattleScreen } from "./BattleScreen";
 
+const { reloadProfile } = vi.hoisted(() => ({ reloadProfile: vi.fn() }));
+vi.mock("@/app/_hooks/useProfile", () => ({
+  useProfile: () => ({ avatarId: "plain-helmet", progress: { level: 7, xpIntoLevel: 50, xpForLevel: 200 } }),
+  reloadProfile,
+}));
+vi.mock("@/app/_hooks/useDeckStatus", () => ({ useDeckStatus: () => null }));
 // The page can't load scripts here, so the plain cards are used.
 vi.mock("../DailyPack/card-engine", () => ({ loadCardEngine: () => new Promise(() => {}) }));
 
@@ -40,10 +46,11 @@ const getStat = (name: RegExp) => within(screen.getByRole("region", { name: /^Yo
 
 function playPower() {
   fireEvent.click(getStat(/^Power/));
-  fireEvent.click(screen.getByRole("button", { name: "Less powerful" }));
+  fireEvent.click(screen.getByRole("button", { name: "Less powerful than the rival" }));
 }
 
 beforeEach(() => {
+  reloadProfile.mockReset();
   global.fetch = vi.fn();
   window.scrollTo = vi.fn();
   Element.prototype.scrollIntoView = vi.fn();
@@ -54,25 +61,64 @@ describe("BattleScreen", () => {
   it("asks for a call once a stat is chosen", () => {
     render(<BattleScreen battle={BATTLE} />);
     fireEvent.click(getStat(/^Power/));
-    expect(screen.getByText("Power: 100 hp. Is yours more powerful or less powerful?")).toBeInTheDocument();
+    expect(screen.getByText("Power: 100 hp")).toBeInTheDocument();
   });
 
+  it("waits for a stat before taking a call", () => {
+    render(<BattleScreen battle={BATTLE} />);
+    expect(screen.getByRole("button", { name: "Higher than the rival" })).toBeDisabled();
+  });
+
+  it("says how the car compares in Easy", () => {
+    const ranks = [0.2, 0.5, 0.5, 0.5, 0.5, 0.5];
+    render(<BattleScreen battle={{ ...BATTLE, mode: "easy", hand: BATTLE.hand.map((card) => ({ ...card, ranks })) }} />);
+    fireEvent.click(getStat(/^Power/));
+    expect(screen.getByText("Less powerful than 80% of all cars.")).toBeInTheDocument();
+  });
+
+  it("gives no comparison in Blind", () => {
+    render(<BattleScreen battle={BATTLE} />);
+    fireEvent.click(getStat(/^Power/));
+    expect(screen.getByText("Rivals are usually close to your car.")).toBeInTheDocument();
+  });
+
+  it("keeps the way home and the player's level on the page", () => {
+    render(<BattleScreen battle={BATTLE} />);
+    expect(screen.getByRole("link", { name: "AUTOGUESSR" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Your profile, level 7" })).toHaveAttribute("href", "/profile");
+  });
+
+  it("refreshes the level once the match is over", async () => {
+    respond(200, FINISHED);
+    render(<BattleScreen battle={{ ...FINISHED, isOver: false, isWon: null, rounds: FINISHED.rounds.slice(0, 4), hand: BATTLE.hand }} />);
+    fireEvent.click(getStat(/^Weight/));
+    fireEvent.click(screen.getByRole("button", { name: "Lighter than the rival" }));
+    await waitFor(() => expect(reloadProfile).toHaveBeenCalledOnce());
+  });
+
+  it("explains the rules without leaving the match", () => {
+    render(<BattleScreen battle={BATTLE} />);
+    fireEvent.click(screen.getByRole("button", { name: "How card battle works" }));
+    expect(screen.getByRole("dialog", { name: "How card battle works" })).toBeInTheDocument();
+  });
+
+  // The lower number stays on the left, the way the bars under the stats point.
   it.each([
     [/^0 to 100/, "Faster", "Slower"],
-    [/^Top speed/, "Faster", "Slower"],
-    [/^Weight/, "Heavier", "Lighter"],
+    [/^Top speed/, "Slower", "Faster"],
+    [/^Weight/, "Lighter", "Heavier"],
   ])("words the two calls to suit %s", (stat, first, second) => {
     render(<BattleScreen battle={BATTLE} />);
     fireEvent.click(getStat(stat));
     const calls = within(screen.getByRole("region", { name: "Your call" })).getAllByRole("button");
-    expect(calls.map((call) => call.textContent)).toEqual([first, second]);
+    expect(calls.map((call) => call.textContent)).toEqual([`${first} than the rival`, `${second} than the rival`]);
   });
 
   // A quicker car takes fewer seconds, so "Faster" is the call for the lower number.
   it("sends faster on 0 to 100 as the lower number", () => {
     render(<BattleScreen battle={BATTLE} />);
     fireEvent.click(getStat(/^0 to 100/));
-    fireEvent.click(screen.getByRole("button", { name: "Faster" }));
+    fireEvent.click(screen.getByRole("button", { name: "Faster than the rival" }));
     expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))).toMatchObject({ stat: "zeroTo100", call: "lower" });
   });
 
@@ -112,7 +158,7 @@ describe("BattleScreen", () => {
 
   it("doesn't offer a stat twice", () => {
     render(<BattleScreen battle={{ ...BATTLE, rounds: [ROUND] }} />);
-    expect(getStat(/^Power Used/)).toBeDisabled();
+    expect(getStat(/^Power Used, won in Round 1/)).toBeDisabled();
   });
 
   it("doesn't offer a card twice", () => {
