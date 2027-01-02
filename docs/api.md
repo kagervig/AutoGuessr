@@ -10,9 +10,8 @@ Start a new game session.
 
 | Parameter  | Required | Description |
 |------------|----------|-------------|
-| `mode`     | Yes      | `easy`, `medium`, `hard`, `hardcore`, `competitive`, `practice` |
+| `mode`     | Yes      | `easy`, `standard`, `hardcore`, `time_attack`, `higher_lower` |
 | `username` | No       | Player username |
-| `filter`   | No       | URL-encoded JSON with `categorySlugs`, `regionSlugs`, `countries` |
 | `cf_token` | No       | Cloudflare Turnstile token (required in production) |
 
 **Response**
@@ -29,7 +28,7 @@ Start a new game session.
 }
 ```
 
-- `easyChoices` — only present for `easy`/`practice` modes
+- `easyChoices` — only present for `easy` and `time_attack` modes
 - `makes` — only present for `medium`/`hard`/`hardcore`/`competitive` modes
 - `timeLimitMs` — only present for `competitive` mode
 
@@ -57,7 +56,7 @@ Submit a guess for a round.
 }
 ```
 
-- `guessedVehicleId` — used for `easy`/`practice` modes
+- `guessedVehicleId` — used for multiple-choice modes
 - `guessedMake`/`guessedModel` — used for `medium`+
 - All fields except `roundId` are optional
 
@@ -197,7 +196,7 @@ Set leaderboard initials for a completed session.
 ```
 
 - `initials` — 1–3 uppercase letters A–Z
-- Session must be ended; practice sessions are not eligible
+- Session must be ended; the mode must have a leaderboard
 
 **Authorization:** Requires `st_{gameId}` session cookie.
 
@@ -213,42 +212,67 @@ Set leaderboard initials for a completed session.
 
 ### `GET /api/leaderboard`
 
-Get the top 20 scores.
+One board for a single mode (or the daily), with one row per player. Returns the top 20, the
+asking player's own row even when it is lower, the next player for them to pass, and each podium
+player's place in every enabled mode (for the card backs). The player is read from the cookie;
+no player id is ever returned. Not cached, since it contains the caller's own row.
 
 **Query Parameters**
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
-| `mode`    | No       | Filter by game mode |
-| `period`  | No       | `day`, `week`, `alltime` (default: `alltime`) |
+| `board`   | No       | A mode id (`easy`, `standard`, `hardcore`, `time_attack`, `higher_lower`) or `daily`. Must be a switched-on mode. Defaults to the daily. |
+| `mode`    | No       | Legacy alias for `board` (ResultsScreen still links `?mode=`). |
+| `period`  | No       | `day`, `week`, `alltime` (default: `alltime`). Days and weeks start at midnight UTC, weeks on Monday. |
 
-**Response**
-
-```json
-[
-  { "rank": 1, "initials": "ABC", "score": 0, "mode": "string", "date": "ISO8601" }
-]
-```
-
----
-
-## Reference Data
-
-### `GET /api/filters`
-
-Get available filter options for game configuration.
+Ranking: best single result per player, except the weekly daily board, which sums each day's
+score. Ties share a place; equal dailies are broken by the most time left. `score` is in the
+board's unit — points, cars, or a Higher-or-Lower streak length.
 
 **Response**
 
 ```json
 {
-  "categories": [{ "id": "string", "slug": "string", "label": "string" }],
-  "regions": [{ "id": "string", "slug": "string", "label": "string" }],
-  "countries": [{ "code": "string" }]
+  "entries": [
+    {
+      "place": 1,
+      "isTied": false,
+      "isYou": false,
+      "name": "SundayDriver",
+      "isGuest": false,
+      "level": 12,
+      "avatarId": "gold-key",
+      "hasRing": false,
+      "score": 22350,
+      "detail": null,
+      "places": { "easy": 1, "standard": 4 }
+    }
+  ],
+  "you": {
+    "place": 6,
+    "isTied": false,
+    "isYou": true,
+    "name": "DieselDana",
+    "isGuest": false,
+    "level": 9,
+    "avatarId": "plain-helmet",
+    "hasRing": false,
+    "score": 22040,
+    "detail": null,
+    "places": {},
+    "toPass": { "name": "SundayDriver", "gap": 310 }
+  },
+  "total": 137
 }
 ```
 
+`you` is `null` when the player has no result on the board; `toPass` is `null` when they are
+first. `name` is a chosen username, or a guest's initials / "Guest". `hasRing` is `false` for
+everyone until memberships exist.
+
 ---
+
+## Reference Data
 
 ### `GET /api/models`
 
@@ -280,57 +304,124 @@ Get all feature flags as a key-value map.
 
 ---
 
-## Practice
+## Players and accounts
 
-### `GET /api/practice/stats`
+### `GET /api/auth/google`
 
-Get practice stats for a player.
+Sends the player to Google. Takes `returnTo`, a path on this site. Asks only for the `openid` scope. Returns 503 when Google's keys aren't set.
 
-**Query Parameters**
+### `GET /api/auth/google/callback`
 
-| Parameter  | Required | Description |
-|------------|----------|-------------|
-| `username` | Yes      | Player username |
+Where Google sends the player back. The first sign-in turns the guest in this browser into the account's player. Later ones add the guest's cards and XP to the account; a daily both played counts once.
 
-**Response**
+### `POST /api/auth/sign-out`
 
-```json
-[
-  {
-    "playerId": "string",
-    "dimensionType": "category",
-    "dimensionKey": "string",
-    "correct": 0,
-    "incorrect": 0,
-    "streak": 0,
-    "lastPlayedAt": "ISO8601"
-  }
-]
-```
+Ends this browser's sign-in. Returns 204.
 
----
-
-### `POST /api/practice/stats`
-
-Record practice stats for a dimension.
-
-**Request Body**
+### `GET /api/player`
 
 ```json
 {
-  "username": "string",
-  "dimensionType": "category",
-  "dimensionKey": "string",
-  "correct": 0,
-  "incorrect": 0
+  "isSignedIn": true,
+  "canSignIn": true,
+  "username": "Kris",
+  "progress": { "xp": 200, "level": 2, "rank": "Learner", "xpIntoLevel": 50, "xpForLevel": 250 },
+  "coverId": "red",
+  "avatarId": "plain-helmet"
 }
 ```
 
-- `dimensionType` — `category`, `region`, or `country`
+### `PATCH /api/player`
 
-**Response:** Returns the updated stats record (same shape as GET).
+Takes any of `username`, `coverId` and `avatarId`, and returns the profile. 400 for a name that is taken or not allowed, 401 for a guest, 403 for a locked cover or avatar.
+
+### `DELETE /api/player`
+
+Deletes the signed-in player with their cards, XP, badges and name. Returns 204.
+
+### `GET /api/player/rewards`
+
+What one game gave the player: `gained`, the level `before` and `after`, and new `badges`. Takes `gameId` or `dailySessionId`. 404 when there is nothing.
 
 ---
+
+## Daily challenge cards and My deck
+
+Guests are known by the HTTP-only `ag_player` cookie, which starting any game sets. Signed-in players are known by `ag_session`. A guest cookie holding the id of a player with an account is ignored.
+
+### `GET /api/daily-challenge/cards`
+
+What a finished daily offers the player. Takes `sessionId`.
+
+```json
+{
+  "sessionId": "string",
+  "rounds": [
+    {
+      "roundIndex": 0,
+      "status": "offered",
+      "vehicle": { "make": "string", "model": "string", "year": 0, "countryOfOrigin": "string", "rarity": "common" },
+      "imageUrl": "string",
+      "carId": "string",
+      "isNewCar": true,
+      "set": { "name": "Italy", "owned": 3, "total": 25 }
+    }
+  ],
+  "pickCount": 2,
+  "picked": null
+}
+```
+
+- `rounds` — one for each photo. Cars without stats are left out, as they have no card
+- `status` — `offered`, `owned` (this photo is already in the deck) or `missed` (not guessed right)
+- `carId` — the same for every photo of a car
+- `isNewCar` — false when the player already has another photo of the car
+- `set` — counts cars, not photos
+- `rarity` — the card's rarity, which can differ from the one the guessing games score with
+- `pickCount` — how many cards must be chosen: two, or fewer when fewer are offered
+- `picked` — the chosen cards, once they are saved
+
+Returns 400 without a `sessionId`, 404 when the daily isn't this player's, and 409 when it isn't finished.
+
+### `POST /api/daily-challenge/cards`
+
+Saves the player's choice. The body is `{ "sessionId": "string", "roundIndexes": [0, 4] }`. A daily's cards can be chosen once, and repeating the request returns the cards already saved.
+
+### `GET /api/deck/status`
+
+```json
+{ "count": 18, "today": "open", "newest": [], "hasStarterPack": false, "battle": { "carCount": 9, "hasUnfinished": false } }
+```
+
+- `today` — `open` (not finished), `waiting` (cards still to choose) or `done`
+- `newest` — the latest cards, for the homepage
+- `hasStarterPack` — a starter pack is waiting at `/deck/starter`. Always false while `card_battle` is off
+- `battle` — how many different cars the player could put in a hand, and whether they have an unfinished match. Null while `card_battle` is off
+
+### `POST /api/cards/grants/[id]`
+
+Adds a starter pack's cards to the deck. Returns `{ "deckCount": 10 }`, and repeating the request adds nothing. 404 when it isn't this player's pack, or while `card_battle` is off.
+
+### `POST /api/battle`
+
+Starts a match of card battle. Send `{ "mode": "easy" | "blind", "carIds": [five CarStats ids] }`. Returns `{ "id": "string" }` with 201. The player's unfinished match, if they have one, ends as a loss.
+
+400 when the hand isn't five different cars from the player's deck. 404 without a player, or while `card_battle` is off.
+
+### `POST /api/battle/[id]/play`
+
+Settles a round. Send `{ "sequence": 0, "carId": "string", "stat": "powerHp", "call": "higher" | "lower" }`. Returns the match so far (`BattleState` in `app/lib/battle-match.ts`). The last round gives the XP.
+
+- **A rival is only named once its round is played.** Before that, `rivalPhotoUrl` has its photo in Easy, and is null in Blind
+- Sending the same play again returns the same result
+- 400 when the card or stat can't be played
+- 409 when the round was played another way, such as in a second tab. The body's `battle` has the match as it stands
+- 404 when it isn't this player's match, or while `card_battle` is off
+
+---
+
+## Practice
+
 
 ## Community Identification
 
@@ -682,3 +773,45 @@ Get guess statistics for all active images.
   }
 ]
 ```
+
+---
+
+### Card editor
+
+> Used by the card editor at `/admin/card-editor`. `settings` is a card in the format the editor exports, always with a numeric `v`.
+
+#### `GET /api/admin/cards`
+
+List saved cards, newest first, as `{ "cards": [{ "id", "name", "settings", "updatedAt" }] }`.
+
+#### `POST /api/admin/cards`, `PUT /api/admin/cards/[id]`, `DELETE /api/admin/cards/[id]`
+
+Add, replace or delete a card. `POST` and `PUT` take `{ "name", "settings" }` and return `{ "id", "updatedAt" }`. `PUT` answers `404` when the card was deleted.
+
+#### `GET /api/admin/card-reviews`
+
+List what was decided about each maker's card, as `{ "reviews": [{ "make", "edition", "status", "settings", "note", "updatedAt" }] }`.
+
+#### `PUT /api/admin/card-reviews`, `DELETE /api/admin/card-reviews`
+
+Save or remove one review. `PUT` takes `{ "make", "edition", "status", "settings", "note" }` and `DELETE` takes `{ "make", "edition" }`.
+
+- `edition`: `std`, `holo`, `sup`, `vin`, `sec`
+- `status`: `approved`, `edited`, `needs_changes`
+
+#### `GET /api/admin/card-photos`
+
+Search active photos, 24 to a page. Every word in `q` has to match the make, the model or the year.
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `q`       | No       | For example `porsche 911 1973` |
+| `page`    | No       | Starts at 1 |
+
+#### `POST /api/admin/card-photos`
+
+Upload a JPG, PNG or WebP of up to 4 MB, as the form field `file`. It goes to the `autoguessr/cards` folder in Cloudinary and returns `{ "publicId", "url" }`.
+
+#### `GET /api/admin/card-photos/url`
+
+Find the address of a photo kept on a card. `source` is `game:<image id>` or `upload:<Cloudinary id>`.

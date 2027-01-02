@@ -118,6 +118,12 @@ async function main(): Promise<void> {
         data: { guessedVehicleId: primary.id },
       });
 
+      // Reassign PlayerCard — each photo is its own card, so nobody ends up with the same one twice
+      await prisma.playerCard.updateMany({
+        where: { vehicleId: dup.id },
+        data: { vehicleId: primary.id },
+      });
+
       await prisma.vehicle.delete({ where: { id: dup.id } });
 
       console.log(`    ✓ merged ${dup.id} into ${primary.id}`);

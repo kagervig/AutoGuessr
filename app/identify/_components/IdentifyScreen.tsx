@@ -1,12 +1,29 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+// Community page where players identify unknown cars by suggesting details and voting.
+import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { useProfile } from "@/app/_hooks/useProfile";
+import { AvatarIcon } from "@/app/_components/Profile/AvatarIcon";
 import { Navbar } from "@/app/components/layout/Navbar";
+import type { AvatarId } from "@/app/lib/avatars";
 
 const CONFIRMATION_THRESHOLD = 5;
 const DOWNVOTE_REMOVAL_THRESHOLD = 5;
+const VOTE_ERROR = "Couldn't save your vote. Please try again.";
+const SUBMIT_ERROR = "Couldn't send your suggestion. Please try again.";
+const USERNAME_KEY = "autoguessr_username";
+
+function subscribeToStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
+async function getErrorMessage(res: Response, fallback: string): Promise<string> {
+  const data = await res.json().catch(() => ({}));
+  return data.error ?? fallback;
+}
 
 interface FieldAgreement {
   value: string | number | null;
@@ -18,6 +35,7 @@ interface FieldAgreement {
 interface Suggestion {
   id: string;
   username: string;
+  avatarId?: AvatarId | null;
   suggestedMake: string | null;
   suggestedModel: string | null;
   suggestedYear: number | null;
@@ -90,17 +108,25 @@ function SuggestionCard({
 }) {
   const isOwn = suggestion.username === username.trim();
   const [voting, setVoting] = useState(false);
+  const [voteError, setVoteError] = useState<string | null>(null);
 
   async function vote(isUpvote: boolean) {
     if (!username.trim() || isOwn || voting) return;
     setVoting(true);
-    await fetch(`/api/identify/${imageId}/vote`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ suggestionId: suggestion.id, username: username.trim(), isUpvote }),
-    });
-    setVoting(false);
-    onVoted();
+    setVoteError(null);
+    try {
+      const res = await fetch(`/api/identify/${imageId}/vote`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ suggestionId: suggestion.id, username: username.trim(), isUpvote }),
+      });
+      if (res.ok) onVoted();
+      else setVoteError(await getErrorMessage(res, VOTE_ERROR));
+    } catch {
+      setVoteError(VOTE_ERROR);
+    } finally {
+      setVoting(false);
+    }
   }
 
   const parts = [
@@ -140,10 +166,12 @@ function SuggestionCard({
         <p className="text-sm font-bold text-white truncate">
           {parts.length > 0 ? parts.join(" ") : <span className="italic text-muted-foreground font-normal">No details</span>}
         </p>
-        <p className="text-xs text-muted-foreground mt-0.5">
+        <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1.5">
+          {suggestion.avatarId && <span className="size-6 shrink-0"><AvatarIcon id={suggestion.avatarId} /></span>}
           {isOwn ? "Your suggestion" : suggestion.username}
           {` · ${suggestion.upvotes}↑ ${suggestion.downvotes}↓`}
         </p>
+        {voteError && <p role="alert" className="text-xs text-red-400 mt-1">{voteError}</p>}
       </div>
     </div>
   );
@@ -152,9 +180,11 @@ function SuggestionCard({
 export default function IdentifyScreen() {
   const [images, setImages] = useState<CommunityImage[]>([]);
   const [loading, setLoading] = useState(true);
-  const [username, setUsername] = useState(
-    () => (typeof window !== "undefined" ? localStorage.getItem("autoguessr_username") : null) ?? ""
-  );
+  const [hasLoadError, setHasLoadError] = useState(false);
+  const savedUsername = useSyncExternalStore(subscribeToStorage, () => localStorage.getItem(USERNAME_KEY) ?? "", () => "");
+  const [typedUsername, setTypedUsername] = useState<string | null>(null);
+  const playerName = useProfile()?.username ?? null;
+  const username = playerName ?? typedUsername ?? savedUsername;
   const [forms, setForms] = useState<Record<string, SuggestForm>>({});
   const [submitting, setSubmitting] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<Set<string>>(new Set());
@@ -162,11 +192,14 @@ export default function IdentifyScreen() {
 
   const fetchImages = useCallback(async () => {
     setLoading(true);
+    setHasLoadError(false);
     try {
       const res = await fetch("/api/identify");
       if (!res.ok) throw new Error("Failed");
       const data = await res.json();
       setImages(data);
+    } catch {
+      setHasLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -193,30 +226,33 @@ export default function IdentifyScreen() {
       return;
     }
 
-    localStorage.setItem("autoguessr_username", username.trim());
+    localStorage.setItem(USERNAME_KEY, username.trim());
     setSubmitting(id);
     setErrors((e) => ({ ...e, [id]: "" }));
 
-    const res = await fetch(`/api/identify/${id}/suggest`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        username: username.trim(),
-        make: form.make || null,
-        model: form.model || null,
-        year: form.year || null,
-        trim: form.trim || null,
-      }),
-    });
-
-    setSubmitting(null);
-
-    if (res.ok) {
-      setSubmitted((s) => new Set(s).add(id));
-      await fetchImages();
-    } else {
-      const d = await res.json();
-      setErrors((e) => ({ ...e, [id]: d.error ?? "Submission failed" }));
+    try {
+      const res = await fetch(`/api/identify/${id}/suggest`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: username.trim(),
+          make: form.make || null,
+          model: form.model || null,
+          year: form.year || null,
+          trim: form.trim || null,
+        }),
+      });
+      if (res.ok) {
+        setSubmitted((s) => new Set(s).add(id));
+        await fetchImages();
+      } else {
+        const message = await getErrorMessage(res, SUBMIT_ERROR);
+        setErrors((e) => ({ ...e, [id]: message }));
+      }
+    } catch {
+      setErrors((e) => ({ ...e, [id]: SUBMIT_ERROR }));
+    } finally {
+      setSubmitting(null);
     }
   }
 
@@ -250,15 +286,17 @@ export default function IdentifyScreen() {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="glass-panel rounded-xl p-5"
         >
-          <label className="block text-xs font-display font-black tracking-widest text-muted-foreground uppercase mb-3">
+          <label htmlFor="driver-tag" className="block text-xs font-display font-black tracking-widest text-muted-foreground uppercase mb-3">
             Driver Tag
           </label>
           <input
+            id="driver-tag"
             type="text"
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            readOnly={playerName !== null}
+            onChange={(e) => setTypedUsername(e.target.value)}
             placeholder="ENTER ALIAS"
-            className="w-full sm:w-72 bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-sm font-bold uppercase tracking-wider text-white placeholder:text-white/20 focus:outline-none focus:border-primary transition-colors"
+            className="w-full sm:w-72 bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-sm font-bold uppercase tracking-wider text-white placeholder:text-white/50 focus:outline-none focus:border-primary transition-colors"
           />
           <p className="text-xs text-muted-foreground mt-2">
             Required to submit or vote. Suggestions with {DOWNVOTE_REMOVAL_THRESHOLD}+ downvotes are hidden.
@@ -266,10 +304,22 @@ export default function IdentifyScreen() {
         </motion.div>
 
         {loading && (
-          <p className="text-sm text-muted-foreground text-center py-8">Loading…</p>
+          <p role="status" className="text-sm text-muted-foreground text-center py-8">Loading…</p>
         )}
 
-        {!loading && images.length === 0 && (
+        {hasLoadError && (
+          <div className="glass-panel rounded-xl p-10 text-center">
+            <p role="alert" className="text-red-400">Couldn&apos;t load the images.</p>
+            <button
+              onClick={fetchImages}
+              className="mt-4 rounded-lg border border-white/20 px-5 py-2 text-sm font-bold text-white hover:bg-white/10 transition-colors"
+            >
+              Try Again
+            </button>
+          </div>
+        )}
+
+        {!loading && !hasLoadError && images.length === 0 && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -364,29 +414,31 @@ export default function IdentifyScreen() {
                       <input
                         key={field}
                         type="text"
+                        aria-label={field.charAt(0).toUpperCase() + field.slice(1)}
                         value={form[field]}
                         onChange={(e) => setField(img.id, field, e.target.value)}
                         placeholder={field.charAt(0).toUpperCase() + field.slice(1)}
-                        className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-primary transition-colors"
+                        className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-primary transition-colors"
                       />
                     ))}
                     <input
                       type="number"
+                      aria-label="Year"
                       value={form.year}
                       onChange={(e) => setField(img.id, "year", e.target.value)}
                       placeholder="Year"
-                      className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-primary transition-colors"
+                      className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-primary transition-colors"
                     />
                   </div>
 
                   {errors[img.id] && (
-                    <p className="text-xs text-red-400">{errors[img.id]}</p>
+                    <p role="alert" className="text-xs text-red-400">{errors[img.id]}</p>
                   )}
 
                   <button
                     onClick={() => submit(img.id)}
                     disabled={isSubmitting || !username.trim()}
-                    className="w-full text-sm font-display font-black tracking-widest uppercase bg-primary text-white rounded-lg px-3 py-2.5 hover:bg-primary/80 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="w-full text-sm font-display font-black tracking-widest uppercase bg-primary-strong text-white rounded-lg px-3 py-2.5 hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
                     {isSubmitting ? "Submitting…" : userSuggestion || isSubmitted ? "Update Suggestion" : "Submit Suggestion"}
                   </button>

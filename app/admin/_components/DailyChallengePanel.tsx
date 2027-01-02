@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import ChallengeImageCard from "./ChallengeImageCard";
 import type { DailyChallenge } from "./challenge-types";
+import { PackColorPicker } from "./PackColorPicker";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -246,6 +247,8 @@ export default function DailyChallengePanel() {
             </p>
           )}
         </form>
+
+        <PackColorPicker />
       </aside>
 
       {/* Right: detail */}

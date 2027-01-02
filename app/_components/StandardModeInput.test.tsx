@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import StandardModeInput from "./StandardModeInput";
@@ -82,15 +82,30 @@ describe("StandardModeInput", () => {
     });
   });
 
-  it("pressing Tab on the make input accepts the first autocomplete suggestion", async () => {
+  it("pressing Tab on the make input keeps what was typed", async () => {
     render(<StandardModeInput makes={MAKES} disabled={false} onSubmit={vi.fn()} />);
 
     const makeInput = screen.getByPlaceholderText("Make (e.g. Ferrari)");
-    await userEvent.click(makeInput);
     await userEvent.type(makeInput, "Toy");
     await userEvent.tab();
 
-    expect(makeInput).toHaveValue("Toyota");
+    expect(makeInput).toHaveValue("Toy");
+  });
+
+  it("ignores models that arrive late for an earlier make", async () => {
+    const replies: Record<string, (models: string[]) => void> = {};
+    vi.mocked(global.fetch).mockImplementation((input) => new Promise((resolve) => {
+      replies[String(input)] = (models) => resolve({ json: () => Promise.resolve({ models }) } as Response);
+    }));
+    render(<StandardModeInput makes={MAKES} disabled={false} onSubmit={vi.fn()} />);
+    await selectMake("Toyota");
+    await selectMake("Honda");
+
+    await act(async () => { replies["/api/models?make=Honda"](["NSX"]); });
+    await act(async () => { replies["/api/models?make=Toyota"](["Supra"]); });
+    await userEvent.click(await screen.findByPlaceholderText("Model"));
+
+    expect(screen.getByRole("option", { name: "NSX" })).toBeInTheDocument();
   });
 
   it("pressing Enter on the year input submits the answer", async () => {

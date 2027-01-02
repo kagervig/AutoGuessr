@@ -23,8 +23,7 @@ const baseReveal: RevealInfo = {
 
 const baseProps = {
   reveal: baseReveal,
-  round: 1,
-  totalRounds: 10,
+  isLast: false,
   totalScore: 350,
   imageRating: null as "up" | "down" | null,
   imageReported: false,
@@ -102,12 +101,12 @@ describe("RoundResult", () => {
     });
 
     it("shows Next Round on non-final rounds", () => {
-      render(<RoundResult {...baseProps} round={1} totalRounds={10} />);
+      render(<RoundResult {...baseProps} />);
       expect(screen.getByText("Next Round")).toBeInTheDocument();
     });
 
     it("shows See Results on the final round", () => {
-      render(<RoundResult {...baseProps} round={10} totalRounds={10} />);
+      render(<RoundResult {...baseProps} isLast />);
       expect(screen.getByText("See Results")).toBeInTheDocument();
     });
   });

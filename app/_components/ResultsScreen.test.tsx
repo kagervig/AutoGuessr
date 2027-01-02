@@ -36,6 +36,8 @@ vi.mock("@/app/components/ui/ScoringNudge", () => ({
   ),
 }));
 
+vi.mock("./Deck/DailyPrompt", () => ({ DailyPrompt: () => <div data-testid="daily-prompt" /> }));
+
 vi.mock("./results/InitialsEntry", () => ({
   InitialsEntry: ({ onSubmitted }: { onSubmitted: () => void }) => (
     <div data-testid="initials-entry">
@@ -52,7 +54,7 @@ const mockSession: SessionData = {
   id: "game-1",
   mode: "easy",
   finalScore: 5000,
-  personalBest: null,
+  maxScore: 10000,
   rounds: [],
 };
 
@@ -61,7 +63,6 @@ const baseProps = {
   hasToken: true,
   mode: "easy",
   username: "",
-  maxScore: 10000,
 };
 
 beforeEach(() => {
@@ -96,10 +97,10 @@ describe("ResultsScreen", () => {
         expect(screen.getByText("Session not found")).toBeInTheDocument();
       });
 
-      expect(screen.getByText("Back to Garage")).toBeInTheDocument();
+      expect(screen.getByText("Back to Home")).toBeInTheDocument();
     });
 
-    it("navigates to home when back button is clicked", async () => {
+    it("links to home from the error", async () => {
       global.fetch = vi.fn().mockResolvedValue({
         json: () => Promise.resolve({ error: "Session not found" }),
       } as Response);
@@ -107,11 +108,10 @@ describe("ResultsScreen", () => {
       render(<ResultsScreen {...baseProps} />);
 
       await waitFor(() => {
-        expect(screen.getByText("Back to Garage")).toBeInTheDocument();
+        expect(screen.getByText("Back to Home")).toBeInTheDocument();
       });
 
-      fireEvent.click(screen.getByText("Back to Garage"));
-      expect(mockRouterPush).toHaveBeenCalledWith("/");
+      expect(screen.getByRole("link", { name: "Back to Home" })).toHaveAttribute("href", "/");
     });
 
     it("shows fallback error when fetch throws", async () => {
@@ -151,11 +151,11 @@ describe("ResultsScreen", () => {
       });
     });
 
-    it("shows the 'Garage' button", async () => {
+    it("shows the 'Home' button", async () => {
       render(<ResultsScreen {...baseProps} />);
 
       await waitFor(() => {
-        expect(screen.getByText("Garage")).toBeInTheDocument();
+        expect(screen.getByText("Home")).toBeInTheDocument();
       });
     });
 
@@ -222,14 +222,14 @@ describe("ResultsScreen", () => {
       expect(mockRouterPush).toHaveBeenCalledWith("/game?mode=easy");
     });
 
-    it("navigates to home when 'Garage' is clicked", async () => {
+    it("navigates to home when 'Home' is clicked", async () => {
       render(<ResultsScreen {...baseProps} />);
 
       await waitFor(() => {
-        expect(screen.getByText("Garage")).toBeInTheDocument();
+        expect(screen.getByText("Home")).toBeInTheDocument();
       });
 
-      fireEvent.click(screen.getByText("Garage"));
+      fireEvent.click(screen.getByText("Home"));
       expect(mockRouterPush).toHaveBeenCalledWith("/");
     });
   });
@@ -277,11 +277,11 @@ describe("ResultsScreen", () => {
       });
     });
 
-    it("does NOT show the 'Garage' button", async () => {
+    it("does NOT show the 'Home' button", async () => {
       render(<ResultsScreen {...shareUrlProps} />);
 
       await waitFor(() => {
-        expect(screen.queryByText("Garage")).not.toBeInTheDocument();
+        expect(screen.queryByText("Home")).not.toBeInTheDocument();
       });
     });
 
@@ -316,6 +316,29 @@ describe("ResultsScreen", () => {
     });
   });
 
+  it("grades against the maximum saved with the game", async () => {
+    render(<ResultsScreen {...baseProps} />);
+    expect(await screen.findByText("Scored 50% Overall")).toBeInTheDocument();
+  });
+
+  it("does nothing when the share sheet is cancelled", async () => {
+    const share = vi.fn().mockRejectedValue(new DOMException("Share canceled", "AbortError"));
+    vi.stubGlobal("navigator", { ...navigator, share });
+    render(<ResultsScreen {...baseProps} />);
+    fireEvent.click(await screen.findByText("Share Results"));
+    await waitFor(() => expect(share).toHaveBeenCalled());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
+  it("explains when sharing fails", async () => {
+    vi.stubGlobal("navigator", { ...navigator, share: vi.fn().mockRejectedValue(new DOMException("No", "NotAllowedError")) });
+    render(<ResultsScreen {...baseProps} />);
+    fireEvent.click(await screen.findByText("Share Results"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't share");
+    vi.unstubAllGlobals();
+  });
+
   describe("with username", () => {
     it("includes username in game URL when playing again", async () => {
       render(<ResultsScreen {...baseProps} mode="easy" username="Player1" />);
@@ -341,7 +364,7 @@ describe("ResultsScreen", () => {
   });
 
   describe("leaderboard / initials", () => {
-    it("does not show initials entry in practice mode", async () => {
+    it("does not show initials entry for a mode without a leaderboard", async () => {
       render(<ResultsScreen {...baseProps} mode="practice" />);
 
       await waitFor(() => {
@@ -349,7 +372,7 @@ describe("ResultsScreen", () => {
       });
     });
 
-    it("shows initials entry for non-practice modes when hasToken is true", async () => {
+    it("shows initials entry for leaderboard modes when hasToken is true", async () => {
       render(<ResultsScreen {...baseProps} mode="easy" />);
 
       await waitFor(() => {
@@ -370,6 +393,28 @@ describe("ResultsScreen", () => {
       await waitFor(() => {
         expect(screen.getByText(expectedLabel)).toBeInTheDocument();
       });
+    });
+  });
+
+  describe("the daily prompt", () => {
+    const dailyPack = { color: "silver", cardCount: 10, date: "2026-12-28" } as const;
+    const prompt = () => screen.queryByTestId("daily-prompt");
+
+    it("shows after the player's own game", async () => {
+      render(<ResultsScreen {...baseProps} dailyPack={dailyPack} />);
+      await waitFor(() => expect(prompt()).toBeInTheDocument());
+    });
+
+    it("is hidden on a shared link", async () => {
+      render(<ResultsScreen {...baseProps} dailyPack={dailyPack} hasToken={false} />);
+      await screen.findByText("Race Over");
+      expect(prompt()).not.toBeInTheDocument();
+    });
+
+    it("is hidden when the daily is off", async () => {
+      render(<ResultsScreen {...baseProps} dailyPack={null} />);
+      await screen.findByText("Race Over");
+      expect(prompt()).not.toBeInTheDocument();
     });
   });
 });

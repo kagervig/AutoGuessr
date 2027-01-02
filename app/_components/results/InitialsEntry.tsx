@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Trophy } from "lucide-react";
 import { cn } from "@/app/lib/utils";
+import { saveInitials } from "./save-initials";
 
 // Retro arcade-style 3-character initials entry, inline layout
 export function InitialsEntry({
@@ -45,23 +46,10 @@ export function InitialsEntry({
   async function submit() {
     setSubmitting(true);
     setError(null);
-    try {
-      const res = await fetch("/api/session/initials", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gameId, initials: initials.padEnd(3, "_").slice(0, 3) }),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        setError(data.error ?? "Failed to save");
-        setSubmitting(false);
-        return;
-      }
-      onSubmitted();
-    } catch {
-      setError("Network error");
-      setSubmitting(false);
-    }
+    const problem = await saveInitials(gameId, initials);
+    if (!problem) return onSubmitted();
+    setError(problem);
+    setSubmitting(false);
   }
 
   return (
@@ -97,12 +85,12 @@ export function InitialsEntry({
         <button
           onClick={submit}
           disabled={!canSubmit}
-          className="h-10 px-4 sm:h-14 sm:px-6 bg-primary text-white font-black tracking-widest uppercase text-sm sm:text-base rounded-md sm:rounded-xl hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="h-10 px-4 sm:h-14 sm:px-6 bg-primary-strong text-white font-black tracking-widest uppercase text-sm sm:text-base rounded-md sm:rounded-xl hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {submitting ? "Saving…" : "Submit"}
         </button>
       </div>
-      {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-400">{error}</p>}
     </div>
   );
 }

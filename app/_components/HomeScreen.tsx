@@ -1,334 +1,98 @@
 "use client";
-
-import { useEffect, useRef, useState } from "react";
+// The homepage: today's pack in front of a storm of trading cards, then every game mode.
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
-import Script from "next/script";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  CalendarDays,
-  ShieldCheck,
-  Settings2,
-  Keyboard,
-  EyeOff,
-  Timer,
-  Wrench,
-  Power,
-} from "lucide-react";
-import { MODES, COUNTRIES, FALLBACK_CATEGORIES, FALLBACK_REGIONS, GameMode } from "@/app/lib/constants";
-import type { ModeId } from "@/app/lib/constants";
 import { Navbar } from "@/app/components/layout/Navbar";
-import { ModeCard } from "@/app/components/ui/ModeCard";
-import { FilterGroup } from "@/app/components/ui/FilterGroup";
-import { cn } from "@/app/lib/utils";
-import { usePlayerId } from "../_hooks/usePlayerId";
+import { GameMode, MODES } from "@/app/lib/constants";
+import type { ModeId } from "@/app/lib/constants";
+import type { PackColor } from "@/app/lib/pack-colors";
 import { useDailyHistory } from "../_hooks/useDailyHistory";
+import { useDeckStatus } from "../_hooks/useDeckStatus";
+import { useIsHydrated } from "../_hooks/useIsHydrated";
+import { useStartGame } from "../_hooks/useStartGame";
+import { BattleBand } from "./Battle/BattleBand";
+import { DeckBand } from "./Deck/DeckBand";
+import { CardStorm } from "./Home/CardStorm";
+import { DailyOffer } from "./Home/DailyOffer";
+import { ModeStrips } from "./Home/ModeStrips";
+import styles from "./Home/Home.module.css";
 
-const MODE_ICONS: Record<GameMode, React.ReactNode> = {
-  [GameMode.Daily]: <CalendarDays className="w-6 h-6" />,
-  [GameMode.Easy]: <ShieldCheck className="w-6 h-6" />,
-  [GameMode.Custom]: <Settings2 className="w-6 h-6" />,
-  [GameMode.Standard]: <Keyboard className="w-6 h-6" />,
-  [GameMode.Hardcore]: <EyeOff className="w-6 h-6" />,
-  [GameMode.TimeAttack]: <Timer className="w-6 h-6" />,
-  [GameMode.Practice]: <Wrench className="w-6 h-6" />,
-};
-
-interface FilterOption {
-  id: string;
-  slug: string;
-  label: string;
-}
+const DAILY_STRIP_LABELS = { open: "Start Engine", waiting: "Choose your cards", done: "View Results" };
 
 interface Props {
-  initialFilterError?: string;
+  // Set when a game couldn't start.
+  startError?: string;
+  initialMode?: string;
   cotdSlot?: React.ReactNode;
   enabledModes: ModeId[];
+  isBattleOn: boolean;
+  packColor: PackColor;
+  /** Cars in the daily pack. */
+  cardCount: number;
+  /** The day in UTC, as YYYY-MM-DD. */
+  today: string;
 }
 
-export default function HomeScreen({ initialFilterError, cotdSlot, enabledModes }: Props) {
-  const visibleModes = MODES.filter((m) => enabledModes.includes(m.id));
+export default function HomeScreen({ startError, initialMode, cotdSlot, enabledModes, isBattleOn, packColor, cardCount, today }: Props) {
   const router = useRouter();
-  const playerId = usePlayerId();
+  const { startGame, startDaily, openGame } = useStartGame();
   const { getGameIdForDate } = useDailyHistory();
+  const isHydrated = useIsHydrated();
+  const deckStatus = useDeckStatus();
 
-  const [selectedMode, setSelectedMode] = useState<ModeId | null>(null);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
-  const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
-  const [selectedMakes, setSelectedMakes] = useState<string[]>([]);
-  const [categories, setCategories] = useState<FilterOption[]>(FALLBACK_CATEGORIES);
-  const [regions, setRegions] = useState<FilterOption[]>(FALLBACK_REGIONS);
-  const [countries, setCountries] = useState<{ code: string; label: string }[]>([...COUNTRIES]);
-  const [makes, setMakes] = useState<string[]>([]);
-  const filterError = initialFilterError ?? null;
+  const visibleModes = MODES.filter((m) => enabledModes.includes(m.id));
+  const isDailyFinished = isHydrated && getGameIdForDate(today) !== null;
+  const dailyState = getDailyState();
 
-  useEffect(() => {
-    fetch("/api/filters")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.categories?.length) setCategories(data.categories);
-        if (data.regions?.length) setRegions(data.regions);
-        if (data.countries?.length) setCountries(data.countries);
-        if (data.makes?.length) setMakes(data.makes);
-      })
-      .catch(() => {
-        // Fallback data already set as initial state
-      });
-  }, []);
+  async function handleStart(mode: ModeId, pack: HTMLElement | null = null) {
+    if (mode !== GameMode.Daily) await startGame(mode);
+    else if (dailyState === "waiting") router.push("/deck/choose");
+    else if (dailyState === "done") openGame(mode);
+    else await startDaily({ color: packColor, cardCount, date: today }, pack);
+  }
 
-  const isProd = process.env.NODE_ENV === "production";
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
-  const filterRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    (window as unknown as Record<string, unknown>).onTurnstileVerified = (token: string) => setTurnstileToken(token);
-    return () => {
-      delete (window as unknown as Record<string, unknown>).onTurnstileVerified;
-    };
-  }, []);
-
-  const isCustomMode = selectedMode === GameMode.Custom || selectedMode === GameMode.Practice;
-  const hasFilter =
-    selectedCategories.length > 0 ||
-    selectedRegions.length > 0 ||
-    selectedCountries.length > 0 ||
-    selectedMakes.length > 0;
-
-  useEffect(() => {
-    if (isCustomMode) {
-      filterRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [isCustomMode]);
-
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const existingDailyGameId = getGameIdForDate(todayStr);
-
-  function handleStart() {
-    if (!selectedMode) return;
-    if (isCustomMode && !hasFilter) return;
-
-    if (selectedMode === GameMode.Daily && existingDailyGameId) {
-      router.push(`/results?gameId=${existingDailyGameId}&mode=${GameMode.Daily}`);
-      return;
-    }
-
-    const filterConfig = {
-      categorySlugs: selectedCategories,
-      regionSlugs: selectedRegions,
-      countries: selectedCountries,
-      makes: selectedMakes,
-    };
-
-    const params = new URLSearchParams({ mode: selectedMode });
-    params.set("filter", encodeURIComponent(JSON.stringify(filterConfig)));
-    if (turnstileToken) params.set("cf_token", turnstileToken);
-    if (playerId) params.set("playerId", playerId);
-
-    router.push(`/game?${params.toString()}`);
+  function getDailyState() {
+    // The browser remembers its last player, who may be someone else, so it only fills in until the server answers.
+    return deckStatus?.today ?? (isDailyFinished ? "done" : "open");
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground bg-noise relative">
-      <Navbar />
-
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0 z-0">
-          <Image
-            src="/images/hero-bg.png"
-            alt=""
-            fill
-            className="object-cover opacity-60 mix-blend-luminosity"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-background via-background/80 to-background" />
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-transparent to-background" />
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-          >
-            <h1 className="text-5xl sm:text-7xl lg:text-9xl font-display font-black tracking-tighter italic text-transparent bg-clip-text bg-gradient-to-b from-white to-white/40 mb-6 drop-shadow-2xl">
-              AUTOGUESSR
-            </h1>
-            <p className="text-lg sm:text-2xl text-primary font-bold tracking-widest uppercase">
-              Identify. Compete. Dominate.
-            </p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Main Configuration Form */}
-      <section className="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
-
-        {/* Car of the Day */}
-        {cotdSlot && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            {cotdSlot}
-          </motion.div>
-        )}
-
-        {/* Mode Selection */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-        >
-          <div className="flex items-center gap-4 mb-8">
-            <h2 className="text-2xl font-display font-black tracking-widest text-white uppercase">
-              Select Mode
-            </h2>
-            <div className="flex-1 h-px bg-gradient-to-r from-white/20 to-transparent" />
-          </div>
-
-          <div className="space-y-4 lg:space-y-6">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
-              {visibleModes.map((mode) => (
-                <ModeCard
-                  key={mode.id}
-                  id={mode.id}
-                  title={mode.label}
-                  description={mode.description}
-                  icon={MODE_ICONS[mode.id]}
-                  selected={selectedMode === mode.id}
-                  onClick={() => setSelectedMode(mode.id)}
-                />
-              ))}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Filters */}
-        {isCustomMode && (
-          <motion.div
-            ref={filterRef}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-          >
-            <div className="flex items-center gap-4 mb-8">
-              <h2 className="text-2xl font-display font-black tracking-widest text-white uppercase">
-                Vehicle Filters
-              </h2>
-              <div className="flex-1 h-px bg-gradient-to-r from-white/20 to-transparent" />
-              <span className="text-xs font-bold tracking-widest uppercase text-primary">
-                Required
-              </span>
-            </div>
-
-            <p className="text-sm text-muted-foreground mb-6 -mt-4">
-              Pick as many filters as you like to test your knowledge in your niche — minimum of one required.
-            </p>
-
-            <div className="space-y-4">
-              <FilterGroup
-                title="CATEGORIES"
-                options={categories.map((c) => ({ label: c.label, value: c.slug }))}
-                selectedValues={selectedCategories}
-                onChange={setSelectedCategories}
-              />
-              <FilterGroup
-                title="REGIONS"
-                options={regions.map((r) => ({ label: r.label, value: r.slug }))}
-                selectedValues={selectedRegions}
-                onChange={setSelectedRegions}
-              />
-              <FilterGroup
-                title="COUNTRIES"
-                options={countries.map((c) => ({ label: c.label, value: c.code }))}
-                selectedValues={selectedCountries}
-                onChange={setSelectedCountries}
-              />
-              {makes.length > 0 && (
-                <FilterGroup
-                  title="MANUFACTURER"
-                  options={makes.map((m) => ({ label: m, value: m }))}
-                  selectedValues={selectedMakes}
-                  onChange={setSelectedMakes}
+    <div className={styles.page}>
+      <Navbar isClear />
+      <main>
+        <section className={styles.hero}>
+          <CardStorm />
+          <div className={styles.front}>
+            <h1>Autoguessr</h1>
+            <p className={styles.tagline}>Identify. Compete. Dominate.</p>
+            <div className={styles.offers}>
+              {cotdSlot}
+              {enabledModes.includes(GameMode.Daily) && (
+                <DailyOffer
+                  packColor={packColor}
+                  cardCount={cardCount}
+                  today={today}
+                  state={dailyState}
+                  onStart={(pack) => handleStart(GameMode.Daily, pack)}
                 />
               )}
             </div>
-          </motion.div>
-        )}
-
-        {/* Filter error */}
-        {filterError && (
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="rounded-xl border border-red-800 bg-red-900/20 px-6 py-4 text-sm text-red-400"
-          >
-            {filterError}
-          </motion.p>
-        )}
-
-        {/* Legal links */}
-        <div className="flex items-center justify-center gap-6 pt-4 pb-2">
-          <a
-            href="/terms"
-            className="text-xs text-muted-foreground hover:text-white transition-colors tracking-wider"
-          >
-            Terms of Service
-          </a>
-          <span className="text-white/10">|</span>
-          <a
-            href="/privacy"
-            className="text-xs text-muted-foreground hover:text-white transition-colors tracking-wider"
-          >
-            Privacy Policy
-          </a>
-        </div>
-
-        {/* Bottom padding for sticky CTA */}
-        <div className="h-32" />
-      </section>
-
-      {/* Sticky Bottom CTA */}
-      <AnimatePresence>
-      {selectedMode && <motion.div
-        initial={{ y: "100%" }}
-        animate={{ y: 0 }}
-        exit={{ y: "100%" }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="fixed bottom-0 inset-x-0 z-50 pt-6 px-6 glass-panel border-t border-white/10 flex flex-col items-center gap-3" style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}>
-        {isProd && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
-          <div className={cn("transition-opacity duration-300", turnstileToken ? "opacity-0 h-0 overflow-hidden" : "opacity-100")}>
-            <div
-              className="cf-turnstile"
-              data-sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-              data-callback="onTurnstileVerified"
-              data-theme="dark"
-              data-size="compact"
-            />
           </div>
-        )}
-        <button
-          onClick={handleStart}
-          disabled={!selectedMode || (isCustomMode && !hasFilter) || (isProd && !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !turnstileToken)}
-          className={cn(
-            "group relative px-12 py-5 rounded-full font-display font-black text-xl tracking-widest uppercase transition-all duration-500 overflow-hidden flex items-center gap-3",
-            selectedMode && (!isCustomMode || hasFilter) && (!isProd || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || turnstileToken)
-              ? "bg-primary text-white shadow-[0_0_40px_rgba(220,38,38,0.4)] hover:shadow-[0_0_60px_rgba(220,38,38,0.6)] hover:scale-105 active:scale-95"
-              : "bg-white/5 text-white/30 cursor-not-allowed border border-white/10"
-          )}
-        >
-          {selectedMode && (!isCustomMode || hasFilter) && (!isProd || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || turnstileToken) && (
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]" />
-          )}
-          <Power className={cn("w-6 h-6", selectedMode && (!isCustomMode || hasFilter) && (!isProd || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || turnstileToken) && "animate-pulse")} />
-          <span>{selectedMode === GameMode.Daily && existingDailyGameId ? "View Results" : "Start Engine"}</span>
-        </button>
-      </motion.div>}
-      </AnimatePresence>
-
-      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="lazyOnload" />
+        </section>
+        <DeckBand status={deckStatus} />
+        {isBattleOn && <BattleBand status={deckStatus} />}
+        <ModeStrips
+          modes={visibleModes}
+          initialMode={initialMode}
+          startError={startError}
+          getStartLabel={(mode) => (mode === GameMode.Daily ? DAILY_STRIP_LABELS[dailyState] : "Start Engine")}
+          onStart={handleStart}
+        />
+      </main>
+      <footer className={styles.legal}>
+        <Link href="/terms">Terms of Service</Link>
+        <Link href="/privacy">Privacy Policy</Link>
+      </footer>
     </div>
   );
 }

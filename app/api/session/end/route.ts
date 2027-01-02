@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { awardGame, tryAward } from "@/app/lib/awards";
 import { prisma } from "@/app/lib/prisma";
 
 export async function POST(request: NextRequest) {
@@ -39,6 +40,8 @@ export async function POST(request: NextRequest) {
     where: { id: gameId },
     data: { endedAt: new Date(), finalScore },
   });
+
+  await tryAward(() => awardGame(gameId));
 
   return Response.json({ gameId, finalScore, endedAt: endedSession.endedAt });
 }

@@ -369,19 +369,11 @@ const FROM_JOIN = Prisma.sql`
   LEFT JOIN "ImageStats" s ON s."imageId" = i.id
 `;
 
-async function fetchLeastServed(
-  vehicleIds: string[] | null,
-  limit: number
-): Promise<RawImage[]> {
-  const vehicleFilter =
-    vehicleIds != null
-      ? Prisma.sql`AND i."vehicleId" = ANY(ARRAY[${Prisma.join(vehicleIds)}]::text[])`
-      : Prisma.empty;
-
+async function fetchLeastServed(limit: number): Promise<RawImage[]> {
   const rows = await prisma.$queryRaw<FlatRow[]>`
     SELECT ${SELECT_COLUMNS}
     ${FROM_JOIN}
-    WHERE i."isActive" = true ${vehicleFilter}
+    WHERE i."isActive" = true
     ORDER BY s."totalServes" ASC NULLS FIRST
     LIMIT ${limit}
   `;
@@ -389,14 +381,9 @@ async function fetchLeastServed(
 }
 
 async function fetchRandom(
-  vehicleIds: string[] | null,
   excludeIds: string[],
   limit: number
 ): Promise<RawImage[]> {
-  const vehicleFilter =
-    vehicleIds != null
-      ? Prisma.sql`AND i."vehicleId" = ANY(ARRAY[${Prisma.join(vehicleIds)}]::text[])`
-      : Prisma.empty;
   const excludeFilter =
     excludeIds.length > 0
       ? Prisma.sql`AND NOT (i.id = ANY(ARRAY[${Prisma.join(excludeIds)}]::text[]))`
@@ -405,7 +392,7 @@ async function fetchRandom(
   const rows = await prisma.$queryRaw<FlatRow[]>`
     SELECT ${SELECT_COLUMNS}
     ${FROM_JOIN}
-    WHERE i."isActive" = true ${excludeFilter} ${vehicleFilter}
+    WHERE i."isActive" = true ${excludeFilter}
     ORDER BY RANDOM()
     LIMIT ${limit}
   `;
@@ -417,26 +404,12 @@ async function fetchRandom(
 // ---------------------------------------------------------------------------
 
 export async function selectTieredImages(
-  mode: typeof GameMode.Easy | typeof GameMode.Standard | typeof GameMode.Hardcore,
-  vehicleFilters: Prisma.VehicleWhereInput[]
+  mode: typeof GameMode.Easy | typeof GameMode.Standard | typeof GameMode.Hardcore
 ): Promise<SelectedImage[]> {
-  // Pre-fetch vehicle IDs when filters are present so the raw queries can filter by them
-  let vehicleIds: string[] | null = null;
-  if (vehicleFilters.length > 0) {
-    const vehicles = await prisma.vehicle.findMany({
-      where: { AND: vehicleFilters },
-      select: { id: true },
-    });
-    vehicleIds = vehicles.map((v) => v.id);
-    if (vehicleIds.length === 0) {
-      throw new Error("Not enough images match this filter");
-    }
-  }
-
   // Greedy Fetch: 50 least-served + 250 random (excluding the 50)
-  const leastServed = await fetchLeastServed(vehicleIds, 50);
+  const leastServed = await fetchLeastServed(50);
   const leastServedIds = leastServed.map((img) => img.id);
-  const random250 = await fetchRandom(vehicleIds, leastServedIds, 250);
+  const random250 = await fetchRandom(leastServedIds, 250);
   const freshPool = deriveMetrics([...leastServed, ...random250]);
 
   const tierFn =
@@ -449,7 +422,7 @@ export async function selectTieredImages(
   const result = tierFn(freshPool);
 
   if (result.length < ROUNDS_PER_GAME) {
-    throw new Error("Not enough images match this filter");
+    throw new Error("Not enough images for a game");
   }
 
   return result.slice(0, ROUNDS_PER_GAME);

@@ -21,7 +21,7 @@ export function ScoringNudge({ mode, score }: Props) {
       <button
         onClick={() => setDismissed(true)}
         aria-label="Dismiss"
-        className="absolute top-3 right-3 text-white/30 hover:text-white transition-colors"
+        className="absolute top-3 right-3 text-white/60 hover:text-white transition-colors"
       >
         <X className="w-4 h-4" />
       </button>
@@ -37,14 +37,14 @@ export function ScoringNudge({ mode, score }: Props) {
           </p>
           <Link
             href={`/scoring?mode=${mode}`}
-            className="mt-2 inline-block sm:hidden rounded-lg bg-primary px-3 py-1.5 text-xs font-black tracking-widest uppercase text-white hover:brightness-110 transition-all self-end ml-auto"
+            className="mt-2 inline-block sm:hidden rounded-lg bg-primary-strong px-3 py-1.5 text-xs font-black tracking-widest uppercase text-white hover:brightness-110 transition-all self-end ml-auto"
           >
             Learn More
           </Link>
         </div>
         <Link
           href={`/scoring?mode=${mode}`}
-          className="hidden sm:block shrink-0 mr-6 rounded-lg bg-primary px-5 py-2.5 text-sm font-black tracking-widest uppercase text-white hover:brightness-110 transition-all"
+          className="hidden sm:block shrink-0 mr-6 rounded-lg bg-primary-strong px-5 py-2.5 text-sm font-black tracking-widest uppercase text-white hover:brightness-110 transition-all"
         >
           Learn More
         </Link>

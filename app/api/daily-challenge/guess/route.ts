@@ -3,10 +3,18 @@
 // 2. Scores the round (base points + applicable bonuses)
 // 3A. Returns round score if not the final round
 // 3B. Calculates and returns final score including player rank and percentile
+// A round that already has a saved score returns that score, so a client can safely
+// resend a guess whose response was lost.
 import { after } from "next/server";
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
-import { scoreRound, TIME_LIMITS } from "@/app/lib/game";
+import { awardDaily, tryAward } from "@/app/lib/awards";
+import { scoreRound } from "@/app/lib/game";
+import { MODE_CONFIG } from "@/app/lib/mode-config";
+import { getCardRarity, VEHICLE_SELECT } from "@/app/lib/player-cards";
+import { toCardStats } from "@/app/lib/battle-stats";
+import { recordImageResult } from "@/app/lib/image-stats";
+import { getDailyStanding } from "@/app/lib/daily-challenge";
 import {
   GameMode,
   DAILY_DISCOVERY_BONUS,
@@ -17,20 +25,29 @@ import {
 type RoundBonus = { isHardcore: boolean; isCotd: boolean; isRareFind: boolean };
 type BonusEntry = { type: "hardcore" | "cotd" | "rareFind"; points: number };
 
+function getBonusesEarned(flags: RoundBonus): BonusEntry[] {
+  const bonuses: BonusEntry[] = [];
+  if (flags.isHardcore) bonuses.push({ type: "hardcore", points: DAILY_HARDCORE_BONUS });
+  if (flags.isCotd) bonuses.push({ type: "cotd", points: DAILY_DISCOVERY_BONUS });
+  if (flags.isRareFind) bonuses.push({ type: "rareFind", points: DAILY_RARE_FIND_BONUS });
+  return bonuses;
+}
+
 export async function POST(request: NextRequest) {
   const body = await request.json() as {
     sessionId: string;
     roundIndex: number;
-    vehicleId: string;
+    vehicleId?: string;
+    gaveUp?: boolean;
     timeTakenMs?: number;
   };
 
-  const { sessionId, roundIndex, vehicleId, timeTakenMs } = body;
+  const { sessionId, roundIndex, vehicleId, gaveUp, timeTakenMs } = body;
 
   // 1. Validate request
-  if (!sessionId || roundIndex === undefined || roundIndex === null || !vehicleId) {
+  if (!sessionId || roundIndex === undefined || roundIndex === null || (!vehicleId && gaveUp !== true)) {
     return Response.json(
-      { error: "sessionId, roundIndex, and vehicleId are required" },
+      { error: "sessionId, roundIndex, and either vehicleId or gaveUp are required" },
       { status: 400 }
     );
   }
@@ -39,9 +56,10 @@ export async function POST(request: NextRequest) {
     where: { id: sessionId },
     select: {
       answerVehicleIds: true,
+      guessVehicleIds: true,
       roundBonuses: true,
       roundScores: true,
-      completedAt: true,
+      timeRemainingMs: true,
       challengeId: true,
       challenge: { select: { imageIds: true } },
     },
@@ -51,27 +69,54 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Session not found" }, { status: 404 });
   }
 
-  if (session.completedAt) {
-    return Response.json({ error: "Session already completed" }, { status: 409 });
-  }
-
   if (roundIndex < 0 || roundIndex >= session.answerVehicleIds.length) {
     return Response.json({ error: "Invalid roundIndex" }, { status: 400 });
   }
 
-  if (roundIndex < session.roundScores.length) {
-    return Response.json({ error: "Round already guessed" }, { status: 409 });
-  }
+  const correctVehicleId = session.answerVehicleIds[roundIndex];
+  const bonusFlags = (session.roundBonuses as RoundBonus[])[roundIndex];
+  const isFinal = roundIndex === session.answerVehicleIds.length - 1;
 
   if (roundIndex > session.roundScores.length) {
     return Response.json({ error: "Rounds must be guessed in order" }, { status: 400 });
   }
 
+  const answer = await prisma.vehicle.findUnique({
+    where: { id: correctVehicleId },
+    select: {
+      make: true, model: true, year: true, countryOfOrigin: true, rarity: true,
+      carStats: VEHICLE_SELECT.carStats,
+    },
+  });
+  const vehicle = answer && {
+    make: answer.make,
+    model: answer.model,
+    year: answer.year,
+    countryOfOrigin: answer.countryOfOrigin,
+    rarity: getCardRarity(answer),
+    stats: answer.carStats && toCardStats(answer.carStats),
+  };
+
+  if (roundIndex < session.roundScores.length) {
+    const savedScore = session.roundScores[roundIndex];
+    const savedCorrect = savedScore > 0;
+    const savedTotal = session.roundScores.reduce((sum, s) => sum + s, 0);
+    return Response.json({
+      correct: savedCorrect,
+      correctVehicleId,
+      vehicle,
+      score: savedScore,
+      bonusesEarned: savedCorrect ? getBonusesEarned(bonusFlags) : [],
+      isFinal,
+      ...(isFinal
+        ? { totalScore: savedTotal, ...(await getDailyStanding(session.challengeId, savedTotal, session.timeRemainingMs)) }
+        : {}),
+    });
+  }
+
   // 2. Score the round
-  const correctVehicleId = session.answerVehicleIds[roundIndex];
-  const bonusFlags = (session.roundBonuses as RoundBonus[])[roundIndex];
   const isCorrect = vehicleId === correctVehicleId;
-  const timeLimitMs = TIME_LIMITS[GameMode.Daily];
+  const timeLimitMs = MODE_CONFIG[GameMode.Daily].timeLimitMs;
 
   const scoring = scoreRound({
     makeCorrect: isCorrect,
@@ -83,88 +128,49 @@ export async function POST(request: NextRequest) {
     isDailyDiscovery: false,
   });
 
-  const bonusesEarned: BonusEntry[] = [];
-  if (isCorrect) {
-    if (bonusFlags.isHardcore) bonusesEarned.push({ type: "hardcore", points: DAILY_HARDCORE_BONUS });
-    if (bonusFlags.isCotd) bonusesEarned.push({ type: "cotd", points: DAILY_DISCOVERY_BONUS });
-    if (bonusFlags.isRareFind) bonusesEarned.push({ type: "rareFind", points: DAILY_RARE_FIND_BONUS });
-  }
-
+  const bonusesEarned = isCorrect ? getBonusesEarned(bonusFlags) : [];
   const bonusTotal = bonusesEarned.reduce((sum, b) => sum + b.points, 0);
   const score = scoring.pointsEarned + bonusTotal;
   const updatedScores = [...session.roundScores, score];
-  const isFinal = updatedScores.length === session.answerVehicleIds.length;
-  const totalScore = isFinal ? updatedScores.reduce((sum, s) => sum + s, 0) : undefined;
+  const totalScore = updatedScores.reduce((sum, s) => sum + s, 0);
+
+  // Only correct answers count, so rushing through wrong ones can't win a tie.
+  const roundTimeLeftMs = isCorrect ? timeLimitMs - Math.min(Math.max(timeTakenMs ?? timeLimitMs, 0), timeLimitMs) : 0;
+  const timeRemainingMs = session.timeRemainingMs + roundTimeLeftMs;
+
+  // One entry for each round, empty where the player gave up or played before guesses were kept.
+  const guessVehicleIds = [...session.roundScores.map((_, i) => session.guessVehicleIds[i] ?? ""), vehicleId ?? ""];
 
   await prisma.dailyChallengeSession.update({
     where: { id: sessionId },
     data: {
       roundScores: updatedScores,
+      timeRemainingMs,
+      guessVehicleIds,
       ...(isFinal ? { totalScore, completedAt: new Date() } : {}),
     },
   });
 
   const imageId = session.challenge.imageIds[roundIndex];
-  after(() => {
-    prisma.imageStats
-      .findUnique({ where: { imageId }, select: { correctGuesses: true, incorrectGuesses: true } })
-      .then((existing) => {
-        const prevCorrect = existing?.correctGuesses ?? 0;
-        const prevIncorrect = existing?.incorrectGuesses ?? 0;
-        const newCorrect = prevCorrect + (isCorrect ? 1 : 0);
-        const newIncorrect = prevIncorrect + (isCorrect ? 0 : 1);
-        const newCorrectRatio =
-          newCorrect + newIncorrect === 0 ? 1.0 : newCorrect / (newCorrect + newIncorrect);
-        return prisma.imageStats.upsert({
-          where: { imageId },
-          update: isCorrect
-            ? { correctGuesses: { increment: 1 }, totalServes: { increment: 1 }, correctRatio: newCorrectRatio }
-            : { incorrectGuesses: { increment: 1 }, totalServes: { increment: 1 }, correctRatio: newCorrectRatio },
-          create: {
-            imageId,
-            correctGuesses: isCorrect ? 1 : 0,
-            incorrectGuesses: isCorrect ? 0 : 1,
-            totalServes: 1,
-            correctRatio: isCorrect ? 1.0 : 0.0,
-          },
-        });
-      });
-  });
+  after(() => recordImageResult(imageId, isCorrect));
 
   // 3A. Return mid-game result
   if (!isFinal) {
-    return Response.json({ correct: isCorrect, correctVehicleId, score, bonusesEarned, isFinal: false });
+    return Response.json({ correct: isCorrect, correctVehicleId, vehicle, score, bonusesEarned, isFinal: false });
   }
 
   // 3B. Calculate final score and leaderboard position
-  const [higherCount, totalPlayers] = await Promise.all([
-    prisma.dailyChallengeSession.count({
-      where: {
-        challengeId: session.challengeId,
-        totalScore: { gt: totalScore },
-        completedAt: { not: null },
-      },
-    }),
-    prisma.dailyChallengeSession.count({
-      where: {
-        challengeId: session.challengeId,
-        completedAt: { not: null },
-      },
-    }),
-  ]);
-
-  const rank = higherCount + 1;
-  const percentile = totalPlayers > 0 ? Math.round(((totalPlayers - rank) / totalPlayers) * 100) : 100;
+  await tryAward(() => awardDaily(sessionId));
+  const standing = await getDailyStanding(session.challengeId, totalScore, timeRemainingMs);
 
   return Response.json({
     correct: isCorrect,
     correctVehicleId,
+    vehicle,
     score,
     bonusesEarned,
     isFinal: true,
     totalScore,
-    rank,
-    totalPlayers,
-    percentile,
+    ...standing,
   });
 }

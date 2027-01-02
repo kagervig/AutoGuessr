@@ -45,6 +45,8 @@ enum GameMode {
   time_attack
   practice
   daily
+  higher_lower
+  decade
 }
 
 enum DimensionType {
@@ -84,13 +86,43 @@ model Vehicle {
   bodyStyle       BodyStyle
   era             Era
   rarity          Rarity
+  // Empty until the car's stats are imported. A car without stats has no card.
+  carStatsId      String?
   region          Region            @relation(fields: [regionId], references: [id])
+  carStats        CarStats?         @relation(fields: [carStatsId], references: [id])
   categories      VehicleCategory[]
   images          Image[]
   aliases         VehicleAlias[]
   guesses         Guess[]
   trivia          VehicleTrivia?
   featuredDays    FeaturedVehicleOfDay[]
+  playerCards     PlayerCard[]
+
+  @@index([carStatsId])
+}
+
+// One real car's numbers for its card. Vehicle rows for the same car share it.
+model CarStats {
+  id             String    @id @default(cuid())
+  // make|model|year|trim in lower case with no punctuation, so an import can find it again.
+  key            String    @unique
+  // The engine or trim the numbers are for.
+  version        String
+  powerHp        Int
+  topSpeedKmh    Int
+  // Seconds. 999 means it can't reach 100 km/h.
+  zeroTo100      Float
+  weightKg       Int
+  // 0 means electric.
+  marketValueUsd Int
+  numberBuilt    Int
+  // Where each stat ranks among all cars, 0 to 1, in the order of BATTLE_STATS.
+  ranks          Float[]
+  // For cards only. The guessing games score with Vehicle.rarity.
+  cardRarity     Rarity
+  isEstimate     Boolean   @default(true)
+  updatedAt      DateTime  @updatedAt
+  vehicles       Vehicle[]
 }
 
 model Category {
@@ -140,8 +172,10 @@ model Image {
   vehicle              Vehicle     @relation(fields: [vehicleId], references: [id])
   stats                ImageStats?
   rounds               Round[]
+  comparisonRounds     Round[]     @relation("ComparisonImage")
   featuredDays         FeaturedVehicleOfDay[]
   reports              ImageReport[]
+  playerCards          PlayerCard[]
 
   @@index([vehicleId])
 }
@@ -186,13 +220,202 @@ model ImageStats {
 
 model Player {
   id             String                 @id @default(cuid())
-  username       String                 @unique
+  // Players without a name have null.
+  username       String?                @unique
+  // The username in lower case, so two players can't differ only by capitals. Null until the player chooses a name.
+  usernameKey            String?                   @unique
+  // The binder cover they chose, from app/lib/covers.ts.
+  cover                  String?
+  // The avatar they picked, from app/lib/avatars.ts.
+  avatar                 String?
   createdAt      DateTime               @default(now())
   lastSeenAt     DateTime               @default(now())
   stats                  PlayerStats?
   dimensionStats         PlayerDimensionStats[]
   sessions               GameSession[]
   dailyChallengeSessions DailyChallengeSession[]
+  cards                  PlayerCard[]
+  cardGrants             CardGrant[]
+  battles                Battle[]
+  account                Account?
+  signIns                SignIn[]
+  xpEvents               XpEvent[]
+  badges                 PlayerBadge[]
+  identifications        CommunityIdentification[]
+  votes                  CommunityVote[]
+}
+
+// Links a player to their Google account. Google's id is all that is kept: no email, name or photo.
+model Account {
+  id        String   @id @default(cuid())
+  playerId  String   @unique
+  googleId  String   @unique
+  createdAt DateTime @default(now())
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+}
+
+// A browser that is signed in.
+model SignIn {
+  // A hash of the token in the browser's cookie, so a copy of this table can't sign anyone in.
+  tokenHash String   @id
+  playerId  String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@index([playerId])
+}
+
+enum XpReason {
+  daily
+  cards
+  game
+  community
+}
+
+// XP a player was given. The unique source stops the same thing from paying twice.
+model XpEvent {
+  id        String   @id @default(cuid())
+  playerId  String
+  reason    XpReason
+  // What it was for, such as a game's id.
+  source    String
+  amount    Int
+  createdAt DateTime @default(now())
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([playerId, source])
+  @@index([playerId, createdAt])
+}
+
+// A badge from app/lib/badges.ts that a player has earned. Each level of it is a row of its own.
+model PlayerBadge {
+  playerId String
+  badgeId  String
+  // 1 is bronze, 2 silver and 3 gold.
+  tier     Int
+  // The source of the XP it was earned with, to show it after that game.
+  source   String?
+  earnedAt DateTime @default(now())
+  player   Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([playerId, badgeId, tier])
+}
+
+// A car a player keeps in their deck.
+model PlayerCard {
+  id             String                 @id @default(cuid())
+  playerId       String
+  vehicleId      String
+  // The photo on the card. Empty once the photo is deleted.
+  imageId        String?
+  dailySessionId String?
+  // The reward it came from, for a card that isn't from a daily.
+  grantId        String?
+  // A special finish. The car's stats are the same.
+  isHolo         Boolean                @default(false)
+  earnedAt       DateTime               @default(now())
+  player         Player                 @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  vehicle        Vehicle                @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  image          Image?                 @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  dailySession   DailyChallengeSession? @relation(fields: [dailySessionId], references: [id], onDelete: SetNull)
+  grant          CardGrant?             @relation(fields: [grantId], references: [id], onDelete: SetNull)
+
+  // Each photo is its own card, so a player can have several of one car.
+  @@unique([playerId, imageId])
+  @@index([vehicleId])
+}
+
+enum GrantKind {
+  starter
+  battle
+  level
+}
+
+// Cards given to a player other than from a daily. One row for each reward.
+model CardGrant {
+  id        String       @id @default(cuid())
+  playerId  String
+  kind      GrantKind
+  // Names the reward, such as "starter". Unique for each player, so nothing is given twice.
+  key       String
+  // The photos dealt or offered, saved before the player sees them.
+  imageIds  String[]
+  isHolo    Boolean      @default(false)
+  createdAt DateTime     @default(now())
+  // Set once, when the cards are added to the deck.
+  claimedAt DateTime?
+  player    Player       @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  cards     PlayerCard[]
+
+  @@unique([playerId, key])
+}
+
+enum BattleMode {
+  easy
+  blind
+}
+
+// The same names as BATTLE_STATS in app/lib/battle-stats.ts.
+enum BattleStat {
+  powerHp
+  topSpeedKmh
+  zeroTo100
+  weightKg
+  marketValueUsd
+  numberBuilt
+}
+
+enum BattleCall {
+  higher
+  lower
+}
+
+enum BattleResult {
+  win
+  lose
+  draw
+}
+
+// A match of card battle. The migration also has an index that Prisma can't express: one unfinished match per player.
+model Battle {
+  id           String        @id @default(cuid())
+  playerId     String
+  mode         BattleMode
+  // The five cars in the hand, as CarStats ids, in the order chosen.
+  handCarIds   String[]
+  // The photo on each of those cards, in the same order. Empty text for a card whose photo was deleted.
+  handImageIds String[]
+  // How many different cars the player had at the start, to study win rates.
+  deckSize     Int
+  // Null until the match ends. Starting another match ends this one as a loss.
+  isWon        Boolean?
+  startedAt    DateTime      @default(now())
+  endedAt      DateTime?
+  player       Player        @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  rounds       BattleRound[]
+
+  @@index([playerId, startedAt])
+}
+
+// Easy saves the rival when the round begins and the rest once it is played. Blind saves it all at once.
+model BattleRound {
+  battleId     String
+  // Counted from 0.
+  sequence     Int
+  rivalCarId   String
+  rivalImageId String
+  carId        String?
+  stat         BattleStat?
+  call         BattleCall?
+  result       BattleResult?
+  playedAt     DateTime?
+  battle       Battle        @relation(fields: [battleId], references: [id], onDelete: Cascade)
+
+  @@id([battleId, sequence])
+  // Each stat and each card is played once. Rounds still to be played don't clash, because their values are null.
+  @@unique([battleId, stat])
+  @@unique([battleId, carId])
 }
 
 model PlayerStats {
@@ -236,19 +459,25 @@ model GameSession {
   rounds                    Round[]
 
   @@index([dailyChallengeId])
+  @@index([playerId])
 }
 
 model Round {
   id             String      @id @default(cuid())
   gameId         String
   imageId        String
+  // The newer car in Higher or Lower. imageId is the older one, which is the right answer.
+  comparisonImageId String?
   sequenceNumber Int
   easyChoices    String[]
   proBonus       Int         @default(0)
   timeLimitMs    Int?
+  // Hardcore only: how the photo is hidden, as { type, settings }.
+  reveal         Json?
   presentedAt    DateTime    @default(now())
   session        GameSession @relation(fields: [gameId], references: [id])
   image          Image       @relation(fields: [imageId], references: [id])
+  comparisonImage Image?     @relation("ComparisonImage", fields: [comparisonImageId], references: [id])
   guess          Guess?
 
   @@index([gameId])
@@ -274,6 +503,40 @@ model Guess {
   pointsEarned         Int
   round                Round    @relation(fields: [roundId], references: [id])
   guessedVehicle       Vehicle? @relation(fields: [guessedVehicleId], references: [id])
+}
+
+// Settings an admin has changed for one way of hiding photos in Hardcore.
+model RevealSettings {
+  type      String   @id
+  settings  Json
+  updatedAt DateTime @updatedAt
+}
+
+// A card saved in the admin card editor.
+model SavedCard {
+  id        String   @id @default(cuid())
+  name      String
+  settings  Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum CardReviewStatus {
+  approved
+  edited
+  needs_changes
+}
+
+// What an admin decided about one car maker's card in one edition.
+model CardReview {
+  make      String
+  edition   String
+  status    CardReviewStatus
+  settings  Json
+  note      String           @default("")
+  updatedAt DateTime         @updatedAt
+
+  @@id([make, edition])
 }
 
 model FeatureFlag {
@@ -352,6 +615,7 @@ model CommunityIdentification {
   id             String          @id @default(cuid())
   stagingImageId String
   username       String
+  playerId       String?
   suggestedMake  String?
   suggestedModel String?
   suggestedYear  Int?
@@ -362,20 +626,25 @@ model CommunityIdentification {
   updatedAt      DateTime        @updatedAt
   stagingImage   StagingImage    @relation(fields: [stagingImageId], references: [id])
   votes          CommunityVote[]
+  player         Player?         @relation(fields: [playerId], references: [id])
 
   // One suggestion record per user per image (updated in place)
   @@unique([stagingImageId, username])
+  @@index([playerId])
 }
 
 model CommunityVote {
   id           String                  @id @default(cuid())
   suggestionId String
   username     String
+  playerId     String?
   isUpvote     Boolean
   createdAt    DateTime                @default(now())
   suggestion   CommunityIdentification @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+  player       Player?                 @relation(fields: [playerId], references: [id])
 
   @@unique([suggestionId, username])
+  @@index([playerId])
 }
 
 model VehicleTrivia {
@@ -410,14 +679,21 @@ model DailyChallengeSession {
   challengeId      Int
   // correct vehicleId per round in play order; used for server-side grading
   answerVehicleIds String[]
+  // player's chosen vehicleId per round in play order
+  guessVehicleIds  String[]
   // { isHardcore, isCotd, isRareFind } per round
   roundBonuses     Json
   startedAt        DateTime       @default(now())
   completedAt      DateTime?
   roundScores      Int[]
   totalScore       Int?
+  // breaks ties between equal scores
+  timeRemainingMs  Int            @default(0)
+  // Set once, when the player's cards are saved. Null means they can still pick.
+  cardsPickedAt    DateTime?
   challenge        DailyChallenge @relation(fields: [challengeId], references: [id])
   player           Player?        @relation(fields: [playerId], references: [id])
+  cards            PlayerCard[]
 
   @@unique([playerId, challengeId])
   @@index([challengeId])

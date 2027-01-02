@@ -57,14 +57,9 @@ describe("ScoreSidebar", () => {
       expect(screen.getByText("Pick the right car from 4 choices.")).toBeInTheDocument();
     });
 
-    it("shows the description for practice mode", () => {
-      render(<ScoreSidebar {...baseProps} mode="practice" />);
-      expect(screen.getByText("No leaderboard pressure. Drill your knowledge.")).toBeInTheDocument();
-    });
-
     it("shows the description for hardcore mode", () => {
       render(<ScoreSidebar {...baseProps} mode="hardcore" />);
-      expect(screen.getByText("Same as Standard. Panels are removed every 5 seconds to reveal the car.")).toBeInTheDocument();
+      expect(screen.getByText("Same as Standard, but each image starts hidden, then clears.")).toBeInTheDocument();
     });
 
     it("shows empty description for an unrecognised mode", () => {

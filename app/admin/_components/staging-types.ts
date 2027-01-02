@@ -1,23 +1,5 @@
 // Shared types, constants, and utilities for staging image admin panels.
 
-export type AdminPage =
-  | "images"
-  | "staging"
-  | "review"
-  | "crop-review"
-  | "makes-models"
-  | "categories"
-  | "regions"
-  | "stats"
-  | "duplicates"
-  | "flags"
-  | "coverage"
-  | "reports"
-  | "car-of-the-day"
-  | "daily-challenge"
-  | "feature-flags"
-  | "reported";
-
 export type StagingStatus =
   | "PENDING_REVIEW"
   | "COMMUNITY_REVIEW"

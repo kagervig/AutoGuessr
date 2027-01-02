@@ -43,6 +43,11 @@ npm install
 
 Copy `.env.local.example` to `.env.local` and fill in your values:
 
+Signing in is hidden until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. To get them, create an OAuth client of type "Web application" in the Google Cloud console, with these authorized redirect URIs:
+
+- `http://localhost:3000/api/auth/google/callback`
+- `https://<production domain>/api/auth/google/callback`
+
 **4. Start the local database**
 
 ```bash
@@ -191,7 +196,7 @@ Sends untagged staging images to Gemini 2.5 Flash and writes `aiMake`, `aiModel`
 
 ### Step 4 — Review in the admin panel
 
-Go to `/admin`. Each staged image shows its AI-suggested tags and any community suggestions. From here you can edit the vehicle details, send images to community review, or publish directly.
+Go to `/admin/incoming`. Each staged image shows its AI-suggested tags and any community suggestions. From here you can edit the vehicle details, send images to community review, or publish directly.
 
 Publishing creates the `Vehicle` and `Image` DB records that make the image available in the game.
 
@@ -223,9 +228,25 @@ For each group of duplicates, the vehicle with the most images is kept as the pr
 
 The answer-choice selection logic also deduplicates by `make+model` at query time, so even if duplicates exist in the DB they will not appear as two identical choices in the same question. Running the dedupe script is still recommended to keep the vehicle table clean.
 
+### Import car stats
+
+Cards need six stats and a card rarity for each car. They are kept in `prisma/data/car-stats.csv` and `prisma/data/card-rarity.csv`. After editing either file, import them again. Running it twice changes nothing.
+
+```bash
+# Show what would change (nothing is saved)
+npx tsx scripts/import-car-stats.ts
+
+# Save the changes
+npx tsx scripts/import-car-stats.ts --apply
+```
+
+Unlike the other scripts, this one uses `.env.local` and never `.env`. For production, put the connection string in front of the command: `DATABASE_URL="<prod connection string>" npx tsx scripts/import-car-stats.ts`. The first line it prints is the database it is using.
+
 ## Admin panel
 
 Available at `/admin`. HTTP Basic Auth — username `admin`, password is `ADMIN_PASSWORD` from your environment.
+
+Pages are grouped in the sidebar. To add one, list it in `app/admin/_components/admin-pages.ts` and map it to its panel in `app/admin/[page]/page.tsx`.
 
 ## Cloudinary Image Delivery & Signing
 

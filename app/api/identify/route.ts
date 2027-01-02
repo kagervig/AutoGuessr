@@ -1,3 +1,4 @@
+import { toAvatarId } from "@/app/lib/avatars";
 import { prisma } from "@/app/lib/prisma";
 import { imageUrl } from "@/app/lib/game";
 import { computeAgreements, CONFIRMATION_THRESHOLD } from "@/app/lib/staging";
@@ -7,7 +8,7 @@ const DOWNVOTE_THRESHOLD = 5;
 export async function GET() {
   const images = await prisma.stagingImage.findMany({
     where: { status: "COMMUNITY_REVIEW" },
-    include: { suggestions: true },
+    include: { suggestions: { include: { player: { select: { usernameKey: true, avatar: true } } } } },
     orderBy: { createdAt: "asc" },
   });
 
@@ -19,6 +20,8 @@ export async function GET() {
       .map((s) => ({
         id: s.id,
         username: s.username,
+        // Null for someone who only typed a name.
+        avatarId: s.player?.usernameKey ? toAvatarId(s.player.avatar) : null,
         suggestedMake: s.suggestedMake,
         suggestedModel: s.suggestedModel,
         suggestedYear: s.suggestedYear,

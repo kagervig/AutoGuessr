@@ -6,6 +6,8 @@ import { useDailyChallengeLoader } from "./useDailyChallengeLoader";
 
 const SESSION_DATA = {
   sessionId: "s-1",
+  date: "2025-01-01",
+  roundScores: [],
   rounds: [
     {
       roundIndex: 0,
@@ -86,13 +88,19 @@ describe("useDailyChallengeLoader", () => {
     );
   });
 
-  it("prefetches images for rounds after the first", async () => {
+  it("preloads images for rounds after the first", async () => {
+    const loaded: string[] = [];
+    vi.stubGlobal("Image", class { set src(url: string) { loaded.push(url); } });
     mockFetch(SESSION_DATA);
     const { result } = renderHook(() => useDailyChallengeLoader({}));
     await waitFor(() => expect(result.current.loading).toBe(false));
-    const links = document.head.querySelectorAll('link[rel="prefetch"][as="image"]');
-    const hrefs = Array.from(links).map((l) => l.getAttribute("href"));
-    expect(hrefs).toContain("https://img.test/car-1.jpg");
-    expect(hrefs).not.toContain("https://img.test/car-0.jpg");
+    vi.unstubAllGlobals();
+    expect(loaded).toEqual(["https://img.test/car-1.jpg"]);
+  });
+
+  it("returns the finished session when the challenge was already played", async () => {
+    mockFetch({ error: "Already played", existingSessionId: "s-9" });
+    const { result } = renderHook(() => useDailyChallengeLoader({}));
+    await waitFor(() => expect(result.current.existingSessionId).toBe("s-9"));
   });
 });

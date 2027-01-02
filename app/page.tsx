@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import HomeScreen from "./_components/HomeScreen";
 import { CarOfTheDayCardServer } from "./_components/CarOfTheDayCardServer";
-import { getFeatureFlagMap } from "@/app/lib/feature-flags-server";
-import { FEATURE_FLAG_KEY, GAME_MODE_FLAG } from "@/app/lib/feature-flags";
-import { MODES } from "@/app/lib/constants";
-import type { ModeId } from "@/app/lib/constants";
+import { getEnabledModes, isFeatureEnabled } from "@/app/lib/feature-flags-server";
+import { ROUNDS_PER_GAME } from "@/app/lib/constants";
+import { getPackColor } from "@/app/lib/pack-colors-server";
+import { FEATURE_FLAG_KEY } from "@/app/lib/feature-flags";
 
 export const metadata: Metadata = {
   title: "Autoguessr",
@@ -12,20 +12,28 @@ export const metadata: Metadata = {
 };
 
 interface Props {
-  searchParams: Promise<{ filterError?: string }>;
+  searchParams: Promise<{ startError?: string; mode?: string }>;
 }
 
 export default async function Page({ searchParams }: Props) {
-  const { filterError } = await searchParams;
-  const flags = await getFeatureFlagMap();
-  const enabledModes: ModeId[] = MODES
-    .map((m) => m.id)
-    .filter((id) => flags[GAME_MODE_FLAG[id]]);
+  const { startError, mode } = await searchParams;
+  const today = new Date().toISOString().slice(0, 10);
+  const [enabledModes, hasCarOfTheDay, isBattleOn, packColor] = await Promise.all([
+    getEnabledModes(),
+    isFeatureEnabled(FEATURE_FLAG_KEY.CarOfTheDay),
+    isFeatureEnabled(FEATURE_FLAG_KEY.CardBattle),
+    getPackColor(today),
+  ]);
   return (
     <HomeScreen
-      initialFilterError={filterError}
+      startError={startError}
+      initialMode={mode}
       enabledModes={enabledModes}
-      cotdSlot={flags[FEATURE_FLAG_KEY.CarOfTheDay] ? <CarOfTheDayCardServer /> : null}
+      isBattleOn={isBattleOn}
+      packColor={packColor}
+      cardCount={ROUNDS_PER_GAME}
+      today={today}
+      cotdSlot={hasCarOfTheDay ? <CarOfTheDayCardServer /> : null}
     />
   );
 }

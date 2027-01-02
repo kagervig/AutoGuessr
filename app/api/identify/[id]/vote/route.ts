@@ -1,5 +1,7 @@
 import type { NextRequest } from "next/server";
+import { getPlayer } from "@/app/lib/player";
 import { prisma } from "@/app/lib/prisma";
+import { getCommunityName } from "@/app/lib/profile";
 
 interface Params {
   params: Promise<{ id: string }>;
@@ -39,14 +41,20 @@ export async function POST(request: NextRequest, { params }: Params) {
     return Response.json({ error: "Suggestion not found" }, { status: 404 });
   }
 
-  if (suggestion.username === username.trim()) {
+  const player = await getPlayer(request.cookies);
+  const name = await getCommunityName(player, username);
+  if (!name) {
+    return Response.json({ error: "That name belongs to another player. Please choose a different one." }, { status: 409 });
+  }
+
+  if (suggestion.username === name) {
     return Response.json({ error: "Cannot vote on your own suggestion" }, { status: 400 });
   }
 
   await prisma.communityVote.upsert({
-    where: { suggestionId_username: { suggestionId, username: username.trim() } },
+    where: { suggestionId_username: { suggestionId, username: name } },
     update: { isUpvote },
-    create: { suggestionId, username: username.trim(), isUpvote },
+    create: { suggestionId, username: name, playerId: player?.id, isUpvote },
   });
 
   // Recompute vote counts from source of truth

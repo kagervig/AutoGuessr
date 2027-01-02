@@ -6,13 +6,12 @@ import { ChevronDown, ChevronUp, Flag } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/app/lib/utils";
 import type { RoundData, GuessData } from "./types";
-import { GameMode } from "@/app/lib/constants";
-
-const HARD_MODES: GameMode[] = [GameMode.Standard, GameMode.Hardcore, GameMode.TimeAttack];
+import { needsYear } from "@/app/lib/mode-config";
 
 function RoundRow({ round, mode, returnTo, showReportFlag }: { round: RoundData; mode: string; returnTo: string; showReportFlag: boolean }) {
   const v = round.image.vehicle;
   const label = `${v.make} ${v.model}`;
+  const comparison = round.comparisonImage?.vehicle;
   const g: GuessData | null = round.guess;
   const isCorrect = g?.isCorrect ?? false;
   const missed = !g || g.pointsEarned === 0;
@@ -41,12 +40,18 @@ function RoundRow({ round, mode, returnTo, showReportFlag }: { round: RoundData;
         <span className="text-xs border border-white/20 rounded px-1.5 py-0.5 font-mono uppercase text-muted-foreground">
           {v.countryOfOrigin}
         </span>
-        {HARD_MODES.includes(mode as GameMode) && (
+        {(needsYear(mode) || comparison) && (
           <span className="text-xs border border-white/20 rounded px-1.5 py-0.5 font-mono text-muted-foreground">
             {v.year}
           </span>
         )}
       </div>
+
+      {comparison && (
+        <p className="text-sm text-muted-foreground mt-2">
+          Older than the {comparison.year} {comparison.make} {comparison.model}
+        </p>
+      )}
 
       {/* Score breakdown */}
       {g && g.pointsEarned > 0 && (

@@ -75,14 +75,14 @@ describe("PATCH /api/session/initials", () => {
     expect(res.status).toBe(409);
   });
 
-  it("should return 400 for practice sessions", async () => {
+  it("should return 400 for a mode without a leaderboard", async () => {
     mockSession({ mode: "practice" });
     const res = await PATCH(
       makeRequest({ gameId: GAME_ID, initials: "ABC" }, `st_${GAME_ID}=${TOKEN}`)
     );
     expect(res.status).toBe(400);
     const data = await res.json();
-    expect(data.error).toMatch(/practice/i);
+    expect(data.error).toMatch(/not on the leaderboard/i);
   });
 
   it("should return 401 when cookie is missing", async () => {

@@ -1,0 +1,95 @@
+/* Car of the Day: a slim row on phones, a gold card beside the pack on wider screens, and its details. */
+
+.offer {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 460px;
+  min-height: 64px;
+  padding: 0 12px 0 10px;
+  border-radius: 12px;
+  background: #1d1d21;
+  text-align: left;
+  cursor: pointer;
+}
+.words { flex: 1; display: grid; line-height: 1.3; }
+.words b { color: #c9c9d0; font-size: 14px; font-weight: 600; }
+.words span { font-size: 16px; font-weight: 800; }
+
+.card {
+  container-type: inline-size;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4%;
+  aspect-ratio: 1 / 1.4;
+  padding: 6%;
+  border-radius: 5.5% / 4%;
+  background: linear-gradient(135deg, #fff3c4, #ffc400 30%, #fff1b0 52%, #c98a00 78%, #ffe48a);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  color: #1c1200;
+  text-align: left;
+}
+.card b { overflow: hidden; padding-right: 0.1em; font: italic 400 13cqw/1.05 var(--font-anton), Impact, sans-serif; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.card small { font-size: 8cqw; font-weight: 800; line-height: 1.1; }
+.photo { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 2px solid #1c1200; border-radius: 4%; }
+.photo img { object-fit: cover; }
+.small { order: -1; width: 44px; margin: -8px 0; padding: 3px; transform: rotate(-7deg); }
+.small b,
+.small small { display: none; }
+
+.bonus {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: -8px 0;
+  border-radius: 50%;
+  background: #ffc400;
+  color: #1c1200;
+  font: italic 400 16px/1 var(--font-anton), Impact, sans-serif;
+  text-transform: uppercase;
+  transform: rotate(-10deg);
+}
+.found { background: #2fd05a; color: #04210d; }
+
+/* Details */
+.details { position: relative; display: grid; justify-items: center; gap: 24px; width: 100%; max-width: 860px; padding: 24px 0; }
+.large { width: min(260px, 66vw); }
+.story { width: 100%; }
+.kicker { color: #ffc400; font-weight: 800; }
+.story h2 { margin: 2px 0 14px; font: italic 400 38px/1.05 var(--font-anton), Impact, sans-serif; letter-spacing: 0; }
+.story dl { display: grid; gap: 8px; }
+.story dl div { display: flex; gap: 12px; }
+.story dt { flex: none; width: 96px; color: #b9b9c0; }
+.story dd { font-weight: 700; }
+.story ul { display: grid; gap: 8px; margin-top: 16px; }
+.story li { position: relative; padding-left: 20px; line-height: 1.5; }
+.story li::before { content: ""; position: absolute; left: 0; top: 8px; width: 9px; height: 9px; background: #ffc400; transform: skewX(-12deg); }
+.reward { display: flex; align-items: center; gap: 16px; margin-top: 24px; font-weight: 700; }
+.reward .bonus { width: 72px; height: 72px; font-size: 19px; }
+.story a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.close { position: absolute; right: 0; top: 12px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #0a0a0b; cursor: pointer; }
+.close:focus-visible,
+.story a:focus-visible { outline: 3px solid #ffc400; outline-offset: 3px; }
+
+@media (min-width: 760px) {
+  .offer { position: relative; order: -1; flex: 0 1 380px; justify-content: flex-end; gap: 20px; width: auto; min-height: 0; padding: 0; background: none; text-align: right; }
+  .words { flex: 0 1 auto; justify-items: end; }
+  .words b { color: #fff; font: italic 400 26px/1.1 var(--font-anton), Impact, sans-serif; text-transform: uppercase; }
+  .words span { font-size: 16px; }
+  .small { order: 1; width: 138px; margin: 0; padding: 8px; transform: rotate(7deg); transition: transform 0.25s; }
+  .offer:hover .small { transform: rotate(3deg) scale(1.04); }
+  .small b { display: block; }
+  .small small { display: block; }
+  .offer .bonus { position: absolute; z-index: 1; right: -20px; bottom: -20px; width: 70px; height: 70px; margin: 0; font-size: 19px; }
+  .details { grid-template-columns: 340px 1fr; align-items: center; gap: 56px; }
+  .large { width: 340px; }
+}
+@media (min-width: 760px) and (max-width: 1099px) {
+  .words { display: none; }
+  .offer { flex: none; }
+}

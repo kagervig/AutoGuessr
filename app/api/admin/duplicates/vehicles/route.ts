@@ -49,6 +49,7 @@ export async function POST() {
       id: true,
       make: true,
       model: true,
+      carStatsId: true,
       _count: { select: { images: true } },
     },
   });
@@ -76,6 +77,14 @@ export async function POST() {
 
     for (const dup of duplicates) {
       await prisma.$transaction(async (tx) => {
+        // A vehicle's cards only show when it has car stats, so the kept one takes the duplicate's.
+        if (dup.carStatsId) {
+          await tx.vehicle.updateMany({
+            where: { id: primary.id, carStatsId: null },
+            data: { carStatsId: dup.carStatsId },
+          });
+        }
+
         // Reassign images
         await tx.image.updateMany({
           where: { vehicleId: dup.id },
@@ -110,6 +119,12 @@ export async function POST() {
         await tx.guess.updateMany({
           where: { guessedVehicleId: dup.id },
           data: { guessedVehicleId: primary.id },
+        });
+
+        // Reassign PlayerCards
+        await tx.playerCard.updateMany({
+          where: { vehicleId: dup.id },
+          data: { vehicleId: primary.id },
         });
 
         // Reassign FeaturedVehicleOfDay

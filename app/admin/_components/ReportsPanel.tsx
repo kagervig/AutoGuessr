@@ -1,7 +1,7 @@
 "use client";
 
-// Admin panel section for running the image eligibility report by game mode tier.
-import { useState } from "react";
+// Admin panel section showing the image eligibility report by game mode tier.
+import { useCallback, useEffect, useState } from "react";
 import type { EligibilityReport, SlotCounts } from "@/app/api/admin/reports/eligibility/types";
 
 interface SlotRowDef {
@@ -128,7 +128,7 @@ export default function ReportsPanel() {
   const [report, setReport] = useState<EligibilityReport | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function runReport() {
+  const runReport = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -140,7 +140,11 @@ export default function ReportsPanel() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    runReport();
+  }, [runReport]);
 
   return (
     <div className="p-6">
@@ -150,7 +154,7 @@ export default function ReportsPanel() {
           disabled={loading}
           className="px-4 py-2 text-sm font-medium rounded-md bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          {loading ? "Running…" : "Run Report"}
+          {loading ? "Checking…" : "Check again"}
         </button>
         {report && !loading && (
           <span className="text-sm text-gray-400">

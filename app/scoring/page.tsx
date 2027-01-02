@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/app/lib/utils";
-import { GameMode } from "@/app/lib/constants";
+import { GameMode, MODES } from "@/app/lib/constants";
+import { getEnabledModes } from "@/app/lib/feature-flags-server";
+import { getMultiplierLabel, getTimeLimitSeconds } from "@/app/lib/modes";
 
 export const metadata: Metadata = { title: "Autoguessr — How Scoring Works" };
 
@@ -15,14 +17,14 @@ const YEAR_ROWS = [
   { accuracy: "5+ off", points: "+0" },
 ];
 
-const MODE_ROWS = [
-  { id: GameMode.Easy,        label: "Easy",        multiplier: "×1.0",              limit: "30s" },
-  { id: GameMode.Custom,      label: "Custom",      multiplier: "×1.0",              limit: "45s" },
-  { id: GameMode.Standard,    label: "Standard",    multiplier: "×1.7",              limit: "60s" },
-  { id: GameMode.TimeAttack,  label: "Time Attack", multiplier: "×2.0",              limit: "30s" },
-  { id: GameMode.Hardcore,    label: "Hardcore",    multiplier: "×1.0–×4.0",         limit: "90s" },
-  { id: GameMode.Practice,    label: "Practice",    multiplier: "×0 (always 0 pts)", limit: "60s" },
-];
+function toModeRow({ id, label }: (typeof MODES)[number]) {
+  return {
+    id,
+    label,
+    multiplier: getMultiplierLabel(id),
+    limit: `${getTimeLimitSeconds(id)}s${id === GameMode.TimeAttack ? " total" : ""}`,
+  };
+}
 
 interface SearchParams {
   mode?: string;
@@ -34,6 +36,8 @@ export default async function ScoringPage({
   searchParams: Promise<SearchParams>;
 }) {
   const { mode } = await searchParams;
+  const enabledModes = await getEnabledModes();
+  const modeRows = MODES.filter(({ id }) => enabledModes.includes(id)).map(toModeRow);
 
   return (
     <main className="min-h-screen bg-background text-foreground px-4 py-10">
@@ -44,7 +48,7 @@ export default async function ScoringPage({
           href="/"
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-white transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Garage
+          <ArrowLeft className="w-4 h-4" /> Back to Home
         </Link>
 
         {/* Hero */}
@@ -77,7 +81,7 @@ export default async function ScoringPage({
                 Year Bonus
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                In Standard, Hardcore, and Time Attack, guessing the year within 5 years earns bonus
+                Whenever a mode asks for the year, guessing the year within 5 years earns bonus
                 points. Exact year nets you +200; being off by one still gets you +160. Five or more
                 off? Nothing. Commit to a year.
               </p>
@@ -113,7 +117,7 @@ export default async function ScoringPage({
             <p className="text-sm text-muted-foreground leading-relaxed">
               Get the make right and answer fast. Up to{" "}
               <span className="text-white font-bold">+100</span> is on the table in every mode
-              except Practice — the quicker you lock in, the more you keep.
+              where you name the car, except Time Attack — the quicker you lock in, the more you keep.
             </p>
           </div>
 
@@ -136,10 +140,10 @@ export default async function ScoringPage({
             Then your mode multiplies everything
           </h2>
           <p className="text-muted-foreground leading-relaxed text-sm">
-            Time Attack gives you the highest fixed multiplier — but 30 seconds goes fast.
-            Hardcore&apos;s multiplier scales with difficulty: the fewer panels you reveal before
-            guessing, the higher the ceiling (up to ×4.0). Practice doesn&apos;t count for score.
-            Use it to sharpen your eye, not pad your stats.
+            Time Attack skips all of this: you get {getTimeLimitSeconds(GameMode.TimeAttack)} seconds for the whole game, and
+            every correct answer is worth 1 point.
+            Hardcore&apos;s multiplier scales with difficulty: the less of the image you see before
+            guessing, the higher the ceiling (up to ×4.0).
           </p>
 
           <table className="w-full text-sm font-mono">
@@ -151,7 +155,7 @@ export default async function ScoringPage({
               </tr>
             </thead>
             <tbody>
-              {MODE_ROWS.map((row) => {
+              {modeRows.map((row) => {
                 const isActive = mode === row.id;
                 return (
                   <tr
@@ -169,10 +173,7 @@ export default async function ScoringPage({
                         </span>
                       )}
                     </td>
-                    <td className={cn(
-                      "py-2.5 text-center",
-                      row.id === GameMode.Practice ? "text-muted-foreground" : "text-green-400 font-bold"
-                    )}>
+                    <td className="py-2.5 text-center text-green-400 font-bold">
                       {row.multiplier}
                     </td>
                     <td className="py-2.5 pr-2 text-right text-white/60 rounded-r">{row.limit}</td>

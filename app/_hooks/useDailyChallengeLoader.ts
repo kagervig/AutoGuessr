@@ -1,9 +1,12 @@
 "use client";
 // Fetches and bootstraps a daily challenge game session.
 import { useEffect, useState } from "react";
+import { useGameStart } from "@/app/components/GameStart/GameStartProvider";
+import { preloadRoundImage } from "@/app/lib/round-image";
 
 export interface DailyChallengeRound {
   roundIndex: number;
+  imageId: string;
   imageUrl: string;
   distractors: { vehicleId: string; label: string }[];
   bonusFlags: { isHardcore: boolean; isCotd: boolean; isRareFind: boolean };
@@ -11,6 +14,9 @@ export interface DailyChallengeRound {
 
 export interface DailyChallengeData {
   sessionId: string;
+  date: string;
+  // One score per round already answered; longer than zero when resuming an unfinished session.
+  roundScores: number[];
   rounds: DailyChallengeRound[];
 }
 
@@ -23,13 +29,18 @@ interface Result {
   data: DailyChallengeData | null;
   loading: boolean;
   error: string | null;
+  // Set when the player has already finished this challenge.
+  existingSessionId: string | null;
 }
 
-// Fetches the daily challenge session (round images, distractor choices, bonus flags) and prefetches subsequent round images in the background.
+// Fetches the daily challenge session (round images, distractor choices, bonus flags) and preloads subsequent round images in the background.
 export function useDailyChallengeLoader({ date, playerId }: Params): Result {
   const [data, setData] = useState<DailyChallengeData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [existingSessionId, setExistingSessionId] = useState<string | null>(null);
+
+  const { finish, cancel } = useGameStart();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -42,30 +53,29 @@ export function useDailyChallengeLoader({ date, playerId }: Params): Result {
       signal: controller.signal,
     })
       .then((r) => r.json())
-      .then((json: DailyChallengeData & { error?: string }) => {
+      .then(async (json: DailyChallengeData & { error?: string; existingSessionId?: string }) => {
         if (json.error) {
+          cancel();
           setError(json.error);
+          setExistingSessionId(json.existingSessionId ?? null);
         } else {
+          await finish();
+          if (controller.signal.aborted) return;
           setData(json);
-          json.rounds.slice(1).forEach((round) => {
-            const link = document.createElement("link");
-            link.rel = "prefetch";
-            link.as = "image";
-            link.href = round.imageUrl;
-            document.head.appendChild(link);
-          });
+          json.rounds.slice(json.roundScores.length + 1).forEach((round) => preloadRoundImage(round.imageUrl));
         }
         setLoading(false);
       })
       .catch((err: unknown) => {
         if (err instanceof Error && err.name !== "AbortError") {
+          cancel();
           setError("Failed to load daily challenge. Please try again.");
           setLoading(false);
         }
       });
 
     return () => controller.abort();
-  }, [date, playerId]);
+  }, [date, playerId, finish, cancel]);
 
-  return { data, loading, error };
+  return { data, loading, error, existingSessionId };
 }

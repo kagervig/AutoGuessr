@@ -86,4 +86,9 @@ describe("Tachometer", () => {
       expect(arcLow?.getAttribute("d")).not.toBe(arcHigh?.getAttribute("d"));
     });
   });
+
+  it("rests at zero when there is no maximum score", () => {
+    const { container } = render(<Tachometer score={0} maxScore={0} />);
+    expect(container.innerHTML).not.toContain("NaN");
+  });
 });

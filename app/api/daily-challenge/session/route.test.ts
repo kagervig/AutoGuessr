@@ -20,10 +20,13 @@ vi.mock("@/app/lib/game", () => ({
 
 vi.mock("@/app/lib/prisma", () => ({
   prisma: {
-    player: { findUnique: vi.fn() },
+    player: { createMany: vi.fn() },
+    account: { findUnique: vi.fn() },
     dailyChallengeSession: {
       findUnique: vi.fn(),
       create: vi.fn(),
+      update: vi.fn(),
+      deleteMany: vi.fn(),
     },
     image: { findMany: vi.fn() },
     vehicle: { findMany: vi.fn() },
@@ -31,11 +34,14 @@ vi.mock("@/app/lib/prisma", () => ({
 }));
 
 import { GET } from "./route";
+import { Prisma } from "@/app/generated/prisma/client";
 import { prisma } from "@/app/lib/prisma";
 
 import { getChallengeByDate, getOrCreateTodaysChallenge } from "@/app/lib/daily-challenge";
 import { getOrCreateTodaysFeatured } from "@/app/lib/car-of-the-day";
 import { selectDistractors } from "@/app/lib/game";
+
+const PLAYER_ID = "11111111-1111-4111-8111-111111111111";
 
 const CHALLENGE = {
   id: 1,
@@ -77,6 +83,16 @@ const DISTRACTORS = [
   { id: "v-4", make: "Mazda", model: "RX-7", era: "modern", categorySlugs: [] },
 ];
 
+const SAVED_SESSION = {
+  id: "saved-session",
+  challengeId: CHALLENGE.id,
+  answerVehicleIds: ["v-1"],
+  roundBonuses: [{ isHardcore: true, isCotd: true, isRareFind: false }],
+  roundScores: [] as number[],
+  completedAt: null,
+  playerId: PLAYER_ID,
+};
+
 function makeRequest(params?: Record<string, string>, cookies?: Record<string, string>) {
   const url = new URL("http://localhost/api/daily-challenge/session");
   if (params) {
@@ -94,7 +110,6 @@ beforeEach(() => {
   vi.mocked(getChallengeByDate).mockResolvedValue(CHALLENGE as never);
   vi.mocked(getOrCreateTodaysChallenge).mockResolvedValue(CHALLENGE as never);
   vi.mocked(getOrCreateTodaysFeatured).mockResolvedValue({ vehicleId: "v-cotd" } as never);
-  vi.mocked(prisma.player.findUnique).mockResolvedValue({ id: "player-1" } as never);
   vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue(null);
   vi.mocked(prisma.dailyChallengeSession.create).mockResolvedValue({ id: "session-uuid" } as never);
   vi.mocked(prisma.image.findMany).mockResolvedValue([IMAGE_1] as never);
@@ -116,9 +131,9 @@ describe("GET /api/daily-challenge/session", () => {
     expect(res.status).toBe(404);
   });
 
-  it("returns 403 when player already has a session for this challenge", async () => {
-    vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue({ id: "existing-session" } as never);
-    const res = await GET(makeRequest({ date: "2025-01-01", playerId: "player-1" }));
+  it("returns 403 when player already finished a session for this challenge", async () => {
+    vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue({ ...SAVED_SESSION, id: "existing-session", completedAt: new Date() } as never);
+    const res = await GET(makeRequest({ date: "2025-01-01", playerId: PLAYER_ID }));
     expect(res.status).toBe(403);
     const body = await res.json();
     expect(body.existingSessionId).toBe("existing-session");
@@ -188,11 +203,11 @@ describe("GET /api/daily-challenge/session", () => {
   });
 
   it("creates a session row with correct answer vehicle IDs", async () => {
-    await GET(makeRequest({ date: "2025-01-01", playerId: "player-1" }));
+    await GET(makeRequest({ date: "2025-01-01", playerId: PLAYER_ID }));
     expect(vi.mocked(prisma.dailyChallengeSession.create)).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
-          playerId: "player-1",
+          playerId: PLAYER_ID,
           challengeId: CHALLENGE.id,
           answerVehicleIds: ["v-1"],
         }),
@@ -200,12 +215,47 @@ describe("GET /api/daily-challenge/session", () => {
     );
   });
 
-  it("skips DB play-once check when no playerId is provided", async () => {
-    await GET(makeRequest({ date: "2025-01-01" }));
-    expect(vi.mocked(prisma.dailyChallengeSession.findUnique)).not.toHaveBeenCalled();
+  it("gives a session to a new player when the browser sends no id", async () => {
+    const res = await GET(makeRequest({ date: "2025-01-01" }));
+    const [cookie] = res.headers.getSetCookie().filter((value) => value.startsWith("ag_player="));
+    const { data } = vi.mocked(prisma.dailyChallengeSession.create).mock.calls[0][0];
+    expect(cookie).toContain(`ag_player=${data.playerId};`);
   });
 
-  it("returns 403 when the played cookie is set for this challenge", async () => {
+  it("saves the player before their session", async () => {
+    await GET(makeRequest({ date: "2025-01-01", playerId: PLAYER_ID }));
+    const [saved] = vi.mocked(prisma.player.createMany).mock.invocationCallOrder;
+    expect(saved).toBeLessThan(vi.mocked(prisma.dailyChallengeSession.create).mock.invocationCallOrder[0]);
+  });
+
+  it("uses the player in the cookie instead of the one the browser sends", async () => {
+    await GET(makeRequest({ date: "2025-01-01", playerId: "22222222-2222-4222-8222-222222222222" }, { ag_player: PLAYER_ID }));
+    expect(prisma.dailyChallengeSession.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ playerId: PLAYER_ID }) }),
+    );
+  });
+
+  it("sets both the player and the played cookie", async () => {
+    const res = await GET(makeRequest({ date: "2025-01-01", playerId: PLAYER_ID }));
+    expect(res.headers.getSetCookie().map((cookie) => cookie.split("=")[0])).toEqual([`dc_played_${CHALLENGE.id}`, "ag_player"]);
+  });
+
+  it("returns the other session when the player starts twice at once", async () => {
+    vi.mocked(prisma.dailyChallengeSession.create).mockRejectedValueOnce(new Prisma.PrismaClientKnownRequestError("Taken", { code: "P2002", clientVersion: "7" }));
+    vi.mocked(prisma.dailyChallengeSession.findUnique)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ ...SAVED_SESSION, id: "first-start" } as never);
+    const res = await GET(makeRequest({ date: "2025-01-01", playerId: PLAYER_ID }));
+    expect((await res.json()).sessionId).toBe("first-start");
+  });
+
+  it("does not hide other errors from saving the session", async () => {
+    vi.mocked(prisma.dailyChallengeSession.create).mockRejectedValueOnce(new Error("Database down"));
+    await expect(GET(makeRequest({ date: "2025-01-01" }))).rejects.toThrow("Database down");
+  });
+
+  it("returns 403 when the played cookie names a finished session", async () => {
+    vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue({ ...SAVED_SESSION, id: "existing-session-id", completedAt: new Date() } as never);
     const res = await GET(makeRequest(
       { date: "2025-01-01" },
       { [`dc_played_${CHALLENGE.id}`]: "existing-session-id" },
@@ -229,5 +279,86 @@ describe("GET /api/daily-challenge/session", () => {
     expect(res.status).toBe(200);
     const { rounds } = await res.json();
     expect(rounds[0].bonusFlags.isCotd).toBe(false);
+  });
+
+  it("includes the image ID so players can rate the image", async () => {
+    const res = await GET(makeRequest({ date: "2025-01-01" }));
+    const { rounds } = await res.json();
+    expect(rounds[0].imageId).toBe("img-1");
+  });
+
+  describe("when someone else played in this browser", () => {
+    const cookies = { [`dc_played_${CHALLENGE.id}`]: "their-session", ag_player: PLAYER_ID };
+
+    it.each([
+      ["finished", new Date()],
+      ["left unfinished", null],
+    ])("starts a new session after they %s theirs", async (_, completedAt) => {
+      vi.mocked(prisma.dailyChallengeSession.findUnique).mockImplementation((({ where }: { where: { id?: string } }) =>
+        Promise.resolve(where.id ? { ...SAVED_SESSION, id: "their-session", playerId: "someone-else", completedAt } : null)) as never);
+      const res = await GET(makeRequest({ date: "2025-01-01" }, cookies));
+      expect(res.status).toBe(200);
+      expect((await res.json()).sessionId).not.toBe("their-session");
+      expect(prisma.dailyChallengeSession.create).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ playerId: PLAYER_ID }) }),
+      );
+    });
+  });
+
+  it("starts a session when the played cookie names one that no longer exists", async () => {
+    const res = await GET(makeRequest({ date: "2025-01-01" }, { [`dc_played_${CHALLENGE.id}`]: "gone" }));
+    expect(res.status).toBe(200);
+  });
+
+  describe("resuming an unfinished session", () => {
+    const cookies = { [`dc_played_${CHALLENGE.id}`]: "saved-session" };
+
+    beforeEach(() => {
+      vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue({ ...SAVED_SESSION, roundScores: [700] } as never);
+    });
+
+    it("returns the same session with the rounds already answered", async () => {
+      const res = await GET(makeRequest({ date: "2025-01-01" }, cookies));
+      expect(await res.json()).toMatchObject({ sessionId: "saved-session", roundScores: [700] });
+    });
+
+    it("gives a session without a player to this one", async () => {
+      vi.mocked(prisma.dailyChallengeSession.findUnique)
+        .mockResolvedValueOnce({ ...SAVED_SESSION, playerId: null } as never)
+        .mockResolvedValueOnce(null);
+      await GET(makeRequest({ date: "2025-01-01", playerId: PLAYER_ID }, cookies));
+      expect(prisma.dailyChallengeSession.update).toHaveBeenCalledWith({
+        where: { id: "saved-session" },
+        data: { playerId: PLAYER_ID },
+      });
+    });
+
+    it("does not create a second session", async () => {
+      await GET(makeRequest({ date: "2025-01-01" }, cookies));
+      expect(prisma.dailyChallengeSession.create).not.toHaveBeenCalled();
+    });
+
+    it("keeps the bonus flags saved when the session started", async () => {
+      const res = await GET(makeRequest({ date: "2025-01-01" }, cookies));
+      const { rounds } = await res.json();
+      expect(rounds[0].bonusFlags).toEqual(SAVED_SESSION.roundBonuses[0]);
+    });
+  });
+});
+
+describe("GET /api/daily-challenge/session choices", () => {
+  // Fresh wrong answers on each reload would give away the one choice that never changes.
+  it("offers the same choices each time a session is resumed", async () => {
+    const game = await vi.importActual<typeof import("@/app/lib/game")>("@/app/lib/game");
+    vi.mocked(selectDistractors).mockImplementation(game.selectDistractors);
+    const pool = Array.from({ length: 40 }, (_, i) => ({ id: `v-${i + 1}`, make: `Make ${i}`, model: `Model ${i}`, era: "retro", categories: [] }));
+    vi.mocked(prisma.vehicle.findMany).mockResolvedValue(pool as never);
+    vi.mocked(prisma.dailyChallengeSession.findUnique).mockResolvedValue(SAVED_SESSION as never);
+    const cookies = { [`dc_played_${CHALLENGE.id}`]: "saved-session" };
+
+    const first = await (await GET(makeRequest({ date: "2025-01-01" }, cookies))).json();
+    const second = await (await GET(makeRequest({ date: "2025-01-01" }, cookies))).json();
+
+    expect(second.rounds[0].distractors).toEqual(first.rounds[0].distractors);
   });
 });

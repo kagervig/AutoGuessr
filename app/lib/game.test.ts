@@ -7,6 +7,9 @@ import {
   selectDistractors,
   scoreRound,
   proLevelBonus,
+  maxGameScore,
+  scoreStreakRound,
+  scoreTimeAttackRound,
   type VehicleForDistractor,
 } from "./game";
 
@@ -17,6 +20,8 @@ import {
 //  - "car" → "cars" = 1 (one insertion: add s)
 //  - "kitten" → "sitting" = 3
 // ---------------------------------------------------------------------------
+
+const PIXELS = { type: "pixels", settings: { stepSeconds: 2, stepCount: 10 } } as const;
 
 describe("levenshtein", () => {
   it("should return 0 for identical strings", () => {
@@ -447,114 +452,53 @@ describe("scoreRound", () => {
     });
   });
 
-  describe("time_attack mode", () => {
-    it("should apply 2.0 multiplier", () => {
-      const result = scoreRound({
-        ...BASE_PARAMS,
-        makeCorrect: true,
-        modelCorrect: true,
-        yearDelta: null,
-        mode: GameMode.TimeAttack,
-      });
-      expect(result.modeMultiplier).toBe(2.0);
-    });
-  });
-
   describe("hardcore mode", () => {
-    it("should give maximum multiplier (4.0) when only 1 panel revealed", () => {
+    it("should give maximum multiplier (4.0) at the first reveal step", () => {
       const result = scoreRound({
         ...BASE_PARAMS,
         makeCorrect: true,
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        panelsRevealed: 1,
+        reveal: { ...PIXELS, step: 1 },
       });
       expect(result.modeMultiplier).toBeCloseTo(4.0, 5);
     });
 
-    it("should give minimum multiplier (1.0) when all 9 panels revealed", () => {
+    it("should give minimum multiplier (1.0) at the last reveal step", () => {
       const result = scoreRound({
         ...BASE_PARAMS,
         makeCorrect: true,
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        panelsRevealed: 9,
+        reveal: { ...PIXELS, step: 11 },
       });
       expect(result.modeMultiplier).toBeCloseTo(1.0, 5);
     });
 
-    it("should clamp panelsRevealed below 1 to 1", () => {
+    it("should clamp revealStep below 1 to 1", () => {
       const result = scoreRound({
         ...BASE_PARAMS,
         makeCorrect: true,
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        panelsRevealed: 0,
+        reveal: { ...PIXELS, step: 0 },
       });
       expect(result.modeMultiplier).toBeCloseTo(4.0, 5);
     });
 
-    it("should clamp panelsRevealed above 9 to 9", () => {
+    it("should clamp revealStep above the last step", () => {
       const result = scoreRound({
         ...BASE_PARAMS,
         makeCorrect: true,
         modelCorrect: true,
         yearDelta: 0,
         mode: GameMode.Hardcore,
-        panelsRevealed: 12,
+        reveal: { ...PIXELS, step: 12 },
       });
       expect(result.modeMultiplier).toBeCloseTo(1.0, 5);
-    });
-  });
-
-  describe("practice mode", () => {
-    it("should always return 0 pointsEarned", () => {
-      const result = scoreRound({
-        ...BASE_PARAMS,
-        makeCorrect: true,
-        modelCorrect: true,
-        yearDelta: 0,
-        mode: GameMode.Practice,
-      });
-      expect(result.pointsEarned).toBe(0);
-    });
-
-    it("should award 0 time bonus", () => {
-      const result = scoreRound({
-        ...BASE_PARAMS,
-        makeCorrect: true,
-        modelCorrect: true,
-        yearDelta: null,
-        mode: GameMode.Practice,
-      });
-      expect(result.timeBonus).toBe(0);
-    });
-  });
-
-  describe("custom mode", () => {
-    it("should award model points independently of make correctness", () => {
-      const result = scoreRound({
-        ...BASE_PARAMS,
-        makeCorrect: false,
-        modelCorrect: true,
-        yearDelta: null,
-        mode: GameMode.Custom,
-      });
-      expect(result.modelPoints).toBe(400);
-    });
-
-    it("should not apply year bonus", () => {
-      const result = scoreRound({
-        ...BASE_PARAMS,
-        makeCorrect: true,
-        modelCorrect: true,
-        yearDelta: 0,
-        mode: GameMode.Custom,
-      });
-      expect(result.yearBonus).toBeNull();
     });
   });
 
@@ -633,20 +577,6 @@ describe("scoreRound", () => {
       expect(result.dailyDiscoveryBonus).toBe(0);
       expect(result.pointsEarned).toBe(0);
     });
-
-    it("should award the bonus in practice mode (flat, independent of mode score)", () => {
-      const result = scoreRound({
-        ...BASE_PARAMS,
-        makeCorrect: true,
-        modelCorrect: true,
-        yearDelta: null,
-        mode: GameMode.Practice,
-        isDailyDiscovery: true,
-      });
-      expect(result.dailyDiscoveryBonus).toBe(1000);
-      // Practice mode still earns no regular points but the bonus is added
-      expect(result.pointsEarned).toBe(1000);
-    });
   });
 
 // ---------------------------------------------------------------------------
@@ -680,5 +610,55 @@ describe("proLevelBonus", () => {
 
   it("should return 0 when incorrectRatio is exactly 0.50", () => {
     expect(proLevelBonus(50, 50)).toBe(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// maxGameScore
+// ---------------------------------------------------------------------------
+
+describe("maxGameScore", () => {
+  it.each([
+    [GameMode.Easy, 800],
+    ["custom", 800],
+    [GameMode.Daily, 1360],
+    [GameMode.Standard, 1700],
+    [GameMode.Hardcore, 4000],
+    ["practice", 0],
+    ["decade", 1700],
+  ])("should give %s a perfect round of %i", (mode, expected) => {
+    expect(maxGameScore(mode, 1)).toBe(expected);
+  });
+
+  it("should grow with the number of rounds", () => {
+    expect(maxGameScore(GameMode.Easy, 10)).toBe(8000);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// scoreStreakRound
+// ---------------------------------------------------------------------------
+
+describe("scoreStreakRound", () => {
+  it("should pay more as the streak grows", () => {
+    expect(scoreStreakRound(true, 4).pointsEarned).toBe(400);
+  });
+
+  it("should pay nothing for a miss", () => {
+    expect(scoreStreakRound(false, 4).pointsEarned).toBe(0);
+  });
+
+  it("should treat a streak of ten as a perfect game", () => {
+    expect(maxGameScore(GameMode.HigherLower, 50)).toBe(5500);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// scoreTimeAttackRound
+// ---------------------------------------------------------------------------
+
+describe("scoreTimeAttackRound", () => {
+  it.each([[true, 1], [false, 0]])("should score an answer that is correct=%s as %i", (isCorrect, points) => {
+    expect(scoreTimeAttackRound(isCorrect).pointsEarned).toBe(points);
   });
 });

@@ -186,7 +186,7 @@ export default function CategoriesPanel() {
                       {cat.vehicleCount === 0 && (
                         <button
                           onClick={() => deleteCategory(cat.id)}
-                          className="opacity-0 group-hover:opacity-100 text-xs text-red-400 hover:text-red-600 transition-opacity"
+                          className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 text-xs text-red-400 hover:text-red-600 transition-opacity"
                         >
                           delete
                         </button>

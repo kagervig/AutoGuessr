@@ -2,6 +2,7 @@
 
 // Admin panel for toggling feature flags (game modes, daily challenge, COTD).
 import { useEffect, useState } from "react";
+import { ToggleSwitch } from "./ToggleSwitch";
 
 interface FlagRow {
   key: string;
@@ -76,23 +77,12 @@ export default function FeatureFlagsPanel() {
                           <p className="text-xs text-gray-500">{f.description}</p>
                           <p className="text-[10px] text-gray-400 font-mono mt-0.5">{f.key}</p>
                         </div>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={f.enabled}
-                          aria-label={`Toggle ${f.label}`}
-                          disabled={savingKey === f.key}
-                          onClick={() => toggle(f.key, !f.enabled)}
-                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50 ${
-                            f.enabled ? "bg-green-500" : "bg-gray-300"
-                          }`}
-                        >
-                          <span
-                            className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
-                              f.enabled ? "translate-x-5" : "translate-x-0.5"
-                            }`}
-                          />
-                        </button>
+                        <ToggleSwitch
+                          label={`Toggle ${f.label}`}
+                          isOn={f.enabled}
+                          isDisabled={savingKey === f.key}
+                          onChange={(enabled) => toggle(f.key, enabled)}
+                        />
                       </div>
                     ))}
                 </div>

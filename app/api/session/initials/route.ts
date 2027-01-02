@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { prisma } from "@/app/lib/prisma";
-import { GameMode } from "@/app/lib/constants";
+import { LEADERBOARD_MODES } from "@/app/lib/modes";
 
 const INITIALS_RE = /^[A-Z]{1,3}$/;
 
@@ -34,8 +34,8 @@ export async function PATCH(request: NextRequest) {
     return Response.json({ error: "Initials already set" }, { status: 409 });
   }
 
-  if (session.mode === GameMode.Practice) {
-    return Response.json({ error: "Practice sessions are not on the leaderboard" }, { status: 400 });
+  if (!LEADERBOARD_MODES.some((mode) => mode === session.mode)) {
+    return Response.json({ error: "This mode is not on the leaderboard" }, { status: 400 });
   }
 
   const cookie = request.cookies.get(`st_${gameId}`)?.value;

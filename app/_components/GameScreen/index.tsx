@@ -3,61 +3,88 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
-import { MODES, GameMode } from "@/app/lib/constants";
-import {
-  ScoringIntro,
-  shouldShowIntro,
-} from "@/app/components/ui/ScoringIntro";
+import { GameMode } from "@/app/lib/constants";
+import { getModeLabel } from "@/app/lib/modes";
+import { RulePack } from "../RulePack/RulePack";
+import { isRulesHidden, setRulesHidden, shouldAutoOpenRules } from "../RulePack/dismissal";
+import { CountdownBar } from "@/app/components/ui/CountdownBar";
+import { ErrorScreen } from "@/app/components/ui/ErrorScreen";
+import { BotCheck } from "../BotCheck";
 import { RoundResult } from "../RoundResult";
 import { GameHeader } from "./GameHeader";
-import { RoundImage } from "./RoundImage";
-import { AnswerSection } from "./AnswerSection";
+import { GameLoadingScreen } from "./GameLoadingScreen";
+import { LeaveGameDialog } from "./LeaveGameDialog";
+import { PairPicker } from "./PairPicker";
 import { ScoreSidebar } from "./ScoreSidebar";
-import { PracticeCompleteScreen } from "./PracticeCompleteScreen";
+import { SessionLostScreen } from "./SessionLostScreen";
+import { TimeAttackGame } from "./TimeAttackGame";
+import { CardGame } from "./CardGame";
+import type { PackColor } from "@/app/lib/pack-colors";
 import { useGameLoader } from "@/app/_hooks/useGameLoader";
 import { useRoundTimer } from "@/app/_hooks/useRoundTimer";
 import { useGameSession } from "@/app/_hooks/useGameSession";
 import { usePlayerId } from "@/app/_hooks/usePlayerId";
-import { useDailyHistory } from "@/app/_hooks/useDailyHistory";
-
-const MODE_LABELS: Record<string, string> = Object.fromEntries(
-  MODES.map((m) => [m.id, m.label]),
-);
 
 interface Props {
   mode: string;
   username: string;
-  filter: string;
-  cfToken?: string;
+  /** The foil of the pack, in the modes played as cards. */
+  packColor?: PackColor;
 }
 
-// ─── Main Game component ───────────────────────────────────────────────────
+// The modes where a round is one photo of one car, so each round can be a card
+const CARD_MODES: string[] = [GameMode.Easy, GameMode.Standard, GameMode.Hardcore];
 
-export default function GameScreen({ mode, username, filter, cfToken }: Props) {
+interface GameProps extends Props {
+  cfToken?: string;
+  onReplay: () => void;
+}
+
+// Replaying uses the same URL, so a changing key is what clears the finished game.
+export default function GameScreen({ packColor = "silver", ...props }: Props) {
+  const [playId, setPlayId] = useState(0);
+  const ModeGame = props.mode === GameMode.TimeAttack ? TimeAttackGame : Game;
+  const onReplay = () => setPlayId((id) => id + 1);
+  return (
+    <BotCheck key={playId}>
+      {(cfToken) => CARD_MODES.includes(props.mode)
+        ? <CardGame {...props} packColor={packColor} cfToken={cfToken} onReplay={onReplay} />
+        : <ModeGame {...props} cfToken={cfToken} onReplay={onReplay} />}
+    </BotCheck>
+  );
+}
+
+// ─── Higher or Lower ───────────────────────────────────────────────────────
+// The other modes are played as cards, apart from Time Attack.
+
+function Game({ mode, username, cfToken, onReplay }: GameProps) {
   const router = useRouter();
   const playerId = usePlayerId();
-  const { recordGame } = useDailyHistory();
 
-  const { gameData, loading, error, mediumYearGuessing, retrying } = useGameLoader({ mode, username, filter, cfToken, playerId });
-  const [introVisible, setIntroVisible] = useState(() => shouldShowIntro(mode));
+  const { gameData, loading, error, retrying } = useGameLoader({ mode, username, cfToken, playerId });
+  // introVisible gates the clock (it waits while the rules show). isRulesOpen is the ? button and must never
+  // reach useRoundTimer, or pressing ? would restart the round.
+  const [introVisible, setIntroVisible] = useState(() => shouldAutoOpenRules(mode));
+  const [isRulesOpen, setIsRulesOpen] = useState(false);
+  const [isHidden, setIsHidden] = useState(() => isRulesHidden(mode));
 
   // currentIndex is declared here so it can be passed to both useRoundTimer and useGameSession.
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isLeaving, setIsLeaving] = useState(false);
 
   // handleTimeoutRef is declared before useRoundTimer so it can be passed as onTimeout.
   // useGameSession syncs it to the latest handleTimeout internally.
   const handleTimeoutRef = useRef<() => void>(() => {});
 
   const {
-    visiblePanels,
+    timeLimitMs,
     hasSubmittedRef,
     roundStartRef,
     currentRoundIdRef,
     currentRoundImageUrlRef,
     autoSubmitRef,
-    panelIndexRef,
-    panelIntervalRef,
+    revealStepRef,
+    revealIntervalRef,
   } = useRoundTimer({ mode, gameData, currentIndex, introVisible, onTimeout: handleTimeoutRef });
 
   const {
@@ -67,26 +94,22 @@ export default function GameScreen({ mode, username, filter, cfToken }: Props) {
     score,
     reveal,
     completedRounds,
-    practiceComplete,
-    networkError,
+    hasSubmitError,
+    isSessionLost,
     imageRating,
     imageReported,
     maxTotalScore,
     round,
-    choices,
-    handleTimeout,
+    isLastRound,
+    handleRetry,
     handleEasyAnswer,
-    handleMediumSubmit,
-    handleHardSubmit,
     handleNext,
     handleRateImage,
     handleReportImage,
   } = useGameSession({
     mode,
     username,
-    filter,
     gameData,
-    mediumYearGuessing,
     currentIndex,
     setCurrentIndex,
     handleTimeoutRef,
@@ -95,119 +118,75 @@ export default function GameScreen({ mode, username, filter, cfToken }: Props) {
     currentRoundIdRef,
     currentRoundImageUrlRef,
     autoSubmitRef,
-    panelIndexRef,
-    panelIntervalRef,
-    recordGame,
+    revealStepRef,
+    revealIntervalRef,
   });
 
-  if (loading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-background">
-        <div className="text-center space-y-4">
-          <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto" />
-          <p className="text-muted-foreground font-mono tracking-widest text-sm uppercase">
-            Loading
-          </p>
-        </div>
-        {retrying && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 glass-panel rounded-xl px-5 py-3 text-sm text-white">
-            Error loading game, please wait.
-          </div>
-        )}
-      </main>
-    );
-  }
+  // If the round ends (answer or timeout) while the ? rules are open, close them so the result shows.
+  if (roundState === "revealed" && isRulesOpen) setIsRulesOpen(false);
 
-  if (error) {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-4">
-        <p className="text-center text-red-400">{error}</p>
-        <button
-          onClick={() => router.push("/")}
-          className="flex items-center gap-2 glass-panel rounded-xl px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Garage
-        </button>
-      </main>
-    );
-  }
-
-  if (networkError) {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-4">
-        <p className="text-center text-muted-foreground">
-          Sorry, network failure. Your answer could not be submitted.
-        </p>
-        <button
-          onClick={() => router.push("/")}
-          className="flex items-center gap-2 glass-panel rounded-xl px-6 py-3 text-sm font-bold text-white hover:bg-white/10 transition-colors"
-        >
-          New Game
-        </button>
-      </main>
-    );
-  }
-
+  if (loading) return <GameLoadingScreen isRetrying={retrying} />;
+  if (error) return <ErrorScreen message={error} onRetry={onReplay} />;
+  if (isSessionLost) return <SessionLostScreen onReplay={onReplay} />;
   if (!gameData || !round) return null;
 
-  const isHardcore = mode === GameMode.Hardcore;
-  const modeLabel = MODE_LABELS[mode] || mode;
-
-  // Practice complete screen (shown only after a game in practice mode is completed)
-  if (practiceComplete) {
-    return (
-      <PracticeCompleteScreen
-        username={username}
-        completedRounds={completedRounds}
-        onPlayAgain={() => router.push(`/game?mode=practice&username=${username}&filter=${filter}`)}
-        onBack={() => router.push("/")}
-      />
-    );
-  }
+  const modeLabel = getModeLabel(mode);
+  const progress = round.pair
+    ? { label: "Streak", value: completedRounds.filter((r) => r.isCorrect).length }
+    : undefined;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <AnimatePresence>
-        {introVisible && (
-          <ScoringIntro mode={mode} onDismiss={() => setIntroVisible(false)} />
-        )}
-      </AnimatePresence>
+      {(introVisible || isRulesOpen) && (
+        <RulePack
+          mode={mode as GameMode}
+          isReplay={isRulesOpen && !introVisible}
+          isHidden={isHidden}
+          onHiddenChange={(hidden) => {
+            setIsHidden(hidden);
+            setRulesHidden(mode, hidden);
+          }}
+          onClose={() => {
+            setIntroVisible(false);
+            setIsRulesOpen(false);
+          }}
+        />
+      )}
 
       <GameHeader
         modeLabel={modeLabel}
         username={username}
         currentIndex={currentIndex}
         totalRounds={gameData.rounds.length}
-        onBack={() => router.push("/")}
+        score={score}
+        progress={progress}
+        onBack={() => setIsLeaving(true)}
+        mode={mode as GameMode}
+        onOpenRules={() => setIsRulesOpen(true)}
       />
 
       {/* Main layout */}
       <div className="flex-1 max-w-7xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
         {/* Left column */}
         <div className="space-y-4">
-          {/* Car image */}
-          <RoundImage
-            imageUrl={round.imageUrl}
-            currentIndex={currentIndex}
-            isHardcore={isHardcore}
-            roundState={roundState}
-            visiblePanels={visiblePanels}
-          />
+          {round.pair && (
+            <PairPicker
+              pair={round.pair}
+              nextPair={gameData.rounds[currentIndex + 1]?.pair}
+              selectedId={selectedEasyId}
+              isDisabled={roundState === "revealed" || isSubmitting || hasSubmitError}
+              hasSubmitError={hasSubmitError}
+              onPick={handleEasyAnswer}
+              onRetry={handleRetry}
+            />
+          )}
 
-          {/* Answer area */}
-          <AnswerSection
-            mode={mode}
-            currentIndex={currentIndex}
-            roundState={roundState}
-            choices={choices}
-            selectedEasyId={selectedEasyId}
-            isSubmitting={isSubmitting}
-            makes={gameData.makes ?? []}
-            mediumYearGuessing={mediumYearGuessing}
-            onEasyAnswer={handleEasyAnswer}
-            onMediumSubmit={handleMediumSubmit}
-            onHardSubmit={handleHardSubmit}
-            onGiveUp={handleTimeout}
+          <CountdownBar
+            key={currentIndex}
+            label="Time left"
+            durationMs={timeLimitMs}
+            startRef={roundStartRef}
+            isRunning={roundState === "answering" && !introVisible && !isSubmitting && !hasSubmitError}
           />
         </div>
 
@@ -219,21 +198,28 @@ export default function GameScreen({ mode, username, filter, cfToken }: Props) {
           maxTotalScore={maxTotalScore}
           currentIndex={currentIndex}
           totalRounds={gameData.rounds.length}
+          progress={progress}
         />
       </div>
 
       <AnimatePresence>
-        {roundState === "revealed" && reveal && (
+        {roundState === "revealed" && reveal && !isLeaving && (
           <RoundResult
             reveal={reveal}
-            round={currentIndex + 1}
-            totalRounds={gameData.rounds.length}
+            isLast={isLastRound}
             totalScore={score}
             imageRating={imageRating}
             imageReported={imageReported}
             onRate={handleRateImage}
             onReport={handleReportImage}
             onNext={handleNext}
+          />
+        )}
+        {isLeaving && (
+          <LeaveGameDialog
+            detail="Your progress in this game will be lost. The clock is still running."
+            onStay={() => setIsLeaving(false)}
+            onLeave={() => router.push("/")}
           />
         )}
       </AnimatePresence>

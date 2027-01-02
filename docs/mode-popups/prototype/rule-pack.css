@@ -1,0 +1,52 @@
+/* The Rule Pack popup. The colours are the ones getModeStyle() already sets for a mode. */
+.rule-pack{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;overflow:hidden;container-type:inline-size;outline:0;background:rgba(10,10,11,.94);color:#fafafa}
+.rule-pack h2,.rule-pack h3,.rule-card b,.rule-play{font-family:Anton,Impact,sans-serif;font-style:italic;font-weight:400;line-height:1;text-transform:uppercase}
+.rule-pack h2{padding:14px 16px 0;color:var(--mode-title,var(--mode-color));font-size:min(38px,10cqw);text-align:center}
+/* These three colours are too dark for text on black, so their titles are lighter. */
+.rule-pack[data-mode=daily]{--mode-title:#ff4b63}
+.rule-pack[data-mode=standard]{--mode-title:#6f97ff}
+.rule-pack[data-mode=hardcore]{--mode-title:#b98aff}
+.rule-pack s{margin-right:.05em;font:800 .82em Manrope,sans-serif;text-decoration:none}
+.rule-pack svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+.rule-table{position:relative;flex:1;width:100%;min-height:0;touch-action:pan-y}
+.rule-foil{position:absolute;z-index:20;left:50%;top:50%;width:calc(var(--card-width)*.86);aspect-ratio:200/291;margin:calc(var(--card-width)*-.626) 0 0 calc(var(--card-width)*-.43);pointer-events:none}
+
+/* Text is sized from the card, so it keeps fitting when the card gets smaller. */
+.rule-card{position:absolute;left:50%;top:50%;width:var(--card-width);height:var(--card-height);margin:calc(var(--card-height)/-2) 0 0 calc(var(--card-width)/-2);padding:.42em;border-radius:1.05em;background:var(--mode-color);box-shadow:0 12px 26px rgba(0,0,0,.45);color:#0a0a0b;font-size:calc(var(--card-width)/16.6);cursor:grab;opacity:0;user-select:none;-webkit-user-select:none}
+.is-dealt .rule-card{opacity:1}
+.rule-card>div{display:flex;flex-direction:column;height:100%;padding:.85em .85em .75em;overflow:hidden;border-radius:.7em;background:#fafafa}
+.rule-card h3{margin-bottom:.3em;font-size:1.9em}
+.rule-card ol,.rule-card ul{display:flex;flex:1;flex-direction:column;justify-content:space-evenly}
+.rule-card ol li{display:flex;align-items:center;gap:.65em;font-size:1.08em;font-weight:800;line-height:1.2}
+.rule-card ol b{display:flex;flex:none;align-items:center;justify-content:center;width:2.2em;height:2.9em;border-radius:.4em;background:var(--mode-color);color:var(--mode-ink);font-size:1.1em}
+.rule-card ul li{display:flex;align-items:center;justify-content:space-between;gap:.6em;flex:1;border-top:2px solid #e2e2e6;font-size:.88em;font-weight:700;line-height:1.2}
+.rule-card ul span{flex:1}
+.rule-card ul b{flex:none;font-size:1.28em;text-align:right}
+.rule-card p{font-size:1.02em;font-weight:800;line-height:1.3}
+.rule-art{flex:1;min-height:0;margin-bottom:.7em;overflow:hidden;border-radius:.5em}
+.rule-art img{width:100%;height:100%;object-fit:cover}
+.rule-fan{display:flex;flex:1;align-items:center;justify-content:center;margin-bottom:.5em}
+.rule-fan img{width:37%;border-radius:.3em}
+.rule-fan img:nth-child(1){transform:translate(10%,4%) rotate(-10deg)}
+.rule-fan img:nth-child(2){position:relative;z-index:1}
+.rule-fan img:nth-child(3){transform:translate(-10%,4%) rotate(10deg)}
+
+.rule-foot{width:min(100%,410px);padding:0 16px;padding-bottom:max(4px,env(safe-area-inset-bottom));text-align:center}
+.rule-pager{display:flex;align-items:center;justify-content:space-between}
+.rule-dots{display:flex;gap:8px;padding-left:2px}
+.rule-dots i{flex:none;width:11px;height:11px;border-radius:50%;background:#45454d}
+.rule-dots .is-on{background:var(--mode-color)}
+.rule-next{display:flex;flex:none;align-items:center;gap:8px;min-height:48px;font-weight:800;white-space:nowrap}
+.rule-play{width:100%;min-height:58px;border-radius:13px;background:var(--mode-color);box-shadow:0 5px 0 var(--mode-deep);color:var(--mode-ink);font-size:25px;letter-spacing:.02em;white-space:nowrap}
+.rule-play:active{transform:translateY(4px);box-shadow:0 1px 0 var(--mode-deep)}
+.rule-hide{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:5px;font-size:15px;font-weight:700}
+.rule-hide i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;box-shadow:inset 0 0 0 2.5px currentColor}
+.rule-hide svg{width:18px;height:18px;opacity:0;stroke-width:4}
+.rule-hide[aria-checked=true] svg{opacity:1}
+.rule-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.is-spread h2{padding-top:26px;font-size:60px}
+.is-spread .rule-pager{display:none}
+.is-spread .rule-card{cursor:default}
+.is-spread .rule-foot{padding-bottom:20px}

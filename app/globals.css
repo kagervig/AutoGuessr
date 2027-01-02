@@ -16,6 +16,11 @@
   /* Racing Red */
   --color-primary: hsl(350 89% 55%);
   --color-primary-foreground: hsl(0 0% 100%);
+  /* Fill for white text: primary itself is only 4.1:1 against white */
+  --color-primary-strong: hsl(350 80% 46%);
+
+  --color-gold: #ffc400;
+  --color-gold-foreground: #1c1200;
 
   --color-secondary: hsl(0 0% 12%);
   --color-secondary-foreground: hsl(0 0% 98%);
@@ -80,6 +85,18 @@
 @keyframes shimmer {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Spinners keep turning: they are the only sign that something is loading. The homepage's cards slow down instead. */
+  *:not(.animate-spin, .storm-drift),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Custom scrollbar */
