@@ -52,7 +52,7 @@ export function RoundReveal({ round, hand, isLast, onNext }: Props) {
       <section aria-label="Result" className={styles.verdict} data-result={result}>
         <h1><ResultIcon result={result} /> {RESULT_TEXT[result].verdict}</h1>
         <p>
-          {STAT_TEXT[stat].name}. You called {call}: {STAT_TEXT[stat][call]}.
+          {STAT_TEXT[stat].name}. You called {STAT_TEXT[stat][call]}.
           {result === "draw" && " It's the same number, so nobody wins."}
         </p>
         <dl>

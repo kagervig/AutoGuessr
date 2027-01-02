@@ -29,7 +29,7 @@ interface StatText {
 export const STAT_TEXT: Record<BattleStatKey, StatText> = {
   powerHp: { name: "Power", higher: "more powerful", lower: "less powerful" },
   topSpeedKmh: { name: "Top speed", higher: "faster", lower: "slower" },
-  zeroTo100: { name: "0 to 100 km/h", higher: "takes longer", lower: "gets there first" },
+  zeroTo100: { name: "0 to 100 km/h", higher: "slower", lower: "faster" },
   weightKg: { name: "Weight", higher: "heavier", lower: "lighter" },
   marketValueUsd: { name: "Market value", higher: "worth more", lower: "worth less" },
   numberBuilt: { name: "Number built", higher: "more common", lower: "rarer" },

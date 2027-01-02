@@ -10,7 +10,9 @@ import { PHOTO_SIZES } from "../Deck/designs";
 import { RESULT_TEXT } from "./battle-text";
 import styles from "./Battle.module.css";
 
-const CALL_NAMES: Record<BattleCall, string> = { higher: "Higher", lower: "Lower" };
+// A quicker car takes fewer seconds, so its calls are swapped to keep "faster" first.
+const getCalls = (stat: BattleStatKey): readonly BattleCall[] => (stat === "zeroTo100" ? [...BATTLE_CALLS].reverse() : BATTLE_CALLS);
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 interface Props {
   battle: BattleState;
@@ -44,11 +46,11 @@ export function RoundPlay({ battle, isSending, error, onCall }: Props) {
         <p role="alert">{error}</p>
         {stat ? (
           <>
-            <p className={styles.ask}>{STAT_TEXT[stat].name}: {formatStat(stat, card.stats[stat])}. Is yours higher or lower?</p>
+            <p className={styles.ask}>{STAT_TEXT[stat].name}: {formatStat(stat, card.stats[stat])}. Is yours {getCalls(stat).map((call) => STAT_TEXT[stat][call]).join(" or ")}?</p>
             <div className={styles.calls}>
-              {BATTLE_CALLS.map((call) => (
+              {getCalls(stat).map((call) => (
                 <button key={call} type="button" data-call={call} disabled={isSending} onClick={() => onCall(card.carId, stat, call)}>
-                  <b>{CALL_NAMES[call]}</b> {STAT_TEXT[stat][call]}
+                  <b>{capitalize(STAT_TEXT[stat][call])}</b>
                 </button>
               ))}
             </div>

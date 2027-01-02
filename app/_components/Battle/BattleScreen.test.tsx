@@ -40,7 +40,7 @@ const getStat = (name: RegExp) => within(screen.getByRole("region", { name: /^Yo
 
 function playPower() {
   fireEvent.click(getStat(/^Power/));
-  fireEvent.click(screen.getByRole("button", { name: /^Lower/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Less powerful" }));
 }
 
 beforeEach(() => {
@@ -54,13 +54,26 @@ describe("BattleScreen", () => {
   it("asks for a call once a stat is chosen", () => {
     render(<BattleScreen battle={BATTLE} />);
     fireEvent.click(getStat(/^Power/));
-    expect(screen.getByText("Power: 100 hp. Is yours higher or lower?")).toBeInTheDocument();
+    expect(screen.getByText("Power: 100 hp. Is yours more powerful or less powerful?")).toBeInTheDocument();
   });
 
-  it("says what each call means", () => {
+  it.each([
+    [/^0 to 100/, "Faster", "Slower"],
+    [/^Top speed/, "Faster", "Slower"],
+    [/^Weight/, "Heavier", "Lighter"],
+  ])("words the two calls to suit %s", (stat, first, second) => {
+    render(<BattleScreen battle={BATTLE} />);
+    fireEvent.click(getStat(stat));
+    const calls = within(screen.getByRole("region", { name: "Your call" })).getAllByRole("button");
+    expect(calls.map((call) => call.textContent)).toEqual([first, second]);
+  });
+
+  // A quicker car takes fewer seconds, so "Faster" is the call for the lower number.
+  it("sends faster on 0 to 100 as the lower number", () => {
     render(<BattleScreen battle={BATTLE} />);
     fireEvent.click(getStat(/^0 to 100/));
-    expect(screen.getByRole("button", { name: "Higher takes longer" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Faster" }));
+    expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))).toMatchObject({ stat: "zeroTo100", call: "lower" });
   });
 
   it("sends the choices", () => {
